@@ -248,3 +248,34 @@ data, fixture worked solutions and topic descriptions; answer with the best-matc
 and say plainly when nothing matches ("I couldn't find this in your notes yet"). Provider-agnostic
 `TutorService` so a real model can replace it. Unit-test retrieval ranking.
 The coordinator will add "Ask" buttons in notes/lessons/practice that call `askVidya` after wave 4.
+
+---
+# Wave 6 — integration + fixes (one agent; every earlier agent has finished, so ownership is whole-repo)
+## I1 — Wire league/quests/rewards/tutor in, fix QA findings · Sonnet
+Wiring (APIs: `features/league/index.ts`, `lib/points.ts`, `features/ai/askVidya.ts`, `features/flashcards/deck.ts`):
+1. Route `/app/league` → `LeaguePage` (lazy, like other heavy routes). Entry points: a "League" link on the
+   Progress page header, a "League" item in the command palette. No new nav item (nav stays four).
+2. Home: add `QuestsCard` (pass `dueCards` from the deck's `useDueCount()` and `weakestTopic` from the same source
+   Home's "Needs attention" uses) as a dashboard card; keep the study-dashboard layout coherent at 360/768/1280
+   (a grid area of its own, e.g. replacing nothing — the stats row stays four).
+3. `RewardsCard` on the plan/upgrade surfaces (`/app/upgrade`, `/parent/plan`) with the "applied at next renewal"
+   wording from D26.
+4. `recordCheckIn()` once per day when a student opens any `/app/*` page (Shell effect).
+5. `awardOnTime(key)` when a flashcard session clears every card that was due today
+   (key `review:<YYYY-MM-DD>`), and when a practice session finishes on a day with a study block in Calendar
+   (key `block:<event id>`), if Calendar events are readable; otherwise only the review case — say which.
+6. Ask entry points calling `askVidya` with real context: practice question card ("Ask VIDYA about this question"
+   → source "question", questionId, skillId, prompt prefilled; keep its accessible name containing "Ask VIDYA" for
+   e2e), topic page Notes tab ("Ask about this topic"), flashcard "…" menu Ask (card front/back as text).
+Fixes found in coordinator QA:
+7. Tutor docks beside content only at ≥1440px; 1280–1439 uses the overlay. At 1280 the docked panel squeezed the
+   note editor.
+8. Outliner rows (auto-growing textareas) clip text when their width changes after mount (seen when the tutor
+   docked) — re-measure height on width change (ResizeObserver), not only on input.
+9. Glass folder open fan clips at the left edge on a 360px phone — give the folder enough horizontal room
+   (center it with side padding ≥ the fan spread) without causing page overflow.
+10. Update `design/polish/PROGRESS.md` "In flight"/"Done" for what you wired (short).
+Prove each in Playwright (design/polish/qa/i1/), reload persistence included; `corepack pnpm check` green
+(typecheck, tests, build + budget — report initial JS); run the e2e suite with a scratch config whose
+`launchOptions.executablePath` is `/opt/pw-browsers/chromium` (see PROGRESS.md) and keep 24/24 (+ add one e2e for
+`/app/league` rendering and one for a flashcard flip+rate). Don't commit.
