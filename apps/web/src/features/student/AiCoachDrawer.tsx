@@ -37,7 +37,7 @@ function Chip({ children, onClick, disabled }: { children: React.ReactNode; onCl
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={cx("inline-flex min-h-9 cursor-pointer items-center rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-3 text-[13px] font-medium text-[var(--ink)] hover:bg-[var(--surface-soft)] disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-11", focusRing)}
+      className={cx("inline-flex min-h-9 shrink-0 cursor-pointer items-center rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-3 text-[13px] font-medium text-[var(--ink)] hover:bg-[var(--surface-soft)] disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-11", focusRing)}
     >
       {children}
     </button>
@@ -315,7 +315,7 @@ export function AiCoachDrawer({ open, onClose, prefill = "" }: { open: boolean; 
         )}
 
         {!streaming && (
-          <div className="flex flex-wrap gap-2 border-t border-[var(--line)] px-4 py-2.5" role="group" aria-label="Suggested questions">
+          <div className="flex gap-2 overflow-x-auto border-t border-[var(--line)] px-4 py-2 sm:flex-wrap" role="group" aria-label="Suggested questions">
             {chips.map((chip) => <Chip key={chip} onClick={() => ask(chip)}>{chip}</Chip>)}
           </div>
         )}
