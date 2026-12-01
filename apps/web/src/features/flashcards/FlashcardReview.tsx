@@ -34,7 +34,8 @@ const CHOSEN_HOLD_MS = 90;
 const GHOST_MS = 200;
 /** Ignore a rating this soon after the reveal: a double-tap or a held Space must not rate by accident. */
 const REVEAL_GUARD_MS = 250;
-const LEARN_AHEAD_MIN = 20;
+/** Only a card just marked Again (due in ~1m) returns this session; a Good (10m) one does not. */
+const LEARN_AHEAD_MIN = 2;
 const SNACK_MS = 6000;
 
 const inert = (on: boolean) => (on ? { inert: "" } : {});

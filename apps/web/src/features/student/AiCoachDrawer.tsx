@@ -129,7 +129,12 @@ export function AiCoachDrawer({ open, onClose, prefill = "" }: { open: boolean; 
     else if (live?.from === "coach" && live.text && live.id !== "welcome") setAnnounce(live.text.replace(/\$+/g, "").slice(0, 400));
   }, [streaming, live?.id, live?.text]);
 
-  useEffect(() => { threadEnd.current?.scrollIntoView({ block: "end" }); }, [messages]);
+  // Start the view at the question just asked so a long answer is read from its first line.
+  useEffect(() => {
+    const asked = threadEnd.current?.parentElement?.querySelectorAll("[data-from='student']");
+    const last = asked?.[asked.length - 1];
+    if (last && messages.length > 1) last.scrollIntoView({ block: "start" }); else threadEnd.current?.scrollIntoView({ block: "end" });
+  }, [messages.length]);
   useEffect(() => { const id = requestAnimationFrame(() => setVisible(true)); return () => cancelAnimationFrame(id); }, []);
 
   useEffect(() => {
@@ -208,7 +213,7 @@ export function AiCoachDrawer({ open, onClose, prefill = "" }: { open: boolean; 
           <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--primary-faint)] text-[var(--primary)]"><Bot size={17} aria-hidden /></span>
           <div className="min-w-0 flex-1">
             <strong className="block truncate text-[14px] font-bold text-[var(--ink)]">Ask VIDYA</strong>
-            <span className="text-[12px] text-[var(--muted)]">Answers from your notes</span>
+            <span className="text-[12px] text-[var(--muted)]">From your notes</span>
           </div>
           {hasThread && (
             <button type="button" onClick={newChat} disabled={streaming} className={cx("inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-[8px] px-2 text-[13px] font-semibold text-[var(--ink-soft)] hover:bg-[var(--surface-soft)] disabled:cursor-not-allowed disabled:opacity-50", focusRing)}>
@@ -242,7 +247,7 @@ export function AiCoachDrawer({ open, onClose, prefill = "" }: { open: boolean; 
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4" role="log" aria-label="Conversation" aria-busy={streaming}>
           {messages.map((message) => (
-            <div key={message.id} className={cx("flex gap-2", message.from === "student" && "flex-row-reverse")}>
+            <div key={message.id} data-from={message.from} className={cx("flex gap-2", message.from === "student" && "flex-row-reverse")}>
               <span aria-hidden className={cx("grid size-7 shrink-0 place-items-center rounded-full text-[12px] font-bold", message.from === "coach" ? "bg-[var(--primary-faint)] text-[var(--primary)]" : "bg-[var(--surface-strong)] text-[var(--ink-soft)]")}>
                 {message.from === "coach" ? "V" : "You"}
               </span>
@@ -328,7 +333,7 @@ export function AiCoachDrawer({ open, onClose, prefill = "" }: { open: boolean; 
           />
           <Button type="submit" disabled={!input.trim() || streaming} loading={streaming} aria-label="Send question"><Send size={15} aria-hidden /></Button>
         </form>
-        <footer className="border-t border-[var(--line)] px-4 py-2 text-[12px] leading-relaxed text-[var(--muted)]">
+        <footer className="hidden border-t border-[var(--line)] px-4 py-2 text-[12px] leading-relaxed text-[var(--muted)] sm:block">
           Answers come from the notes in this app, not the internet. Check with your teacher if unsure.
         </footer>
 

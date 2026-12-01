@@ -112,7 +112,7 @@ function explain(req: TutorRequest, hits: Hit[], primary: Passage | undefined, c
   const title = primary?.title ?? ctx!.title;
   lines.push(`Here’s what your notes say about **${title}**:`);
   const body = ctx?.text.trim() && ctx.source !== "topic" ? clip(ctx.text, 420) : clip(primary?.text ?? ctx?.text ?? "", 420);
-  if (body) lines.push(body);
+  if (body && !(steps0(primary).length && body === title)) lines.push(body);
   if (primary?.latex) lines.push(`$$${primary.latex}$$`);
   const steps = primary?.steps?.filter(Boolean) ?? [];
   if (steps.length) lines.push(steps.slice(0, 6).map((s, i) => `${i + 1}. ${s}${primary?.stepLatex?.[i] ? ` $${primary.stepLatex[i]}$` : ""}`).join("\n"));
@@ -127,6 +127,8 @@ function explain(req: TutorRequest, hits: Hit[], primary: Passage | undefined, c
   lines.push("Want to check it? Ask me to test you, or for a similar question.");
   return { text: lines.join("\n"), citations, actions: tail, grounded: true };
 }
+
+const steps0 = (p?: Passage) => p?.steps?.filter(Boolean) ?? [];
 
 function notFound(req: TutorRequest, why?: string): Plan {
   return {
