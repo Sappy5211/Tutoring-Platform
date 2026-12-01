@@ -214,3 +214,37 @@ Do R5 #5 slash menu (only items that really work), the note half of #2 (header c
 notebook store so C1's deck picks them up), and the notebook part of #8/D22 (remove Tags facet and toolbar
 "Add bullet", NewNoteChooser → two buttons: Notes / Handwritten). Typing `>>` or `::` in an outline row makes it a
 card (front before, back after) if not already supported — check outlineOps first.
+
+---
+# Wave 5 — league/points and tutor (runs alongside wave 4; D23–D28). DO NOT touch any wave-4 file.
+Wave-4 agents currently own: features/home/*, lib/studyLog.ts, features/flashcards/*, features/learn/*,
+components/GlassFolder.tsx, features/student/StudentPages.tsx, router.tsx, app/Shell.tsx, features/notebook/*,
+features/materials/*, features/practice/PracticePage.tsx. Read them freely; edit none. The coordinator wires
+routes/entry points into those files after wave 4 lands. Build self-contained modules with a clear exported API.
+
+## L1 — Points, quests, league, rewards · Sonnet · skill: `.claude/skills/study-dashboard`
+Owns: new `apps/web/src/lib/points.ts` (+ `points.test.ts`), new `apps/web/src/features/league/*`.
+Exports for wiring: `usePoints()` (today, week, month totals, level, daily cap state), `recordCheckIn()`,
+`useDailyQuests()`, `LeaguePage` (route component), `QuestsCard` and `RewardsCard` (embeddable widgets),
+`leagueAlias` settings (alias + avatar + hidden flag, persisted). Points are DERIVED from persisted logs
+(`vidya:study-log:v1` from lib/studyLog.ts once it exists, `vidya:cards:v1`, `vidya:practice-*`, calendar
+events, check-ins) plus a small persisted award ledger keyed by date+quest id so nothing double-counts.
+Demo league peers: deterministic fixture (seeded), labelled "Demo league". Follow D23–D27 exactly.
+Design the screens to match VIDYA (light + dark, 360/768/1280, axe clean, reduced motion). You cannot add a
+route (router.tsx is wave-4's). Verify with vitest + Testing Library render tests now; the coordinator adds
+`/app/league` after wave 4 and then you (or the verifier) screenshot it. Unit-test the points rules (caps, no double count, tiers, week reset, effort-not-correctness).
+
+## A1 — Tutor beside the notes · Sonnet
+Owns: `features/student/AiCoachDrawer.tsx`, `features/student/coachThread.ts`, new `features/ai/*`
+(e.g. `askVidya.ts` context API, `groundedTutor.ts` local engine, `TutorService` interface), `lib/services.ts`
+(tutor part only).
+Do D28: `askVidya({ source: "note"|"lesson"|"question"|"topic", title, text, docId?, skillId?, questionId? })`
+sets the pending context and opens the drawer (dispatch the existing `vidya:open-ai` event — Shell already
+listens; don't edit Shell). Drawer: quotes the context, context-aware suggested follow-ups, streaming render,
+KaTeX, citations linking to the source, keeps thread (existing sessionStorage), docked non-modal panel at ≥1280
+(no scrim; content stays interactive; Esc/close returns focus), bottom sheet on phones. Local grounded engine:
+retrieve from notebook docs (read `features/notebook/data.ts`/`notebookStore.ts` read-only), lesson materials
+data, fixture worked solutions and topic descriptions; answer with the best-matching passage + steps, cite it,
+and say plainly when nothing matches ("I couldn't find this in your notes yet"). Provider-agnostic
+`TutorService` so a real model can replace it. Unit-test retrieval ranking.
+The coordinator will add "Ask" buttons in notes/lessons/practice that call `askVidya` after wave 4.

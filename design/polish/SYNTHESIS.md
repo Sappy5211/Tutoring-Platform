@@ -93,5 +93,33 @@ predictable and one tap away. Calm like Linear and Notion; feedback like Duoling
   notebook Tags facet and toolbar "Add bullet" removed; NewNoteChooser → two buttons; role preview leaves the
   palette (stays in account menu). Cloze cards deferred (needs a contracts change).
 
+## Pass 3 — friendly competition and the in-notes tutor (operator, 1 Dec 2026)
+D11 is amended by the operator: gamification is wanted, for retention. It must stay safe for 11–14 year olds
+and trustworthy for parents. These rules bind it:
+- **D23 Points reward effort, not ability.** "Study points" come from showing up and doing planned work:
+  daily check-in (small), daily quests completed, on-time work (a planned study block or due review done on its
+  day), finished practice/review sessions. Correctness alone never earns points, so a weaker student can top
+  the league. A daily cap stops grinding. No points are ever taken away; no loss copy ("you lost…").
+- **D24 Daily quests (3/day, + 1 optional)** are generated from the student's real state — e.g. "Review 10 due
+  cards", "Practise <weakest topic>", "15 minutes of focus" — and tick themselves off from real logs. Calm
+  checklist, never a timer pressure; quests reset at local midnight with a quiet "Resets in hh:mm" line.
+- **D25 League = weekly, small, safe.** ~20 students of the same class, Monday–Sunday. Show the top 10 plus
+  you ±2. Names are generated aliases (Adjective + Animal, e.g. "Swift Heron") with a chosen avatar from a fixed
+  set — never real names, no free text, no profiles, no messaging, no reactions. Top 3 get a badge; nobody is
+  demoted or shamed. A student (or parent) can hide from the league and keep earning points. Until there is a
+  backend, peers are demo data and the page says "Demo league".
+- **D26 Points → membership discount, non-zero-sum.** The discount comes from the student's OWN monthly points,
+  not their rank: tiers 500 → 5%, 1000 → 10%, 1500 → 15% (cap). Shown to the parent on the plan page as
+  "applied at next renewal". Levels exist (every 250 points) as a quiet label, not a game screen.
+- **D27 Visual language.** VIDYA's tokens and the study-dashboard skill — NOT the neon RPG look of the reference
+  screenshot. One accent; mastery colours stay semantic; numbers count up; a quest ticking off gets a short
+  check-draw + points count-up, no confetti, no sound.
+- **D28 Tutor lives beside the notes.** Ask VIDYA answers where the student is: select text in a note or lesson →
+  "Ask" (next to "Make card"); a block's "Explain" action; the drawer opens with that context quoted. Desktop ≥1280:
+  a docked, non-modal panel so the note stays readable beside it; phone: bottom sheet. Suggested follow-ups are
+  context-aware ("Explain step 2", "Give me a similar question", "Make a card from this"). Answers render KaTeX,
+  stream in, and cite the note/lesson they used. With no backend, a local grounded engine answers from the app's
+  own notes/lessons/worked solutions and says so; the service sits behind one provider-agnostic interface.
+
 ## Out of scope this pass
 Content quality (next pass), new dependencies (MathLive etc.), offline packs, backend, monetisation changes.
