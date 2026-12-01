@@ -9,7 +9,10 @@ import { MathInput, sourceToLatex } from "@vidya/math-input";
 import type { AttemptEvent, Question } from "@vidya/contracts";
 import { Button, IconButton } from "@vidya/ui";
 import { services } from "../../lib/services";
-import { logStudy } from "../../lib/studyLog";
+import { FIXTURE_TODAY } from "@vidya/fixtures";
+import { logStudy, isoDay } from "../../lib/studyLog";
+import { awardOnTime } from "../../lib/points";
+import { askVidya } from "../ai/askVidya";
 import {
   filterBySkill, formatDuration, initialPracticeState, maxAttemptsFor, parseMode, practiceReducer, reasonFor,
   recordResult, summarise, weakestSkill, type QuestionResult,
@@ -95,6 +98,12 @@ export function PracticePage() {
     if (state.index + 1 >= questions.length) {
       saveFinished({ mode, skillId: filtered ? skillParam : null, finishedAt: new Date().toISOString(), results });
       logStudy(results.reduce((t, r) => t + r.timeMs, 0) / 60000, "practice", { questions: results.length });
+      // On-time work (D23): finishing practice on a day that has a planned study block in Calendar.
+      void services.repository.getCalendarEvents().then((events) => {
+        const days = new Set([isoDay(), FIXTURE_TODAY]);
+        const block = events.find((e) => e.kind === "study" && days.has(e.date.slice(0, 10)));
+        if (block) awardOnTime(`block:${block.id}`);
+      }).catch(() => { /* Calendar unreadable: no award, nothing breaks */ });
       clearActive();
       navigate(mode === "assessment" ? "/app/assessment/review" : `/app/practice/complete?mode=${mode}`);
     } else { setComment(""); setCommentState("idle"); setStepsOpen(false); dispatch({ type: "NEXT" }); }
@@ -160,7 +169,10 @@ export function PracticePage() {
         </div>
 
         {!resolved && hintsAllowed && (
-          <button type="button" onClick={() => window.dispatchEvent(new Event("vidya:open-ai"))} className={cx(textLink, "-mt-3 self-start")}>
+          <button type="button" onClick={() => askVidya({
+            source: "question", title: question.skillTitle, text: question.prompt, questionId: question.questionId, skillId: question.skillId,
+            prompt: `Help me with this question without giving away the answer: ${question.prompt}`,
+          })} className={cx(textLink, "-mt-3 self-start")}>
             <Bot size={15} aria-hidden /> Ask VIDYA about this question
           </button>
         )}

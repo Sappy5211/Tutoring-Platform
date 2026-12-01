@@ -409,9 +409,14 @@ export function buildLeague({ weekPoints, profile: p, grade, now = new Date() }:
   const weekKey = weekStartISO(now);
   let alias = aliasOf(p);
   const peers = demoPeers(weekKey, grade, weekdayIndex(now));
-  // Never show two rows with the same name.
-  if (peers.some((x) => x.alias === alias)) alias = `${alias} (you)`;
-  const rows = peers.map((x) => ({ ...x, isMe: false }));
+  // Never show two rows with the same name: a demo peer that collides with the student's alias
+  // takes the first unused combination instead, so the student keeps the name they chose.
+  const taken = new Set([alias, ...peers.map((x) => x.alias)]);
+  const fresh = () => {
+    for (const w of ADJECTIVES) for (const a of ANIMALS) { const n = `${w} ${a}`; if (!taken.has(n)) { taken.add(n); return n; } }
+    return `${alias} 2`;
+  };
+  const rows = peers.map((x) => ({ ...x, alias: x.alias === alias ? fresh() : x.alias, isMe: false }));
   if (!p.hidden) rows.push({ alias, avatar: p.avatar, points: weekPoints, isMe: true });
   rows.sort((a, b) => b.points - a.points || a.alias.localeCompare(b.alias));
   const all: LeagueRow[] = rows.map((r, i) => ({ ...r, rank: i + 1, badge: i < 3 ? ((i + 1) as 1 | 2 | 3) : null }));

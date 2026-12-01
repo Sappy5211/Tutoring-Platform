@@ -119,6 +119,14 @@ describe("league", () => {
     expect(v.gapAfterIndex).toBe(9);
     expect(v.all.filter((r) => r.badge).map((r) => r.rank)).toEqual([1, 2, 3]);
   });
+  it("never shows two rows with the same name, and the student keeps their chosen alias", () => {
+    const peer = demoPeers(weekStartISO(now), 7, 3)[0]!;
+    const [adjective, animal] = peer.alias.split(" ");
+    const clash = { ...profile, adjective, animal } as typeof profile;
+    const v = buildLeague({ weekPoints: 0, profile: clash, grade: 7, now });
+    expect(new Set(v.all.map((r) => r.alias)).size).toBe(v.all.length);
+    expect(v.me?.alias).toBe(peer.alias);
+  });
   it("a weaker but steady student can top the league", () => {
     const v = buildLeague({ weekPoints: 9999, profile, grade: 7, now });
     expect(v.me?.rank).toBe(1);

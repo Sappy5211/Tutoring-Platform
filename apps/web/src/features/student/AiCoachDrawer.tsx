@@ -12,7 +12,7 @@ import { askCoach, newChat, retryLast, stillStuck, updateAction, useCoachThread,
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]";
-const DOCK_QUERY = "(min-width: 1280px)";
+const DOCK_QUERY = "(min-width: 1440px)";
 const DOCK_WIDTH = 400;
 
 function useDocked() {
@@ -23,7 +23,7 @@ function useDocked() {
   );
 }
 
-/** At >= 1280px the drawer sits beside the page instead of over it: the main column makes room so the
+/** At >= 1440px the drawer sits beside the page instead of over it: the main column makes room so the
  *  note stays readable and clickable. The Ask button hides while its panel is open. */
 const DOCK_CSS = `@media ${DOCK_QUERY} { html[data-tutor-docked] .main-content { padding-right: ${DOCK_WIDTH + 24}px; } html[data-tutor-docked] .ai-fab { display: none; } }
 @media (prefers-reduced-motion: no-preference) { html[data-tutor-docked] .main-content { transition: padding-right 200ms ease; } }`;
@@ -202,8 +202,8 @@ export function AiCoachDrawer({ open, onClose, prefill = "" }: { open: boolean; 
           "inset-x-0 bottom-0 h-[86dvh] rounded-t-[20px] border-t border-[var(--line)] pb-[env(safe-area-inset-bottom)]",
           // Tablet: right panel over the page.
           "sm:inset-y-0 sm:left-auto sm:right-0 sm:h-auto sm:w-[400px] sm:rounded-none sm:border-l sm:border-t-0 sm:pb-0",
-          // Desktop: docked below the top bar, no scrim.
-          "xl:top-[70px] xl:shadow-none",
+          // Wide desktop (>=1440): docked below the top bar, no scrim.
+          "min-[1440px]:top-[70px] min-[1440px]:shadow-none",
           open && visible ? "translate-x-0 translate-y-0" : "translate-y-full sm:translate-x-full sm:translate-y-0",
           "transition-transform duration-200 motion-reduce:transition-none",
         )}

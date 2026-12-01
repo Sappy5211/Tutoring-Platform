@@ -7,6 +7,8 @@ import type { Band } from "@vidya/ui";
 import { FIXTURE_TODAY } from "@vidya/fixtures";
 import { services } from "../../lib/services";
 import { logStudy, useStudyWeek } from "../../lib/studyLog";
+import { useDueCount } from "../flashcards/deck";
+import { QuestsCard } from "../league/QuestsCard";
 import { useDueToday } from "./dueToday";
 import { useFocusTimer } from "./focusTimer";
 import "./home.css";
@@ -260,6 +262,7 @@ export function HomeDashboard() {
   const navigate = useNavigate();
   const week = useStudyWeek();
   const { due, sampleOnly } = useDueToday();
+  const dueCards = useDueCount();
   const [supp, setSupp] = useState<Supplemental | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -313,6 +316,10 @@ export function HomeDashboard() {
         <StatCard i={2} area="s3" title="Questions this week" value={questionsWeek} to="/app/practice"
           note={questionsWeek > 0 ? "answered since Monday" : "Practise to start counting"} />
         <StatCard i={3} area="s4" title="Day streak" value={data.streakDays} to="/app/progress" note="days studied in a row" />
+
+        <div style={{ ...idx(4), gridArea: "qu" }} className="hd-quests">
+          <QuestsCard dueCards={dueCards} weakestTopic={attention[0]?.skill.title} />
+        </div>
 
         <WeekCard goal={goal} />
 

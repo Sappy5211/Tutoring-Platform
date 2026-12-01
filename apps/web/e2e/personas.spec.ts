@@ -12,6 +12,10 @@ for (const { path, heading } of personaRoutes) {
   test(`${path} is navigable, accessible, and contained`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+    // Entrance animations (staggered fades) make axe read half-transparent text: let them finish.
+    await page.waitForFunction(() =>
+      document.getAnimations().every((a) => a.effect?.getComputedTiming().iterations === Infinity || a.playState !== "running"),
+    );
     const overflow = await page.evaluate(
       () =>
         document.documentElement.scrollWidth -
@@ -34,10 +38,11 @@ test("practice accepts maths input and opens contextual AI", async ({
   ).toBeVisible();
   await page.getByRole("button", { name: "Ask VIDYA" }).last().click();
   await expect(
-    page.getByRole("complementary", { name: "VIDYA AI coach" }),
+    page.getByRole("dialog", { name: "Ask VIDYA" }),
   ).toBeVisible();
+  // The question is quoted as context and the box is pre-filled; replace it with our own text.
   await page
-    .getByPlaceholder("Ask about what feels confusing…")
+    .getByRole("textbox", { name: "Ask VIDYA a question" })
     .fill("Why does this operation move to the other side?");
   await page.getByRole("button", { name: "Send question" }).click();
   await expect(
@@ -86,4 +91,24 @@ test("teacher booking is dormant and redirects to Learn", async ({ page }) => {
   await expect(page).toHaveURL(/\/app\/learn$/);
   await page.goto("/app/teachers/t-1/book");
   await expect(page).toHaveURL(/\/app\/learn$/);
+});
+
+test("league page renders as a demo league and is reachable from Progress", async ({ page }) => {
+  await page.goto("/app/progress");
+  await page.getByRole("link", { name: "League" }).click();
+  await expect(page).toHaveURL(/\/app\/league$/);
+  await expect(page.getByRole("heading", { name: /League/, level: 1 })).toBeVisible();
+  await expect(page.getByText("Demo league").first()).toBeVisible();
+});
+
+test("a flashcard flips and is rated", async ({ page }) => {
+  await page.goto("/app/flashcards");
+  await page.getByRole("button", { name: "Show answer" }).first().click();
+  const group = page.getByRole("group", { name: /How well did you recall it/ });
+  await expect(group).toBeVisible();
+  const progress = page.getByRole("progressbar", { name: "Cards done this session" });
+  await expect(progress).toHaveAttribute("aria-valuenow", "0");
+  await page.waitForTimeout(400); // a rating right after the reveal is ignored on purpose
+  await group.getByRole("button", { name: /Good/ }).click();
+  await expect(progress).not.toHaveAttribute("aria-valuenow", "0");
 });

@@ -6,7 +6,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs'); const path = require('path');
 const BASE = process.env.BASE || 'http://127.0.0.1:5173';
-const DEFAULT = ['/onboarding','/signin','/app/home','/app/learn','/app/topic/g6-s4','/app/notebook','/app/practice',
+const DEFAULT = ['/onboarding','/signin','/app/home','/app/learn','/app/topic/g6-s4','/app/notebook','/app/practice','/app/cards','/app/league','/app/flashcards','/app/upgrade',
   '/app/flashcards','/app/progress','/app/graph','/app/calendar','/app/teachers','/app/settings','/parent/overview','/teacher/dashboard','/author/library'];
 const [outDir, ...routes] = process.argv.slice(2);
 if (!outDir) { console.error('outDir required'); process.exit(1); }
@@ -17,7 +17,7 @@ let axeSrc = null; try { axeSrc = fs.readFileSync(require('path').join(require('
 (async () => {
   const browser = await chromium.launch(); const report = {};
   for (const r of (routes.length ? routes : DEFAULT)) for (const w of widths) for (const theme of themes) {
-    const ctx = await browser.newContext({ viewport: { width: w, height: w < 500 ? 800 : 860 }, deviceScaleFactor: 1, colorScheme: theme });
+    const ctx = await browser.newContext({ viewport: { width: w, height: w < 500 ? 800 : 860 }, deviceScaleFactor: 1, colorScheme: theme, reducedMotion: process.env.MOTION === 'full' ? 'no-preference' : 'reduce' });
     const page = await ctx.newPage(); const errors = [];
     page.on('console', m => m.type() === 'error' && errors.push(m.text())); page.on('pageerror', e => errors.push(String(e)));
     await page.addInitScript(t => { try { localStorage.setItem('vidya:theme', t); } catch {} }, theme);

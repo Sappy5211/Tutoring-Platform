@@ -1,9 +1,10 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Trophy } from "lucide-react";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { Link, useLoaderData, useLocation } from "react-router-dom";
 import type { SurfaceData } from "@vidya/contracts";
 import { Button, Chip, EmptyState, ProgressBar, Toast, type Band } from "@vidya/ui";
 import { useAppStore } from "../lib/store";
+import { RewardsCard } from "./league/RewardsCard";
 import { loadFinished } from "./practice/session";
 import { summarise, weakestSkill } from "./practice/reducer";
 
@@ -154,6 +155,7 @@ export function SurfacePage() {
   const notify = (message: string) => setToast(message);
   const isSettings = pathname === "/app/settings";
   const isProgress = pathname === "/app/progress";
+  const isUpgrade = pathname === "/app/upgrade" || pathname === "/parent/plan";
 
   // Progress: the useful next step is to practise the weakest skill.
   const weakest = isProgress
@@ -202,6 +204,11 @@ export function SurfacePage() {
           <h1 className="mt-1 text-balance font-display text-[28px] font-bold leading-tight text-[var(--ink)]">{data.title}</h1>
           <p className="mt-2 max-w-[60ch] text-[14px] text-[var(--muted)]">{data.description}</p>
         </div>
+        {isProgress && (
+          <Link to="/app/league" className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[12px] border border-[var(--line-strong)] px-3.5 text-[14px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-soft)] ${FOCUS}`}>
+            <Trophy size={16} aria-hidden />League
+          </Link>
+        )}
         {hasAction && (weakest ? (
           <Link to="/app/practice" className="shrink-0">
             <Button className="w-full sm:w-auto">
@@ -263,6 +270,8 @@ export function SurfacePage() {
       ) : (
         <EmptyState title="Nothing needs attention" body="Check back after your next study session." />
       )}
+
+      {isUpgrade && <RewardsCard />}
 
       {toast && <Toast message={toast} onClose={() => setToast(null)} />}
     </div>

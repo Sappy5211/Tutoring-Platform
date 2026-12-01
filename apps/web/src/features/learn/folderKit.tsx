@@ -60,10 +60,17 @@ export function useWidth<T extends HTMLElement>() {
   return [setEl, width] as const;
 }
 
-/** One folder per row on phones (<= 328, never squeezed); 300 wide in a grid above. */
+/** On phones the opened folder's files fan out past the folder's own edges, so the grid keeps this much
+ *  room on each side (>= the fan spread plus tilt) instead of letting the fan clip at the screen edge. */
+const FAN_PAD = 28;
+export function fanPad(container: number): number {
+  return container > 0 && container < 640 ? FAN_PAD : 0;
+}
+
+/** One folder per row on phones (never squeezed, centred with room for the fan); 300 wide in a grid above. */
 export function folderWidth(container: number): number {
   if (container <= 0) return 300;
-  return Math.min(container, container < 640 ? 328 : 300);
+  return container < 640 ? Math.min(container - 2 * FAN_PAD, 328) : 300;
 }
 
 /** Resolve a design token to the hex the art canvas needs. Tokens stay the single source of colour. */

@@ -4,11 +4,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import type { CardState, ReviewRating } from "@vidya/contracts";
 import { Button, Menu, MenuItem } from "@vidya/ui";
-import { logStudy } from "../../lib/studyLog";
+import { logStudy, isoDay } from "../../lib/studyLog";
+import { awardOnTime } from "../../lib/points";
+import { askVidya } from "../ai/askVidya";
 import { services } from "../../lib/services";
 import { COURSE_DOC_ID, COURSE_DOC_TITLE, useNotebookStore } from "../notebook/notebookStore";
 import {
-  buildQueue, deriveCards, matchesFilter, nextDue, reviewHref, stateOf, useDeck,
+  buildQueue, dueCount, deriveCards, matchesFilter, nextDue, reviewHref, stateOf, useDeck,
   type DeckCard, type DeckFilter,
 } from "./deck";
 import { applyRating, endOfDay, humanise, LEECH_THRESHOLD, previewIntervals } from "./scheduler";
@@ -78,7 +80,7 @@ function Faces({ card, showBack, peeking, onShowAnswer, onShowQuestion }: {
   );
 }
 
-interface UndoEntry { patch: Record<string, CardState | undefined>; cardId: string; rating?: ReviewRating }
+interface UndoEntry { patch: Record<string, CardState | undefined>; cardId: string; rating?: ReviewRating; ownCard?: boolean }
 interface Leaving { card: DeckCard; dir: 1 | -1; fromX: number; fromR: number; id: number }
 
 type CurriculumLike = Array<{ chapters: Array<{ topics: Array<{ skill: { id: string; title: string } }> }> }>;
@@ -135,6 +137,8 @@ export function FlashcardReview() {
   const revealedAt = useRef(0);
   const busy = useRef(false);
   const reviewedRef = useRef(0);
+  // Ratings of the student's own cards (not sample cards) — only these can earn the on-time bonus (D23).
+  const ownReviewedRef = useRef(0);
   const activeMs = useRef(0);
   const lastTick = useRef(Date.now());
   const logged = useRef(false);
@@ -207,8 +211,9 @@ export function FlashcardReview() {
       }
       const interval = previews?.[rating] ?? "";
       useDeck.getState().putMany(next);
-      pushUndo({ patch, cardId: card.flashcardId, rating }, `${LABEL[rating]}${interval ? ` · back in ${interval}` : ""}`);
+      pushUndo({ patch, cardId: card.flashcardId, rating, ownCard: !card.sample }, `${LABEL[rating]}${interval ? ` · back in ${interval}` : ""}`);
       reviewedRef.current += 1;
+      if (!card.sample) ownReviewedRef.current += 1;
       setReviewed((n) => n + 1);
       if (rating === 1) setAgain((n) => n + 1);
       setPinned(null);
@@ -227,6 +232,7 @@ export function FlashcardReview() {
     useDeck.getState().putMany(entry.patch);
     if (entry.rating) {
       reviewedRef.current = Math.max(0, reviewedRef.current - 1);
+      if (entry.ownCard) ownReviewedRef.current = Math.max(0, ownReviewedRef.current - 1);
       setReviewed((n) => Math.max(0, n - 1));
       if (entry.rating === 1) setAgain((n) => Math.max(0, n - 1));
     }
@@ -245,8 +251,11 @@ export function FlashcardReview() {
   };
   const askAbout = () => {
     if (!card) return;
-    const prompt = `Help me understand this flashcard.\nQuestion: ${card.front}\nAnswer: ${card.back}`;
-    window.dispatchEvent(new CustomEvent("vidya:open-ai", { detail: { prompt } }));
+    askVidya({
+      source: "note", title: "Flashcard", docId: card.docId,
+      text: `Question: ${card.front}\nAnswer: ${card.back}`,
+      prompt: `Help me understand this flashcard.\nQuestion: ${card.front}\nAnswer: ${card.back}`,
+    });
   };
 
   /* -------------------------------------------------------------- keyboard */
@@ -293,7 +302,12 @@ export function FlashcardReview() {
     activeMs.current += Math.min(Date.now() - lastTick.current, 60000);
     logStudy(Math.max(activeMs.current / 60000, 0.1), "cards");
   }, []);
-  useEffect(() => { if (!card && reviewed > 0) finish(); }, [card, reviewed, finish]);
+  useEffect(() => {
+    if (card || reviewed === 0) return;
+    finish();
+    // On-time work (D23): the session left nothing due today anywhere in the deck.
+    if (dueCount() === 0 && ownReviewedRef.current > 0) awardOnTime(`review:${isoDay()}`);
+  }, [card, reviewed, finish]);
   useEffect(() => () => finish(), [finish]);
 
   const swipeRef = useSwipe<HTMLDivElement>({

@@ -34,16 +34,16 @@
 /* ── grid: phone 2 cols, tablet, desktop 12 cols (from the skill) ───── */
 .hd-grid {
   display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-areas: "s1 s2" "s3 s4" "an an" "re re" "pr pr" "tm tm" "pg pg" "tr tr";
+  grid-template-areas: "s1 s2" "s3 s4" "qu qu" "an an" "re re" "pr pr" "tm tm" "pg pg" "tr tr";
 }
 .hd-side { display: contents; }
 @media (min-width: 768px) {
-  .hd-grid { gap: 16px; grid-template-areas: "s1 s2" "s3 s4" "an an" "re pr" "tm tm" "pg tr"; }
+  .hd-grid { gap: 16px; grid-template-areas: "s1 s2" "s3 s4" "an an" "re pr" "qu qu" "tm tm" "pg tr"; }
 }
 @media (min-width: 1280px) {
   .hd-grid {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-template-areas: "s1 s1 s1 s2 s2 s2 s3 s3 s3 s4 s4 s4" "an an an an an an re re re sd sd sd" "tm tm tm tm tm pg pg pg pg sd sd sd";
+    grid-template-areas: "s1 s1 s1 s2 s2 s2 s3 s3 s3 s4 s4 s4" "an an an an an an re re re sd sd sd" "tm tm tm tm tm pg pg pg pg sd sd sd" "qu qu qu qu qu qu qu qu qu qu qu qu";
   }
   .hd-side { display: flex; flex-direction: column; gap: 16px; grid-area: sd; min-width: 0; }
   .hd-side > .hd-grow { flex: 1; }

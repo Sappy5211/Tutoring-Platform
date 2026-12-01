@@ -5,7 +5,7 @@ import { Button, EmptyState } from "@vidya/ui";
 import GlassFolder from "../../components/GlassFolder";
 import { listDecks, reviewHref, useDecks, useDueCount } from "../flashcards/deck";
 import { LearnTabs } from "./LearnTabs";
-import { ViewToggle, folderRecipes, folderWidth, useGlassTone, useLowPower, useViewMode, useWidth } from "./folderKit";
+import { ViewToggle, folderRecipes, folderWidth, fanPad, useGlassTone, useLowPower, useViewMode, useWidth } from "./folderKit";
 
 /** Where a deck's cards live, so "Browse" opens the real source instead of a dead end. */
 function sourceHref(deck: ReturnType<typeof listDecks>[number]): { href: string; label: string } | null {
@@ -69,7 +69,7 @@ export function CardsPage() {
               <div
                 ref={gridRef}
                 className="grid justify-items-start gap-x-6 gap-y-10 pt-10"
-                style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${folderWidth(gridWidth)}px, 1fr))` }}
+                style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${folderWidth(gridWidth)}px, 1fr))`, paddingInline: fanPad(gridWidth) }}
               >
                 {gridWidth > 0 &&
                   decks.map((deck, index) => {

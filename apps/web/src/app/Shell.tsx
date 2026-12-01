@@ -1,7 +1,7 @@
 import {
   BookOpen, Bot, BrainCircuit, CalendarDays, ChevronDown, CircleUserRound, FilePenLine,
   FileText, GraduationCap, Home, LibraryBig, Menu as MenuIcon, Moon, NotebookPen, PanelLeftClose, PanelLeftOpen,
-  Search, Settings, Sparkles, Sun, Target, UsersRound, X,
+  Search, Settings, Sparkles, Sun, Target, Trophy, UsersRound, X,
 } from "lucide-react";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
@@ -14,6 +14,7 @@ import { DOCS } from "../features/notebook/data";
 import { materialRoute } from "../features/materials/data";
 import { applyInitialTheme, readThemeMode, resolveTheme, writeThemeMode } from "./theme";
 import { AiCoachDrawer } from "../features/student/AiCoachDrawer";
+import { recordCheckIn } from "../lib/points";
 import { SubjectSwitcher } from "./SubjectSwitcher";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
@@ -53,6 +54,7 @@ const STUDENT_QUICK_PAGES: Array<{ to: string; label: string; icon: typeof Home 
   { to: "/app/notebook", label: "Materials", icon: NotebookPen },
   { to: "/app/practice", label: "Practice", icon: Sparkles },
   { to: "/app/cards", label: "Cards", icon: BookOpen },
+  { to: "/app/league", label: "League", icon: Trophy },
   { to: "/app/settings", label: "Settings", icon: Settings },
 ];
 
@@ -99,6 +101,9 @@ export function Shell() {
   /** Header/palette toggle: an explicit choice, stored on this device. */
   const toggleTheme = () => { const next = theme === "light" ? "dark" : "light"; writeThemeMode(next); setTheme(next); };
   useEffect(() => { const routeRole: UserRole = location.pathname.startsWith("/parent/") ? "parent" : location.pathname.startsWith("/teacher/") ? "teacher" : location.pathname.startsWith("/author/") ? "author" : "student"; if (routeRole !== role) setRole(routeRole); }, [location.pathname, role, setRole]);
+  // Daily check-in points (D23): once per day, when a student opens any /app page. Idempotent.
+  const inStudentApp = location.pathname.startsWith("/app/");
+  useEffect(() => { if (inStudentApp) recordCheckIn(); }, [inStudentApp]);
   useEffect(() => { setOpen(false); window.scrollTo({ top: 0 }); }, [location.pathname]);
   useEffect(() => {
     const listener = (event: KeyboardEvent) => {

@@ -24,15 +24,18 @@ Gates: `corepack pnpm check` (typecheck, unit tests, build, initial-JS budget �
 - **R5 blend research** (`research/R5_blend.md`): found flashcards ran on a hard-coded in-memory deck.
 - Claude Design canvas (private): https://claude.ai/artifact/EjgQBy6iUHSDDoLXkcxse8
 
-## In flight (1 Dec 2026)
-- **Wave 4 — the blend (D18–D22):** H1 Home dashboard (study-dashboard skill, focus timer logs minutes),
-  C1 persisted card deck + premium flip/undo/swipe, G1 Learn glass folders + Cards tab + topic tabs in-page +
-  route cuts + lazy routes, N1 slash menu + `>>` cards + card-from-selection + note due chip.
-- **Wave 5 — retention + tutor (D23–D28):** L1 points/quests/league/rewards (`lib/points.ts`,
-  `features/league/*`), A1 tutor beside the notes (`features/ai/*`, docked panel, local grounded engine).
-- **Coordinator wiring after both waves:** add `/app/league` route + entry from Progress/Home, QuestsCard on Home,
-  RewardsCard on the plan/upgrade page, `recordCheckIn()` on app load, "Ask"/"Explain" entry points calling
-  `askVidya` in practice and topic pages; then full verification sweep and commit.
+## Done (continued) - waves 4-6 integrated (1 Dec 2026, I1)
+- **Blend + retention + tutor wired in.** Home dashboard now has the Today's quests card (own grid area at 360/768/1280);
+  `/app/league` (lazy) with entries from Progress header and the command palette; RewardsCard on `/app/upgrade` and
+  `/parent/plan`; `recordCheckIn()` once a day from the Shell; `awardOnTime` on a cleared due-card session
+  (`review:<day>`) and on finishing practice on a day with a Calendar study block (`block:<id>`, fixture day or real day).
+- **Ask VIDYA entry points** call `askVidya` with real context: practice question, topic Notes tab, flashcard menu.
+- **QA fixes:** tutor docks only at >=1440px (overlay at 1280); outliner rows re-measure on width change; Learn/Cards
+  glass folders keep 28px side room on phones so the open fan no longer clips at 360.
+- Coordinator fixes after I1: the on-time review bonus needs at least one of the student's own cards (sample
+  cards never earn it); a demo peer whose alias clashes with the student's is renamed (test added).
+- Final sweep: 19 routes x 360/1280 x light/dark = 76 shots, overflow 0, axe 0, console errors 0.
+- Proof in `qa/i1/`. Gates: `pnpm check` green, initial JS 178.4KB/200KB, e2e 30/30 (24 + league + flashcard flip/rate).
 
 ## Next (not started)
 - Content pass: topic notes are stubs, only 3 practice questions, Class 5 lesson shown to Class 7.

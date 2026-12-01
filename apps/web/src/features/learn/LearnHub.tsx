@@ -6,7 +6,7 @@ import { BAND_LABEL, Button, EmptyState, Skeleton, bandFor } from "@vidya/ui";
 import GlassFolder from "../../components/GlassFolder";
 import type { FolderFile } from "../../components/GlassFolder";
 import { LearnTabs } from "./LearnTabs";
-import { ViewToggle, folderRecipes, folderWidth, useGlassTone, useLowPower, useViewMode, useWidth } from "./folderKit";
+import { ViewToggle, folderRecipes, folderWidth, fanPad, useGlassTone, useLowPower, useViewMode, useWidth } from "./folderKit";
 import { services } from "../../lib/services";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
@@ -159,7 +159,7 @@ export function LearnHub() {
           <div
             ref={gridRef}
             className="grid justify-items-start gap-x-6 gap-y-10 pt-10"
-            style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${folderWidth(gridWidth)}px, 1fr))` }}
+            style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${folderWidth(gridWidth)}px, 1fr))`, paddingInline: fanPad(gridWidth) }}
           >
             {gridWidth > 0 &&
               chapters.map((chapter, index) => {

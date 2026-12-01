@@ -63,7 +63,18 @@ const AutoText = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLText
       el.style.height = `${el.scrollHeight}px`;
     }, []);
     useLayoutEffect(fit, [value, fit]);
+    // Re-measure when the textarea's own width changes (tutor docking, sidebar, rotation),
+    // not just on input, otherwise wrapped text is clipped.
     useEffect(() => {
+      const el = inner.current;
+      if (el && typeof ResizeObserver !== "undefined") {
+        let w = el.clientWidth;
+        const ro = new ResizeObserver(() => {
+          if (el.clientWidth !== w) { w = el.clientWidth; fit(); }
+        });
+        ro.observe(el);
+        return () => ro.disconnect();
+      }
       window.addEventListener("resize", fit);
       return () => window.removeEventListener("resize", fit);
     }, [fit]);

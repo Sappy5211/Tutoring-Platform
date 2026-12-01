@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useLoaderData, useNavigate, useSearchParams } from "react-router-dom";
-import { BookOpen, Layers3, Sparkles } from "lucide-react";
+import { BookOpen, Bot, Layers3, Sparkles } from "lucide-react";
 import katex from "katex";
 import type { NoteBlock, TopicSummary } from "@vidya/contracts";
 import { BAND_LABEL, Button, bandFor } from "@vidya/ui";
 import { services } from "../../lib/services";
+import { askVidya } from "../ai/askVidya";
 import { reviewHref, useDueCount } from "../flashcards/deck";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
@@ -124,6 +125,16 @@ export function TopicPage() {
         {tab === "notes" ? (
           <>
             <p className="text-[14px] leading-relaxed text-[var(--muted)]">{topic.skill.description}</p>
+            <button
+              type="button"
+              onClick={() => askVidya({
+                source: "topic", title: topic.skill.title, text: topic.skill.description, skillId: topic.skill.id,
+                prompt: `Explain ${topic.skill.title} simply.`,
+              })}
+              className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-[10px] px-2 text-[14px] font-semibold text-[var(--primary-strong)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+            >
+              <Bot size={16} aria-hidden /> Ask about this topic
+            </button>
             {blocks === undefined ? (
               <p className="text-[14px] text-[var(--muted)]" role="status">Loading the note&hellip;</p>
             ) : blocks === null ? (

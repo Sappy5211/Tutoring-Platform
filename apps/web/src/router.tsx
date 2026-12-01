@@ -26,6 +26,7 @@ const HandwrittenPage = lazyNamed(() => import("./features/notebook/HandwrittenP
 const NotebookIndex = lazyNamed(() => import("./features/notebook/NotebookIndex"), "NotebookIndex");
 const NotebookPage = lazyNamed(() => import("./features/notebook/NotebookPage"), "NotebookPage");
 const MaterialPage = lazyNamed(() => import("./features/materials/MaterialPage"), "MaterialPage");
+const LeaguePage = lazy(() => import("./features/league/LeaguePage"));
 const CalendarPage = lazyNamed(() => import("./features/calendar/CalendarPage"), "CalendarPage");
 const OnboardingPage = lazyNamed(() => import("./features/role/RolePages"), "OnboardingPage");
 const ParentGoalPage = lazyNamed(() => import("./features/role/RolePages"), "ParentGoalPage");
@@ -113,6 +114,7 @@ export const router = createBrowserRouter([
       { path: "/app/flashcards", element: <FlashcardReview /> },
       { path: "/app/tutor", element: <OpenAsk /> },
       { path: "/app/graph", element: <GraphPage /> },
+      { path: "/app/league", element: <LeaguePage /> },
       {
         path: "/app/progress",
         element: <SurfacePage />,
