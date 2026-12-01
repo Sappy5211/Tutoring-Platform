@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate } from "react-router-dom";
+import { createBrowserRouter, createMemoryRouter, Navigate } from "react-router-dom";
 import type { UserRole } from "@vidya/contracts";
 import { Shell } from "./app/Shell";
 import { services } from "./lib/services";
@@ -19,7 +19,7 @@ const surface = (id: string, role: UserRole) => async () =>
 // Focus-app pivot (planning/PIVOT_FOCUS_APP.md): notes, flashcards, the AI coach bubble, calendar,
 // and a parent area. Practice, graph, teacher booking and the teacher/author consoles were cut
 // (recoverable from the `pre-pivot-vidya-tutoring` git tag).
-export const router = createBrowserRouter([
+const routes = [
   { path: "/", element: <Navigate to="/onboarding" replace /> },
   { path: "/onboarding", element: <OnboardingPage /> },
   { path: "/signin", element: <SignInPage /> },
@@ -65,4 +65,9 @@ export const router = createBrowserRouter([
     ],
   },
   { path: "*", element: <Navigate to="/app/home" replace /> },
-]);
+];
+
+// A hosted preview (no server-side route fallback) builds with VITE_MEMORY_ROUTER=1.
+export const router = import.meta.env.VITE_MEMORY_ROUTER
+  ? createMemoryRouter(routes, { initialEntries: ["/app/home"] })
+  : createBrowserRouter(routes);

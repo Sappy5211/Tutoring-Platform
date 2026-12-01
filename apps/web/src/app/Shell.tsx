@@ -58,12 +58,13 @@ export function Shell() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    try { window.localStorage.setItem(THEME_STORAGE_KEY, theme); } catch { /* storage blocked */ }
   }, [theme]);
   useEffect(() => {
     // Picks up a persisted choice once on mount. `theme`/`setTheme` are left out
     // of the deps on purpose - this must not re-fire every time the toggle runs.
-    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+    let stored: string | null = null;
+    try { stored = window.localStorage.getItem(THEME_STORAGE_KEY); } catch { /* storage blocked */ }
     if ((stored === "light" || stored === "dark") && stored !== theme) setTheme(stored);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
