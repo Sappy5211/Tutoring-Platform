@@ -1,5 +1,7 @@
 # Tutoring-Platform (codename VIDYA)
 
+> **PIVOT (2026-12-01): this product is now a study-first focus app with a parental-lock mechanic. Start with [`planning/PIVOT_FOCUS_APP.md`](planning/PIVOT_FOCUS_APP.md); it overrides the description below where they disagree.**
+
 India-first online learning platform — Mathematics first, then Physics/Chemistry/Biology. Notion/RemNote-style
 notes with PDF export, adaptive practice, AI answer-checking that accepts mathematically equivalent answers,
 an AI tutor grounded in the platform's own notes, and 30-minute booked calls with a real teacher.
