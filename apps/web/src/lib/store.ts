@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { persist } from "zustand/middleware";
 import type { Entitlement, Subject, SubjectEntitlement, UserRole } from "@vidya/contracts";
 
 /** Mock entitlement for the prototype. Mirrors the server-evaluated shape in
@@ -32,6 +33,8 @@ export interface PersonalNote {
   title: string;
   mode: "bullet" | "blank";
   createdAt: string;
+  /** Note body as TipTap HTML. */
+  html?: string;
   cards: { front: string; back: string }[];
 }
 
@@ -46,6 +49,7 @@ interface AppState {
   entitlement: Entitlement;
   personalNotes: PersonalNote[];
   addPersonalNote: (note: Omit<PersonalNote, "noteId" | "createdAt">) => string;
+  updatePersonalNote: (noteId: string, patch: Partial<Pick<PersonalNote, "title" | "html">>) => void;
   setGradeLevel: (grade: number) => void;
   setTheme: (theme: "light" | "dark") => void;
   setRole: (role: UserRole) => void;
@@ -54,7 +58,7 @@ interface AppState {
   accessFor: (subject: Subject) => SubjectEntitlement["access"];
 }
 
-export const useAppStore = create<AppState>((set, get) => ({
+export const useAppStore = create<AppState>()(persist((set, get) => ({
   gradeLevel: 7,
   theme: "light",
   role: "student",
@@ -71,6 +75,10 @@ export const useAppStore = create<AppState>((set, get) => ({
     }));
     return noteId;
   },
+  updatePersonalNote: (noteId, patch) =>
+    set((state) => ({
+      personalNotes: state.personalNotes.map((n) => (n.noteId === noteId ? { ...n, ...patch } : n)),
+    })),
   setGradeLevel: (gradeLevel) => set({ gradeLevel }),
   setTheme: (theme) => set({ theme }),
   setRole: (role) => set({ role }),
@@ -86,4 +94,8 @@ export const useAppStore = create<AppState>((set, get) => ({
       state: "locked_plan",
       requiredTier: "all_subjects",
     },
+}), {
+  name: "vidya:state",
+  // Only the student's own content survives a reload; theme has its own key in Shell.
+  partialize: (state) => ({ personalNotes: state.personalNotes, gradeLevel: state.gradeLevel }),
 }));

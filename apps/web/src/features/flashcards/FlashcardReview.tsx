@@ -176,20 +176,11 @@ export function FlashcardReview() {
       </header>
 
       {leechWarning && (
-        // P3 section 4: Anki suspends a leech. On a required syllabus that
-        // silently removes the content the student most needs, so we route it to
-        // a human instead - the best-qualified teacher-call signal we get.
-        <div
-          role="status"
-          className="flex items-center gap-2.5 rounded-[14px] border border-[var(--developing)] bg-[var(--developing-soft)] px-4 py-3"
-        >
+        <div role="status" className="flex items-center gap-2.5 rounded-[14px] border border-[var(--developing)] bg-[var(--developing-soft)] px-4 py-3">
           <HelpCircle size={17} className="flex-shrink-0 text-[var(--developing)]" aria-hidden />
           <p className="m-0 flex-1 text-[13.5px] font-semibold text-[var(--developing)]">
-            This one keeps slipping. Worth ten minutes with a teacher.
+            This one keeps slipping. Try rewording the card, or ask the AI coach to explain it.
           </p>
-          <Link to="/app/teachers" className="flex-shrink-0 whitespace-nowrap text-[13px] font-bold text-[var(--primary)]">
-            Book a call
-          </Link>
         </div>
       )}
 

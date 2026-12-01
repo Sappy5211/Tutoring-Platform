@@ -1,19 +1,17 @@
 import {
-  ChevronDown, ChevronRight, Clock, FileText, FolderClosed, FolderOpen, Layers, MoreHorizontal,
-  Plus, Search, Tag, Upload, X,
+  ChevronDown, Clock, FileText, MoreHorizontal, Plus, Search, X,
 } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { NotebookDoc } from "@vidya/contracts";
-import { Button, EmptyState, HoverRow, Input, Menu, MenuItem, revealOnHover, Toast } from "@vidya/ui";
+import { Button, EmptyState, HoverRow, Input, Menu, MenuItem, revealOnHover } from "@vidya/ui";
 import { useAppStore } from "../../lib/store";
-import { DOCS, FOLDERS } from "./data";
+import { DOCS } from "./data";
 import { materialRoute } from "../materials/data";
-import { NewNoteChooser } from "./NewNoteChooser";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 
-type Facet = "all" | "documents" | "folders" | "pdfs" | "tags" | "cards";
+type Facet = "all" | "mine" | "course";
 type Sort = "newest" | "oldest" | "az";
 
 const SORT_LABEL: Record<Sort, string> = { newest: "Newest first", oldest: "Oldest first", az: "A–Z" };
@@ -53,33 +51,15 @@ export function NotebookIndex() {
   const personalNotes = useAppStore((state) => state.personalNotes);
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
-  const [facet, setFacet] = useState<Facet>("documents");
+  const [facet, setFacet] = useState<Facet>("all");
   const [sort, setSort] = useState<Sort>("newest");
-  const [createOpen, setCreateOpen] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
-  const chipsRef = useRef<HTMLDivElement>(null);
+  const addPersonalNote = useAppStore((state) => state.addPersonalNote);
+  const createNote = () => navigate(`/app/notebook/${addPersonalNote({ title: "Untitled note", mode: "bullet", cards: [] })}`);
 
-  const notify = (message: string) => setToast(message);
-
-  const counts = useMemo(() => ({
-    all: DOCS.length + FOLDERS.length,
-    documents: DOCS.filter((d) => d.kind === "document").length,
-    folders: FOLDERS.length,
-    pdfs: DOCS.filter((d) => d.kind === "pdf").length,
-    tags: new Set(DOCS.flatMap((d) => d.tags)).size,
-    cards: DOCS.reduce((sum, d) => sum + d.cardCount, 0),
-  }), []);
-
-  const FACETS: { id: Facet; label: string; icon: typeof FileText }[] = [
-    { id: "all", label: "All", icon: Layers },
-    { id: "documents", label: "Documents", icon: FileText },
-    { id: "folders", label: "Folders", icon: FolderClosed },
-    { id: "pdfs", label: "PDFs", icon: Upload },
-    { id: "tags", label: "Tags", icon: Tag },
-    // Anki/RemNote put "Daily Notes" here. We have no daily-note concept, and
-    // cards are what a student actually wants to find - so this slot earns its
-    // place rather than being copied.
-    { id: "cards", label: "Flashcards", icon: Layers },
+  const FACETS: { id: Facet; label: string }[] = [
+    { id: "all", label: "All" },
+    { id: "mine", label: "My notes" },
+    { id: "course", label: "Course material" },
   ];
 
   // Notes the student made are theirs and must appear alongside course
@@ -99,11 +79,8 @@ export function NotebookIndex() {
 
   const rows = useMemo(() => {
     let list = [...ownDocs, ...DOCS].filter((doc) => {
-      if (facet === "documents" && doc.kind !== "document") return false;
-      if (facet === "pdfs" && doc.kind !== "pdf") return false;
-      if (facet === "folders") return false;
-      if (facet === "tags" && doc.tags.length === 0) return false;
-      if (facet === "cards" && doc.cardCount === 0) return false;
+      if (facet === "mine" && doc.owner !== "student") return false;
+      if (facet === "course" && doc.owner === "student") return false;
       if (query) {
         const q = query.toLowerCase();
         return doc.title.toLowerCase().includes(q)
@@ -119,38 +96,21 @@ export function NotebookIndex() {
     return list;
   }, [facet, query, sort, ownDocs]);
 
-  // Folders must honour the search too. Filtering only the documents left every
-  // folder on screen while the document list narrowed, which reads as broken.
-  const folderRows = useMemo(() => {
-    if (facet !== "folders" && facet !== "all") return [];
-    if (!query) return FOLDERS;
-    const q = query.toLowerCase();
-    return FOLDERS.filter((f) => f.title.toLowerCase().includes(q));
-  }, [facet, query]);
   const grouped = useMemo(() => groupByDay(rows), [rows]);
-  const isEmpty = rows.length === 0 && folderRows.length === 0;
+  const isEmpty = rows.length === 0;
 
   return (
     <div className="mx-auto w-full max-w-[1040px] pb-16">
       <header className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--line)] pb-6">
         <div>
           <h1 className="font-display text-[30px] font-bold leading-none tracking-tight text-[var(--ink)] text-balance sm:text-[34px]">
-            Materials
+            Notes
           </h1>
-          <p className="mt-2 text-sm text-[var(--muted)]">Course notes, your own pages, and uploaded PDFs.</p>
+          <p className="mt-2 text-sm text-[var(--muted)]">Your notes and the course material, in one place.</p>
         </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => notify("Upload & learn PDF is not wired up in this prototype")}
-          >
-            <Upload size={15} aria-hidden /> Upload PDF
-          </Button>
-          <Button size="sm" onClick={() => setCreateOpen(true)}>
-            <Plus size={15} aria-hidden /> Create
-          </Button>
-        </div>
+        <Button size="sm" onClick={createNote}>
+          <Plus size={15} aria-hidden /> New note
+        </Button>
       </header>
 
       <div className="flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:justify-between">
@@ -159,8 +119,8 @@ export function NotebookIndex() {
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search materials…"
-            aria-label="Search materials"
+            placeholder="Search notes…"
+            aria-label="Search notes"
             className="pl-9 pr-8"
           />
           {query && (
@@ -175,15 +135,15 @@ export function NotebookIndex() {
         </div>
 
         <div className="flex min-w-0 items-center gap-2">
-          <div ref={chipsRef} role="tablist" aria-label="Filter by type" className="flex min-w-0 items-center gap-1 overflow-x-auto">
-            {FACETS.map(({ id, label, icon: Icon }) => (
+          <div role="tablist" aria-label="Filter notes" className="flex min-w-0 items-center gap-1 overflow-x-auto">
+            {FACETS.map(({ id, label }) => (
               <button
                 key={id}
                 role="tab"
                 aria-selected={facet === id}
                 onClick={() => setFacet(id)}
                 className={cx(
-                  "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[12.5px] font-semibold",
+                  "inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-3 py-1.5 text-[12.5px] font-semibold",
                   "transition-colors motion-reduce:transition-none cursor-pointer",
                   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]",
                   facet === id
@@ -191,19 +151,10 @@ export function NotebookIndex() {
                     : "text-[var(--muted)] hover:bg-[var(--surface-soft)] hover:text-[var(--ink)]",
                 )}
               >
-                <Icon size={12} aria-hidden />
                 {label}
-                <span className="tabular-nums">{counts[id]}</span>
               </button>
             ))}
           </div>
-          <button
-            aria-label="Scroll filters"
-            onClick={() => chipsRef.current?.scrollBy({ left: 180, behavior: "smooth" })}
-            className="grid size-8 shrink-0 place-items-center rounded-[8px] text-[var(--faint)] hover:bg-[var(--surface-soft)] hover:text-[var(--ink)] cursor-pointer sm:hidden"
-          >
-            <ChevronRight size={15} />
-          </button>
 
           <Menu
             label="Sort order"
@@ -226,35 +177,6 @@ export function NotebookIndex() {
       </div>
 
       <div className="flex flex-col gap-8">
-        {folderRows.length > 0 && (
-          <section>
-            <h2 className="mb-1 px-3 text-[11px] font-bold uppercase tracking-wide text-[var(--faint)]">Folders</h2>
-            <div>
-              {folderRows.map((folder) => (
-                <HoverRow key={folder.folderId}>
-                  <span className="grid size-8 shrink-0 place-items-center rounded-[8px] bg-[var(--primary-faint)] text-[var(--primary)]">
-                    <FolderOpen size={15} aria-hidden />
-                  </span>
-                  <button
-                    onClick={() => navigate(`/app/notebook/folder/${folder.folderId}`)}
-                    className="flex min-w-0 flex-1 flex-col items-start gap-0.5 py-1 text-left cursor-pointer"
-                  >
-                    <strong className="truncate text-[14.5px] font-semibold text-[var(--ink)]">{folder.title}</strong>
-                    <span className="truncate text-[12.5px] text-[var(--muted)]">
-                      {folder.kind === "book" ? "Book" : "Chapter"} · {DOCS.filter((d) => d.folderId === folder.folderId).length} pages
-                    </span>
-                  </button>
-                  <Menu label={`More options for ${folder.title}`} align="end" trigger={(open) => <RowMenuTrigger open={open} />}>
-                    <MenuItem onClick={() => navigate(`/app/notebook/folder/${folder.folderId}`)}>Open</MenuItem>
-                    <MenuItem onClick={() => notify(`Renaming “${folder.title}” is not wired up in this prototype`)}>Rename</MenuItem>
-                    <MenuItem onClick={() => notify("Move to… is not wired up in this prototype")}>Move to…</MenuItem>
-                  </Menu>
-                </HoverRow>
-              ))}
-            </div>
-          </section>
-        )}
-
         {grouped.map(([day, docs]) => (
           <section key={day}>
             <h2 className="mb-1 px-3 text-[11px] font-bold uppercase tracking-wide text-[var(--faint)]">{day}</h2>
@@ -268,7 +190,7 @@ export function NotebookIndex() {
                     <FileText size={15} aria-hidden />
                   </span>
                   <button
-                    onClick={() => navigate(`/app/notebook/${doc.docId}`)}
+                    onClick={() => navigate(materialRoute(doc.docId))}
                     className="flex min-w-0 flex-1 flex-col items-start gap-0.5 py-1 text-left cursor-pointer"
                   >
                     <strong className="truncate text-[14.5px] font-semibold text-[var(--ink)]">{doc.title}</strong>
@@ -278,10 +200,7 @@ export function NotebookIndex() {
                     <span className="hidden shrink-0 text-[12px] tabular-nums text-[var(--faint)] sm:inline">{doc.cardCount} cards</span>
                   )}
                   <Menu label={`More options for ${doc.title}`} align="end" trigger={(open) => <RowMenuTrigger open={open} />}>
-                    <MenuItem onClick={() => navigate(`/app/notebook/${doc.docId}`)}>Open</MenuItem>
-                    <MenuItem onClick={() => notify(`Renaming “${doc.title}” is not wired up in this prototype`)}>Rename</MenuItem>
-                    <MenuItem onClick={() => notify("Move to… is not wired up in this prototype")}>Move to…</MenuItem>
-                    <MenuItem onClick={() => notify("Export is not wired up in this prototype")}>Export</MenuItem>
+                    <MenuItem onClick={() => navigate(materialRoute(doc.docId))}>Open</MenuItem>
                   </Menu>
                 </HoverRow>
               ))}
@@ -293,17 +212,13 @@ export function NotebookIndex() {
           <EmptyState
             icon={<FileText size={26} aria-hidden />}
             title="Nothing here yet"
-            body={query ? `No results for “${query}”.` : "Create a note or upload a PDF to get started."}
+            body={query ? `No results for “${query}”.` : "Create your first note to get started."}
             action={!query && (
-              <Button size="sm" onClick={() => setCreateOpen(true)}><Plus size={15} aria-hidden /> Create a note</Button>
+              <Button size="sm" onClick={createNote}><Plus size={15} aria-hidden /> New note</Button>
             )}
           />
         )}
       </div>
-
-      <NewNoteChooser open={createOpen} onClose={() => setCreateOpen(false)} />
-
-      {toast && <Toast message={toast} onClose={() => setToast(null)} />}
     </div>
   );
 }

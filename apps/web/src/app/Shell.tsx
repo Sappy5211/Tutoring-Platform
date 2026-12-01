@@ -1,8 +1,4 @@
-import {
-  BookOpen, Bot, BrainCircuit, CalendarDays, ChevronDown, CircleUserRound, FilePenLine,
-  GraduationCap, Home, LibraryBig, Menu as MenuIcon, Moon, NotebookPen, PanelLeftClose, PanelLeftOpen,
-  Search, Settings, Sparkles, Sun, UsersRound, X,
-} from "lucide-react";
+import { BookOpen, Bot, CalendarDays, ChevronDown, CircleUserRound, Home, LibraryBig, Menu as MenuIcon, Moon, NotebookPen, PanelLeftClose, PanelLeftOpen, Search, Settings, Sparkles, Sun, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
@@ -10,38 +6,34 @@ import type { UserRole } from "@vidya/contracts";
 import { Button, IconButton, Menu, MenuItem } from "@vidya/ui";
 import { useAppStore } from "../lib/store";
 import { AiCoachDrawer } from "../features/student/AiCoachDrawer";
-import { SubjectSwitcher } from "./SubjectSwitcher";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 
 const THEME_STORAGE_KEY = "vidya:theme";
-const PREVIEW_ROLES: UserRole[] = ["student", "parent", "teacher", "author"];
+const PREVIEW_ROLES: UserRole[] = ["student", "parent"];
 
 const nav: Record<UserRole, Array<{ to: string; label: string; icon: typeof Home }>> = {
-  // Cut from ten destinations to five per design/IA_RESTRUCTURE.md: Materials, Practice and
-  // Flashcards now live inside the Learn hub; Ask VIDYA is the floating bubble only; Settings
-  // moved into the account menu in the top bar.
+  // Focus-app pivot (planning/PIVOT_FOCUS_APP.md): students get Home, Learn (notes + flashcards)
+  // and Schedule. Parents get an overview, goals/tasks and the plan. Teacher and author consoles
+  // were cut; those roles stay in the type only because the contracts still mention them.
   student: [
     { to: "/app/home", label: "Home", icon: Home },
     { to: "/app/learn", label: "Learn", icon: LibraryBig },
-    { to: "/app/progress", label: "Progress", icon: BrainCircuit },
     { to: "/app/calendar", label: "Schedule", icon: CalendarDays },
-    { to: "/app/teachers", label: "Teachers", icon: UsersRound },
   ],
-  parent: [{ to: "/parent/overview", label: "Overview", icon: Home }, { to: "/parent/goals", label: "Exam goals", icon: CalendarDays }, { to: "/parent/bookings", label: "Bookings", icon: UsersRound }, { to: "/parent/plan", label: "Plan", icon: Sparkles }],
-  teacher: [{ to: "/teacher/dashboard", label: "Dashboard", icon: Home }, { to: "/teacher/classes", label: "Classes", icon: UsersRound }, { to: "/teacher/assignments", label: "Assignments", icon: FilePenLine }, { to: "/teacher/availability", label: "Calls & availability", icon: CalendarDays }, { to: "/teacher/reports", label: "Reports", icon: BrainCircuit }],
-  author: [{ to: "/author/library", label: "Library", icon: LibraryBig }, { to: "/author/editor", label: "Editor", icon: FilePenLine }, { to: "/author/questions", label: "Questions", icon: GraduationCap }, { to: "/author/review", label: "Review queue", icon: Sparkles }, { to: "/author/ingest", label: "Upload & ingest", icon: BookOpen }],
-  admin: [{ to: "/author/library", label: "Platform", icon: Home }]
+  parent: [{ to: "/parent/overview", label: "Overview", icon: Home }, { to: "/parent/goals", label: "Goals", icon: CalendarDays }, { to: "/parent/plan", label: "Plan", icon: Sparkles }],
+  teacher: [],
+  author: [],
+  admin: [],
 };
 
-const startFor: Record<UserRole, string> = { student: "/app/home", parent: "/parent/overview", teacher: "/teacher/dashboard", author: "/author/library", admin: "/author/library" };
+const startFor: Record<UserRole, string> = { student: "/app/home", parent: "/parent/overview", teacher: "/app/home", author: "/app/home", admin: "/app/home" };
 
 // Materials, Practice, Flashcards and Settings are no longer nav destinations for students —
 // they live inside Learn or the account menu. The command palette is now the fast path to them,
 // so list them here for search even though they are absent from `nav.student`.
 const STUDENT_QUICK_PAGES: Array<{ to: string; label: string; icon: typeof Home }> = [
   { to: "/app/notebook", label: "Materials", icon: NotebookPen },
-  { to: "/app/practice", label: "Practice", icon: Sparkles },
   { to: "/app/flashcards", label: "Flashcards", icon: BookOpen },
   { to: "/app/settings", label: "Settings", icon: Settings },
 ];
@@ -75,7 +67,7 @@ export function Shell() {
     if ((stored === "light" || stored === "dark") && stored !== theme) setTheme(stored);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  useEffect(() => { const routeRole: UserRole = location.pathname.startsWith("/parent/") ? "parent" : location.pathname.startsWith("/teacher/") ? "teacher" : location.pathname.startsWith("/author/") ? "author" : "student"; if (routeRole !== role) setRole(routeRole); }, [location.pathname, role, setRole]);
+  useEffect(() => { const routeRole: UserRole = location.pathname.startsWith("/parent/") ? "parent" : "student"; if (routeRole !== role) setRole(routeRole); }, [location.pathname, role, setRole]);
   useEffect(() => { setOpen(false); window.scrollTo({ top: 0 }); }, [location.pathname]);
   useEffect(() => {
     const listener = (event: KeyboardEvent) => {
@@ -99,9 +91,7 @@ export function Shell() {
 
   // Mobile bottom bar: same five student destinations as the sidebar, reordered so Learn takes
   // the raised centre slot Practice used to hold — it is now where the work happens.
-  const bottomNavItems = role === "student"
-    ? [nav.student[0]!, nav.student[2]!, nav.student[1]!, nav.student[3]!, nav.student[4]!]
-    : nav[role].slice(0, 5);
+  const bottomNavItems = nav[role];
 
   const openPalette = () => { lastFocusedRef.current = document.activeElement as HTMLElement; setPalette(true); };
   const closePalette = () => { setPalette(false); lastFocusedRef.current?.focus?.(); };
@@ -195,8 +185,6 @@ export function Shell() {
         <span className="font-display text-[17px] font-bold tracking-tight text-[var(--ink)]">VIDYA</span>
       </NavLink>
 
-      {role === "student" && <SubjectSwitcher />}
-
       <div className="flex flex-1 justify-center px-1">
         <button
           type="button"
@@ -214,9 +202,11 @@ export function Shell() {
           <Search size={19} />
         </IconButton>
         {role === "student" && (
-          <Button variant="secondary" size="sm" className="hidden md:inline-flex" onClick={() => setAiOpen(true)}>
-            <Bot size={16} aria-hidden /> Ask VIDYA
-          </Button>
+          <span className="hidden md:inline-flex">
+            <Button variant="secondary" size="sm" onClick={() => setAiOpen(true)}>
+              <Bot size={16} aria-hidden /> Ask VIDYA
+            </Button>
+          </span>
         )}
         <IconButton
           label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
@@ -266,11 +256,11 @@ export function Shell() {
     >
       <div className="mb-3 flex items-center gap-2.5 border-b border-[var(--line)] px-2 pb-4 pt-1">
         <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-[var(--primary-soft)] text-[13px] font-bold text-[var(--primary-strong)]">
-          {role === "student" ? "AS" : role === "parent" ? "PS" : role === "teacher" ? "MI" : "AU"}
+          {role === "parent" ? "PS" : "AS"}
         </span>
         <div className="grid min-w-0 gap-0.5">
           <strong className="truncate text-[13px] font-semibold text-[var(--ink)]">
-            {role === "student" ? "Aarav Sharma" : role === "parent" ? "Priya Sharma" : role === "teacher" ? "Meera Iyer" : "Content team"}
+            {role === "parent" ? "Priya Sharma" : "Aarav Sharma"}
           </strong>
           <span className="truncate text-[11px] text-[var(--muted)]">
             {role === "student" ? `CBSE · Class ${gradeLevel}` : `${role[0]!.toUpperCase()}${role.slice(1)} workspace`}
@@ -301,7 +291,7 @@ export function Shell() {
 
     <nav className="bottom-nav" aria-label="Mobile navigation">
       {bottomNavItems.map(({ to, label, icon: Icon }, index) => (
-        <NavLink key={to} to={to} className={index === 2 ? "bottom-nav__primary" : ""}>
+        <NavLink key={to} to={to} className={role === "student" && index === 1 ? "bottom-nav__primary" : ""}>
           <Icon size={21} aria-hidden />
           <span>{label}</span>
         </NavLink>

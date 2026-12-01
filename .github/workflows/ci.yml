@@ -32,5 +32,3 @@ jobs:
           PGPASSWORD: vidya
         run: psql -h 127.0.0.1 -U vidya -d vidya_test -v ON_ERROR_STOP=1 -f packages/contracts/migrations/0000_foundation.sql
       - run: pnpm check
-      - run: pnpm --filter @vidya/web exec playwright install --with-deps chromium
-      - run: pnpm --filter @vidya/web test:e2e

@@ -1,22 +1,8 @@
-import {
-  CalendarDays,
-  CalendarRange,
-  ChevronLeft,
-  ChevronRight,
-  ClipboardList,
-  GraduationCap,
-  LayoutGrid,
-  List as ListIcon,
-  Plus,
-  Sparkles,
-  UsersRound,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+import { CalendarDays, CalendarRange, ChevronLeft, ChevronRight, ClipboardList, GraduationCap, LayoutGrid, List as ListIcon, Plus, Sparkles, UsersRound, X, type LucideIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useLoaderData } from "react-router-dom";
 import type { LearningCalendarEvent, LearningEventKind } from "@vidya/contracts";
-import { Button, Card, Chip, EmptyState, type Band } from "@vidya/ui";
+import { Button, Card, EmptyState, type Band } from "@vidya/ui";
 
 type View = "month" | "week" | "day" | "list";
 type Draft = { title: string; date: string; time: string; kind: LearningEventKind; detail: string };

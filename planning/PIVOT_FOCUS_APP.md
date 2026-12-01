@@ -112,7 +112,16 @@ unused; trim later.
   **Home becomes "today's tasks and time earned"**.
 - Name "VIDYA" is a placeholder and was never confirmed.
 
-## 6. Housekeeping before cutting code
+## 5b. CLEANUP DONE (2026-12-01)
+Operator approved the cut. Tag `pre-pivot-vidya-tutoring` (commit `84f2a6b`) holds the full old product.
+Removed: practice, graph, teacher booking, outliner/handwriting/folders, StudentPages, math-input package,
+SubjectSwitcher, teacher/author consoles and routes, Playwright e2e. Remaining routes: `/onboarding`,
+`/signin`, `/app/{home,learn,notebook,notebook/:id,materials/:id,flashcards,calendar,settings,upgrade}`,
+`/parent/{overview,goals,plan}`. Notes are now plain TipTap notes persisted to localStorage (zustand persist).
+Home and Learn are placeholder shells. Still to do: Task + ledger model (section 9 step 3), trim unused
+contracts/fixtures/dead CSS, `/parent/overview` still shows mastery fixtures, CBSE Class labelling, new e2e.
+
+## 6. Housekeeping before cutting code (done, see 5b)
 
 1. **Tag the pre-pivot state** so nothing is lost: `git tag pre-pivot-vidya-tutoring <sha>` on `main`. Then
    deletion is safe and reversible; don't leave dead code "just in case".

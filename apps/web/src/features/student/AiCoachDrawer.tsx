@@ -1,6 +1,6 @@
-import { ArrowRight, Bot, BookOpen, Copy, RotateCcw, Send, UsersRound, X } from "lucide-react";
+import { Bot, BookOpen, Copy, RotateCcw, Send, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { Button, Chip, IconButton, Toast, revealOnHover } from "@vidya/ui";
 import { services } from "../../lib/services";
 
@@ -148,13 +148,12 @@ export function AiCoachDrawer({ open, onClose }: { open: boolean; onClose: () =>
                 {message.text || <i className="text-[var(--faint)]">Thinking through a different approach&hellip;</i>}
               </div>
               {message.citation && (
-                <a
-                  href={`/app/notes#${message.citation.blockId}`}
+                <span
                   className="inline-flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--muted)] hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
                 >
                   <BookOpen size={10} aria-hidden />
                   {message.citation.value}
-                </a>
+                </span>
               )}
               {message.text && (
                 <IconButton
@@ -184,25 +183,6 @@ export function AiCoachDrawer({ open, onClose }: { open: boolean; onClose: () =>
         </div>
       )}
 
-      {stuckCount >= 2 && (
-        <div className="mx-4 mb-3 flex gap-3 rounded-[12px] border border-[var(--line)] bg-[var(--surface-soft)] p-3.5">
-          <UsersRound size={18} className="mt-0.5 shrink-0 text-[var(--muted)]" aria-hidden />
-          <div>
-            <strong className="block text-[13px] font-bold text-[var(--ink)]">A teacher may be the best next step.</strong>
-            <p className="mt-1 text-[12px] leading-relaxed text-[var(--muted)]">
-              You&rsquo;ve tried a few approaches. With your permission, a teacher can receive this conversation and the related question.
-            </p>
-            <Link
-              to="/app/teachers"
-              onClick={onClose}
-              className="mt-2 inline-flex items-center gap-1 text-[12.5px] font-semibold text-[var(--primary)] hover:text-[var(--primary-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
-            >
-              See available teachers
-              <ArrowRight size={13} aria-hidden />
-            </Link>
-          </div>
-        </div>
-      )}
 
       <form
         className="flex items-end gap-2 border-t border-[var(--line)] p-3"

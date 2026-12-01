@@ -16,8 +16,7 @@ corepack pnpm install
 corepack pnpm dev
 ```
 
-Open `http://127.0.0.1:5173`. Run every local quality gate with `corepack pnpm check`; browser journeys live
-under `apps/web/e2e` and run with `corepack pnpm --filter @vidya/web test:e2e` after Playwright Chromium is installed.
+Open `http://127.0.0.1:5173`. Run every local quality gate with `corepack pnpm check`. (The pre-pivot Playwright suite was removed; see the `pre-pivot-vidya-tutoring` tag.)
 
 ## Start here
 
