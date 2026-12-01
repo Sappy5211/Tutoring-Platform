@@ -66,6 +66,12 @@ predictable and one tap away. Calm like Linear and Notion; feedback like Duoling
   4. Topic page: title + one primary "Practise" + tabs **Notes · Practice · Cards** (scrolling inside if needed).
      No duplicate actions between hero and tabs.
   Fewer words, fewer boxes; the student should reach a question in ≤ 2 taps from Learn.
+- **D16 No fake controls.** A control either does its real job or is removed. Toasts like "inserted at the cursor",
+  "not available yet", "not wired up" for an action the user asked for are bugs. Keep a disabled control only when
+  it states why ("Hindi — coming soon").
+- **D17 Honest persistence.** Until there is a backend, user-created data (notes, handwriting, settings, practice
+  progress, theme) persists to `localStorage` under `vidya:*` keys and survives reload. Show a quiet
+  "Saved on this device" status — never claim cloud sync.
 
 ## Out of scope this pass
 Content quality (next pass), new dependencies (MathLive etc.), offline packs, backend, monetisation changes.
