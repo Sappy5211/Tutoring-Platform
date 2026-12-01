@@ -179,7 +179,7 @@ export function GraphPage() {
               )}
 
               <Link to="/app/practice" className="mt-1">
-                <Button className="w-full">Practise {selected.label}</Button>
+                <Button className="w-full">Practise this skill</Button>
               </Link>
             </>
           ) : (

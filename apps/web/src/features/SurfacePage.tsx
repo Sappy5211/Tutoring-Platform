@@ -115,7 +115,7 @@ function SettingsControls({ notify }: { notify: (m: string) => void }) {
           onChange={(v) => { setLanguage(v); }}
           options={[{ value: "en", label: "English" }, { value: "hi", label: "Hindi", disabled: true, hint: "Soon" }]} />
       </SettingRow>
-      <SettingRow title="Class" hint="CBSE Mathematics. Sets the chapters and level you see.">
+      <SettingRow title="Class" hint="CBSE Mathematics. Sets your chapters and level.">
         <div className="relative">
           <label htmlFor={gradeId} className="sr-only">Class</label>
           <select id={gradeId} value={gradeLevel}
@@ -205,7 +205,7 @@ export function SurfacePage() {
         {hasAction && (weakest ? (
           <Link to="/app/practice" className="shrink-0">
             <Button className="w-full sm:w-auto">
-              Practise {weakest.title.toLowerCase()}
+              Practise: {weakest.title}
               <ArrowRight size={17} aria-hidden />
             </Button>
           </Link>

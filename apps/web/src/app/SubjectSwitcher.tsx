@@ -75,7 +75,7 @@ export function SubjectSwitcher() {
             {locked && (
               <Lock
                 size={13}
-                aria-label={access.state === "locked_grade" ? "Not available at your grade" : "Locked - upgrade to unlock"}
+                aria-label={access.state === "locked_grade" ? "Not available at your grade" : "Locked. Upgrade to unlock."}
                 className="shrink-0 text-[var(--muted)]"
               />
             )}

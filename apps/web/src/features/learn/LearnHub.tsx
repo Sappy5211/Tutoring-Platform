@@ -71,8 +71,8 @@ export function LearnHub() {
     return (
       <div className="mx-auto max-w-[900px] pb-16">
         <EmptyState
-          title="Learn isn&rsquo;t available right now"
-          body="We couldn&rsquo;t load your syllabus. Try again in a moment."
+          title="Learn couldn’t load"
+          body="Refresh the page to try again."
         />
       </div>
     );
@@ -140,7 +140,7 @@ export function LearnHub() {
 
       <section aria-label="Syllabus" className="grid gap-2">
         {chapters.length === 0 ? (
-          <EmptyState title="Nothing to learn yet" body="Your syllabus hasn&rsquo;t loaded any chapters." />
+          <EmptyState title="No chapters yet" body="Chapters appear here once they are added." />
         ) : (
           chapters.map((chapter, chapterIndex) => {
             const isOpen = open.has(chapter.id);

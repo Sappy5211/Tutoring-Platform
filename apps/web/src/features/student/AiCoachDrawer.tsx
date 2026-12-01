@@ -232,7 +232,7 @@ export function AiCoachDrawer({ open, onClose, prefill = "" }: { open: boolean; 
         </Button>
       </form>
       <footer className="border-t border-[var(--line)] px-4 py-2.5 text-[12px] leading-relaxed text-[var(--muted)]">
-        VIDYA tries hints, examples, and smaller steps before suggesting live help.
+        VIDYA starts with hints and smaller steps.
       </footer>
 
       {toast && <Toast message={toast} onClose={() => setToast(null)} />}

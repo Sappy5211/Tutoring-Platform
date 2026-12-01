@@ -147,7 +147,7 @@ export function MaterialPage() {
               <ArrowRight aria-hidden />
             </Link>
           )}
-          <a href={material.source} target="_blank" rel="noreferrer" aria-label="Open original Stitch page in a new tab">
+          <a href={material.source} target="_blank" rel="noreferrer" aria-label="Open original lesson in a new tab">
             <ExternalLink aria-hidden />
           </a>
         </nav>

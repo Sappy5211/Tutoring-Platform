@@ -114,7 +114,7 @@ export function SignInPage() {
 
           <button
             type="button"
-            onClick={() => setToast("Google sign-in is not available yet. Use your email and password.")}
+            onClick={() => setToast("Use your email and password to sign in.")}
             className="flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border border-[var(--line-strong)] bg-[var(--surface)] text-[14px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] cursor-pointer"
           >
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden focusable="false">

@@ -204,7 +204,7 @@ export function PracticePage() {
 
         {state.status === "pending_review" && (
           <p role="status" className="m-0 flex items-center gap-2 text-[14px] text-[var(--muted)]">
-            <Clock3 size={16} aria-hidden /> Submitted for checking. We will update this question when the result is ready.
+            <Clock3 size={16} aria-hidden /> Submitted. We’ll update this question when it is checked.
           </p>
         )}
 

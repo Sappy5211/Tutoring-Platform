@@ -252,7 +252,7 @@ export function SyllabusPage() {
             Your learning map
           </h1>
           <p className="max-w-[52ch] text-sm leading-relaxed text-[var(--muted)]">
-            Move through chapters in syllabus order, with mastery visible at every step.
+            Chapters in syllabus order, with mastery at each step.
           </p>
         </div>
         <Button onClick={() => navigate("/app/practice")}>

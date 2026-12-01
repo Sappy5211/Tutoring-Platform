@@ -683,7 +683,7 @@ export function TeacherDashboard() {
                   name="assignment-title"
                   autoComplete="off"
                   required
-                  placeholder="Assignment title&hellip;"
+                  placeholder="Assignment title…"
                   value={newTitle}
                   onChange={(event) => setNewTitle(event.target.value)}
                 />
@@ -693,7 +693,7 @@ export function TeacherDashboard() {
                 <Input
                   name="assignment-meta"
                   autoComplete="off"
-                  placeholder="Class 7A &middot; Due Friday&hellip;"
+                  placeholder="Class 7A · Due Friday…"
                   value={newMeta}
                   onChange={(event) => setNewMeta(event.target.value)}
                 />
@@ -1055,7 +1055,7 @@ export function ParentGoalPage() {
                   name="goal-title"
                   autoComplete="off"
                   required
-                  placeholder="Term 2 mathematics exam&hellip;"
+                  placeholder="Term 2 mathematics exam…"
                   value={newGoalTitle}
                   onChange={(event) => setNewGoalTitle(event.target.value)}
                 />

@@ -225,7 +225,7 @@ export function HomeDashboard() {
                 <Button
                   variant="secondary"
                   size="sm"
-                  onClick={() => setToast("Setting an exam is coming soon.")}
+                  onClick={() => setToast("Add the exam from Calendar.")}
                 >
                   Add exam date
                 </Button>
