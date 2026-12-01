@@ -4,24 +4,43 @@ import { Button, IconButton } from "@vidya/ui";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 
-interface Point { x: number; y: number; pressure: number }
-interface Stroke { points: Point[]; colour: string; width: number; erase: boolean }
+export interface Point { x: number; y: number; pressure: number }
+export interface Stroke { points: Point[]; colour: string; width: number; erase: boolean }
 
 // "accent" is gone from the token contract - near-monochrome means every pen
 // colour has to be a real token, so this reaches for "developing" (a warm
 // amber) instead of an undefined custom property.
 const COLOURS = ["ink", "primary", "developing", "danger"] as const;
 
+interface HandwritingCanvasProps {
+  /** Strokes to start from. Read once on mount; the page re-keys to switch pages. */
+  initialStrokes?: Stroke[];
+  /** Called after every committed change (stroke, undo, redo, clear, restore). */
+  onChange?: (strokes: Stroke[]) => void;
+}
+
 /** Real stylus input, not a placeholder: pointer events carry `pressure` from a
  *  pen and `pointerType` tells us pen from finger. Coalesced events matter on
  *  high-rate styluses - without them fast strokes come out as polygons. */
-export function HandwritingCanvas() {
+export function HandwritingCanvas({ initialStrokes = [], onChange }: HandwritingCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [strokes, setStrokes] = useState<Stroke[]>([]);
+  const [strokes, setStrokes] = useState<Stroke[]>(initialStrokes);
   const [undone, setUndone] = useState<Stroke[]>([]);
+  // Strokes removed by "Clear page", kept so the clear can be undone.
+  const [cleared, setCleared] = useState<Stroke[] | null>(null);
   const [colour, setColour] = useState<string>("ink");
   const [erasing, setErasing] = useState(false);
   const drawing = useRef<Stroke | null>(null);
+  const onChangeRef = useRef(onChange);
+  const notifiedOnce = useRef(false);
+
+  useEffect(() => { onChangeRef.current = onChange; });
+
+  // Tell the parent about committed changes, but not about the initial value.
+  useEffect(() => {
+    if (!notifiedOnce.current) { notifiedOnce.current = true; return; }
+    onChangeRef.current?.(strokes);
+  }, [strokes]);
 
   const cssVar = (name: string) =>
     getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim() || "#222";
@@ -86,6 +105,7 @@ export function HandwritingCanvas() {
 
   const start = (event: PointerEvent<HTMLCanvasElement>) => {
     event.currentTarget.setPointerCapture(event.pointerId);
+    setCleared(null);
     drawing.current = {
       points: [pointFrom(event)],
       colour, width: erasing ? 18 : 3, erase: erasing,
@@ -107,26 +127,43 @@ export function HandwritingCanvas() {
   };
 
   const end = () => {
-    if (drawing.current && drawing.current.points.length > 1) {
-      setStrokes((prev) => [...prev, drawing.current!]);
+    // Capture the finished stroke in a local BEFORE clearing the ref. The state
+    // update runs later, so reading the ref inside it would push null (crash).
+    const finished = drawing.current;
+    drawing.current = null;
+    if (finished && finished.points.length > 1) {
+      setStrokes((prev) => [...prev, finished]);
       setUndone([]);
     }
-    drawing.current = null;
     redraw();
   };
 
-  const undo = () => setStrokes((prev) => {
-    if (!prev.length) return prev;
-    const last = prev[prev.length - 1]!;
-    setUndone((u) => [...u, last]);
-    return prev.slice(0, -1);
-  });
-  const redo = () => setUndone((prev) => {
-    if (!prev.length) return prev;
-    const last = prev[prev.length - 1]!;
-    setStrokes((s) => [...s, last]);
-    return prev.slice(0, -1);
-  });
+  const undo = () => {
+    const last = strokes[strokes.length - 1];
+    if (!last) return;
+    setStrokes(strokes.slice(0, -1));
+    setUndone([...undone, last]);
+  };
+
+  const redo = () => {
+    const next = undone[undone.length - 1];
+    if (!next) return;
+    setUndone(undone.slice(0, -1));
+    setStrokes([...strokes, next]);
+  };
+
+  const clearPage = () => {
+    if (!strokes.length) return;
+    setCleared(strokes);
+    setStrokes([]);
+    setUndone([]);
+  };
+
+  const restoreCleared = () => {
+    if (!cleared) return;
+    setStrokes(cleared);
+    setCleared(null);
+  };
 
   return (
     <div className="overflow-hidden rounded-[16px] border border-[var(--line)] bg-[var(--surface)]">
@@ -165,7 +202,7 @@ export function HandwritingCanvas() {
           </IconButton>
           <IconButton
             label="Clear page"
-            onClick={() => { setStrokes([]); setUndone([]); }}
+            onClick={clearPage}
             disabled={!strokes.length}
             className="disabled:opacity-40 disabled:pointer-events-none hover:text-[var(--danger)]"
           >
@@ -173,6 +210,15 @@ export function HandwritingCanvas() {
           </IconButton>
         </span>
       </div>
+
+      {cleared && (
+        <div role="status" className="flex items-center justify-between gap-3 border-b border-[var(--line)] px-3 py-2 text-[14px] text-[var(--muted)]">
+          <span>Page cleared.</span>
+          <Button size="sm" variant="ghost" onClick={restoreCleared}>
+            <Undo2 size={15} aria-hidden /> Undo clear
+          </Button>
+        </div>
+      )}
 
       <canvas
         ref={canvasRef}
@@ -186,9 +232,9 @@ export function HandwritingCanvas() {
         aria-label="Handwriting area"
       />
 
-      <p className="border-t border-[var(--line)] px-4 py-3 text-[12.5px] leading-relaxed text-[var(--muted)]">
+      <p className="border-t border-[var(--line)] px-4 py-3 text-[13px] leading-relaxed text-[var(--muted)]">
         Write with a stylus or finger. Pen pressure changes stroke weight.
-        You can still add a card here — draw the question, then use the arrow button on the page.
+        Use Add card above to attach a question card to this page.
       </p>
     </div>
   );

@@ -16,7 +16,7 @@ import {
 import { useMemo, useState } from "react";
 import { useLoaderData } from "react-router-dom";
 import type { LearningCalendarEvent, LearningEventKind } from "@vidya/contracts";
-import { Button, Card, Chip, EmptyState, type Band } from "@vidya/ui";
+import { Button, Card, Chip, type Band } from "@vidya/ui";
 
 type View = "month" | "week" | "day" | "list";
 type Draft = { title: string; date: string; time: string; kind: LearningEventKind; detail: string };
@@ -37,10 +37,13 @@ const KIND_STYLE: Record<LearningEventKind, { label: string; Icon: LucideIcon; d
   teacher: { label: "Teacher call", Icon: UsersRound, dotVar: "--primary", chip: { tone: "primary" } },
 };
 
+// Teacher calls are dormant (design/polish/SYNTHESIS.md D14): the contract still has the kind,
+// but students can neither see nor create one.
+const STUDENT_KINDS = ["exam", "assignment", "study"] as const satisfies readonly LearningEventKind[];
+
 const seededEvents: LearningCalendarEvent[] = [
   { id: "event-1", title: "Fractions checkpoint", date: "2026-09-03", time: "09:00", kind: "assignment", detail: "Class 7 · 12 questions" },
   { id: "event-2", title: "Lines & angles review", date: "2026-09-08", time: "17:30", kind: "study", detail: "20-minute focused plan" },
-  { id: "event-3", title: "Call with Meera", date: "2026-09-12", time: "18:00", kind: "teacher", detail: "Simple equations · 30 minutes" },
   { id: "event-4", title: "School maths exam", date: "2026-09-24", time: "10:00", kind: "exam", detail: "Term assessment · Chapters 1–6" },
   { id: "event-5", title: "Flashcard catch-up", date: "2026-09-17", time: "17:00", kind: "study", detail: "14 cards due" },
 ];
@@ -61,6 +64,15 @@ const formatTime = (time?: string) => {
   if (!time) return undefined;
   return new Date(`2000-01-01T${time}:00`).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
 };
+
+function EmptyLine({ text, action, onAction }: { text: string; action: string; onAction: () => void }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-dashed border-[var(--line)] px-4 py-3">
+      <p className="text-[14px] text-[var(--muted)]">{text}</p>
+      <Button variant="secondary" size="sm" onClick={onAction}>{action}</Button>
+    </div>
+  );
+}
 
 function EventPill({ event }: { event: LearningCalendarEvent }) {
   const { label, Icon, dotVar } = KIND_STYLE[event.kind];
@@ -235,7 +247,7 @@ export function CalendarPage() {
         </div>
 
         <div className="flex gap-2 overflow-x-auto border-b border-[var(--line)] p-3 pr-8 [mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)] sm:pr-3 sm:[mask-image:none]" aria-label="Filter schedule">
-          {(["all", "exam", "assignment", "study", "teacher"] as const).map((kind) => {
+          {(["all", ...STUDENT_KINDS] as const).map((kind) => {
             const active = filter === kind;
             const label = kind === "all" ? "All" : KIND_STYLE[kind].label;
             return (
@@ -306,12 +318,7 @@ export function CalendarPage() {
                   </div>
                 ) : (
                   <div className="mt-3">
-                    <EmptyState
-                      icon={<CalendarDays size={26} aria-hidden />}
-                      title="No events yet"
-                      body="Keep this day free, or add an exam, study block, assignment, or call."
-                      action={<Button variant="secondary" size="sm" onClick={() => openCreate(anchorISO)}>Add to this day</Button>}
-                    />
+                    <EmptyLine text="Nothing scheduled this day." action="Add to this day" onAction={() => openCreate(anchorISO)} />
                   </div>
                 )}
               </div>
@@ -347,12 +354,7 @@ export function CalendarPage() {
                 {(eventsByDate.get(anchorISO) ?? []).map((event) => <EventPill key={event.id} event={event} />)}
               </div>
             ) : (
-              <EmptyState
-                icon={<CalendarDays size={26} aria-hidden />}
-                title="No events on this day"
-                body="Add an exam, study block, assignment, or call to fill this day in."
-                action={<Button variant="secondary" size="sm" onClick={() => openCreate(anchorISO)}>Add to this day</Button>}
-              />
+              <EmptyLine text="Nothing scheduled this day." action="Add to this day" onAction={() => openCreate(anchorISO)} />
             )
           )}
 
@@ -371,12 +373,7 @@ export function CalendarPage() {
                 ))}
               </div>
             ) : (
-              <EmptyState
-                icon={<ListIcon size={26} aria-hidden />}
-                title="Nothing scheduled"
-                body="Events you add, or that match the current filter, will show up here."
-                action={<Button variant="secondary" size="sm" onClick={() => openCreate(TODAY_ISO)}>Add an event</Button>}
-              />
+              <EmptyLine text="Nothing scheduled for this filter." action="Add an event" onAction={() => openCreate(TODAY_ISO)} />
             )
           )}
         </div>
@@ -463,7 +460,7 @@ export function CalendarPage() {
                 onChange={(event) => setDraft({ ...draft, kind: event.target.value as LearningEventKind })}
                 className="h-10 rounded-[10px] border border-[var(--line-strong)] bg-[var(--surface)] px-3 text-[14px] font-normal text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--primary)]"
               >
-                {(Object.keys(KIND_STYLE) as LearningEventKind[]).map((kind) => (
+                {STUDENT_KINDS.map((kind) => (
                   <option key={kind} value={kind}>{KIND_STYLE[kind].label}</option>
                 ))}
               </select>
