@@ -1,8 +1,7 @@
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { Bold, Code2, GripVertical, Heading2, Image, Italic, List, Plus, Sigma, Sparkles } from "lucide-react";
+import { Bold, Code2, GripVertical, Heading2, Heading3, Italic, List, Plus, Quote } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { Toast } from "@vidya/ui";
 
 const SEED_CONTENT = `
   <h2>Angles tell us how far a line turns</h2>
@@ -33,16 +32,17 @@ function ToolbarButton({ editor, label, active, onClick, children }: {
   );
 }
 
+/** Blocks the editor can really insert. Maths, flashcard and image blocks were
+ *  listed before they existed, so they are not offered. */
 const SLASH_ITEMS = [
   { id: "heading", Icon: Heading2, title: "Heading", detail: "Structure a section" },
-  { id: "maths", Icon: Sigma, title: "Maths", detail: "Formula with KaTeX preview" },
-  { id: "flashcard", Icon: Sparkles, title: "Flashcard", detail: "Concept or descriptor card" },
-  { id: "image", Icon: Image, title: "Image", detail: "Add accessible teaching media" },
+  { id: "subheading", Icon: Heading3, title: "Sub-heading", detail: "A smaller heading" },
+  { id: "list", Icon: List, title: "Bulleted list", detail: "Short points" },
+  { id: "quote", Icon: Quote, title: "Quote or key idea", detail: "Set an idea apart" },
 ] as const;
 
 export default function TiptapEditor() {
   const [slashOpen, setSlashOpen] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
   const editor = useEditor({
     extensions: [StarterKit],
     content: SEED_CONTENT,
@@ -52,13 +52,11 @@ export default function TiptapEditor() {
   if (!editor) return null;
 
   const runSlashItem = (id: (typeof SLASH_ITEMS)[number]["id"]) => {
-    if (id === "heading") {
-      editor.chain().focus().toggleHeading({ level: 2 }).run();
-      setSlashOpen(false);
-      return;
-    }
-    const label = SLASH_ITEMS.find((item) => item.id === id)?.title ?? id;
-    setToast(`${label} blocks are not wired up in this editor yet.`);
+    const chain = editor.chain().focus();
+    if (id === "heading") chain.toggleHeading({ level: 2 }).run();
+    else if (id === "subheading") chain.toggleHeading({ level: 3 }).run();
+    else if (id === "list") chain.toggleBulletList().run();
+    else chain.toggleBlockquote().run();
     setSlashOpen(false);
   };
 
@@ -134,10 +132,9 @@ export default function TiptapEditor() {
       )}
 
       <p className="text-[12px] text-[var(--faint)]">
-        Type “/” for blocks · Draft only, not saved in this prototype
+        Use + to add a block · Draft only, not saved yet
       </p>
 
-      {toast && <Toast message={toast} onClose={() => setToast(null)} />}
     </div>
   );
 }

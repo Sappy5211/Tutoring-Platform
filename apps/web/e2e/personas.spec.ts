@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 const personaRoutes = [
   { path: "/app/home", heading: /^Good (morning|afternoon|evening), Aarav\.$/ },
   { path: "/parent/overview", heading: "Aarav is building steady momentum" },
-  { path: "/teacher/dashboard", heading: "Good morning, Meera." },
+  { path: "/teacher/dashboard", heading: "Set focused practice" },
   { path: "/author/library", heading: "Curriculum library" },
 ];
 
@@ -47,6 +47,9 @@ test("practice accepts maths input and opens contextual AI", async ({
 
 test("dark theme remains usable", async ({ page }) => {
   await page.goto("/app/home");
+  // On phones the theme switch lives in the navigation drawer (design/polish/SYNTHESIS.md D4).
+  const openNav = page.getByRole("button", { name: "Open navigation" });
+  if (await openNav.isVisible()) await openNav.click();
   await page.getByRole("button", { name: "Switch to dark theme" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(

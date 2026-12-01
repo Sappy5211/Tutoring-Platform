@@ -37,10 +37,10 @@ function RowMenuTrigger({ open }: { open: boolean }) {
 
 /** Groups by calendar day, newest first, and labels the recent ones in words -
  *  "Today" is more useful than a date a student has to decode. */
-function groupByDay(docs: NotebookDoc[]) {
+function groupByDay<T extends NotebookDoc>(docs: T[]) {
   const today = new Date().toISOString().slice(0, 10);
   const yesterday = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
-  const groups = new Map<string, NotebookDoc[]>();
+  const groups = new Map<string, T[]>();
   for (const doc of docs) {
     const label = doc.updatedAt === today ? "Today"
       : doc.updatedAt === yesterday ? "Yesterday"

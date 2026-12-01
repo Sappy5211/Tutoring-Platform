@@ -3,7 +3,7 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Button, EmptyState, Menu, MenuItem, Toast } from "@vidya/ui";
+import { Button, EmptyState } from "@vidya/ui";
 import { DOCS, FOLDERS } from "./data";
 import { materialRoute } from "../materials/data";
 import { NewNoteChooser } from "./NewNoteChooser";
@@ -35,27 +35,11 @@ function EmptyIllustration() {
   );
 }
 
-function AddMenuTrigger({ open }: { open: boolean }) {
-  return (
-    <span className={cx(
-      "grid size-10 place-items-center rounded-[10px] border text-[var(--ink-soft)] transition-colors motion-reduce:transition-none",
-      "border-[var(--line-strong)]",
-      open ? "bg-[var(--surface-soft)]" : "bg-[var(--surface)] hover:bg-[var(--surface-soft)]",
-    )}>
-      <Plus size={17} aria-hidden />
-    </span>
-  );
-}
-
 export function FolderPage() {
   const { folderId = "" } = useParams();
   const navigate = useNavigate();
   const folder = FOLDERS.find((f) => f.folderId === folderId);
-  const [title, setTitle] = useState(folder?.title ?? "Untitled folder");
   const [createOpen, setCreateOpen] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
-
-  const notify = (message: string) => setToast(message);
 
   const children = useMemo(() => FOLDERS.filter((f) => f.parentId === folderId), [folderId]);
   const docs = useMemo(() => DOCS.filter((d) => d.folderId === folderId), [folderId]);
@@ -113,36 +97,11 @@ export function FolderPage() {
         )} aria-hidden>
           <Notebook size={21} />
         </span>
-        <input
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          aria-label="Folder name"
-          className={cx(
-            "min-w-0 flex-1 rounded-[8px] border border-transparent bg-transparent px-1 py-1",
-            "font-display text-[26px] font-bold tracking-tight text-[var(--ink)] text-balance",
-            "hover:bg-[var(--surface-soft)] focus-visible:bg-[var(--surface-soft)] focus-visible:outline-none",
-          )}
-        />
+        <h1 className="min-w-0 flex-1 px-1 font-display text-[26px] font-bold tracking-tight text-[var(--ink)] text-balance">{folder.title}</h1>
         <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" onClick={() => setCreateOpen(true)}>
             <FileText size={15} aria-hidden /> Create notes
           </Button>
-          <Button variant="secondary" size="sm" onClick={() => notify("Upload PDF is not wired up in this prototype")}>
-            <Upload size={15} aria-hidden /> Upload PDF
-          </Button>
-          <Button variant="secondary" size="sm" onClick={() => notify("Recording is not wired up in this prototype")}>
-            <Mic size={15} aria-hidden /> Record
-          </Button>
-          <Menu label="Add" align="end" trigger={(open) => <AddMenuTrigger open={open} />}>
-            <MenuItem onClick={() => notify(`New ${childLabel.toLowerCase()} is not wired up in this prototype`)}>
-              <FolderPlus size={16} aria-hidden /> {childLabel}
-            </MenuItem>
-            {/* An Exam is a first-class object with a date that drives the
-                study schedule - not a setting buried in preferences. */}
-            <MenuItem onClick={() => notify("New exam is not wired up in this prototype")}>
-              <Flag size={16} aria-hidden /> Exam
-            </MenuItem>
-          </Menu>
         </div>
       </header>
 
@@ -198,7 +157,6 @@ export function FolderPage() {
         contextLabel={folder.kind === "book" ? "book" : "chapter"}
       />
 
-      {toast && <Toast message={toast} onClose={() => setToast(null)} />}
     </div>
   );
 }
