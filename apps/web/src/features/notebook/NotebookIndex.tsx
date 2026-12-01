@@ -1,20 +1,22 @@
 import {
   ChevronDown, ChevronRight, Clock, FileText, FolderClosed, FolderOpen, Layers, MoreHorizontal,
-  Plus, Search, Tag, Upload, X,
+  PenLine, Plus, Search, Tag, X,
 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { NotebookDoc } from "@vidya/contracts";
-import { Button, EmptyState, HoverRow, Input, Menu, MenuItem, revealOnHover, Toast } from "@vidya/ui";
-import { useAppStore } from "../../lib/store";
+import { Button, EmptyState, HoverRow, Input, Menu, MenuItem, revealOnHover } from "@vidya/ui";
 import { DOCS, FOLDERS } from "./data";
 import { materialRoute } from "../materials/data";
 import { NewNoteChooser } from "./NewNoteChooser";
+import { COURSE_DOC_ID, COURSE_DOC_TITLE, countCards, courseNodesFor, listHandwritten, useNotebookStore } from "./notebookStore";
+import { useAdoptLegacyNotes } from "./NotebookPage";
+import { ActionToast, ConfirmDialog } from "./Sheet";
 import { LearnTabs } from "../learn/LearnTabs";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 
-type Facet = "all" | "documents" | "folders" | "pdfs" | "tags" | "cards";
+type Facet = "all" | "documents" | "folders" | "tags" | "cards";
 type Sort = "newest" | "oldest" | "az";
 
 const SORT_LABEL: Record<Sort, string> = { newest: "Newest first", oldest: "Oldest first", az: "A–Z" };
@@ -50,58 +52,66 @@ function groupByDay(docs: NotebookDoc[]) {
   return [...groups.entries()];
 }
 
+type Row = NotebookDoc & { url: string; own?: boolean };
+
 export function NotebookIndex() {
-  const personalNotes = useAppStore((state) => state.personalNotes);
+  useAdoptLegacyNotes();
+  const notes = useNotebookStore((state) => state.notes);
+  const courseNodes = useNotebookStore((state) => state.courseNodes);
+  const trash = useNotebookStore((state) => state.trash);
+  const deleteNote = useNotebookStore((state) => state.deleteNote);
+  const restoreTrash = useNotebookStore((state) => state.restoreTrash);
+  const clearTrash = useNotebookStore((state) => state.clearTrash);
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [facet, setFacet] = useState<Facet>("documents");
   const [sort, setSort] = useState<Sort>("newest");
   const [createOpen, setCreateOpen] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<Row | null>(null);
   const chipsRef = useRef<HTMLDivElement>(null);
+  const handwritten = useMemo(listHandwritten, []);
 
-  const notify = (message: string) => setToast(message);
+  // Everything the student made or can open, in one list. Notes and handwritten
+  // pages are read from this device's storage, so they survive a reload.
+  const ownDocs: Row[] = useMemo(() => [
+    ...notes.map((note): Row => ({
+      docId: note.docId, folderId: null, title: note.title || "Untitled note", owner: "student",
+      updatedAt: note.updatedAt.slice(0, 10), kind: "document", path: ["My notes"], tags: ["Mine"],
+      cardCount: countCards(note.nodes), url: `/app/notebook/${note.docId}`, own: true,
+    })),
+    ...handwritten.map((page): Row => ({
+      docId: `hw-${page.id}`, folderId: null, title: page.title, owner: "student",
+      updatedAt: page.updatedAt.slice(0, 10), kind: "handwritten", path: ["My notes", "Handwritten"], tags: ["Mine"],
+      cardCount: 0, url: page.url,
+    })),
+    {
+      docId: COURSE_DOC_ID, folderId: null, title: COURSE_DOC_TITLE, owner: "platform",
+      updatedAt: new Date().toISOString().slice(0, 10), kind: "document", path: ["Course notes"], tags: ["Fractions"],
+      cardCount: countCards(courseNodesFor(COURSE_DOC_ID, courseNodes) ?? []), url: `/app/notebook/${COURSE_DOC_ID}`,
+    },
+  ], [notes, handwritten, courseNodes]);
+
+  const allDocs: Row[] = useMemo(
+    () => [...ownDocs, ...DOCS.map((d): Row => ({ ...d, url: materialRoute(d.docId) }))], [ownDocs]);
 
   const counts = useMemo(() => ({
-    all: DOCS.length + FOLDERS.length,
-    documents: DOCS.filter((d) => d.kind === "document").length,
+    all: allDocs.length + FOLDERS.length,
+    documents: allDocs.length,
     folders: FOLDERS.length,
-    pdfs: DOCS.filter((d) => d.kind === "pdf").length,
-    tags: new Set(DOCS.flatMap((d) => d.tags)).size,
-    cards: DOCS.reduce((sum, d) => sum + d.cardCount, 0),
-  }), []);
+    tags: new Set(allDocs.flatMap((d) => d.tags)).size,
+    cards: allDocs.reduce((sum, d) => sum + d.cardCount, 0),
+  }), [allDocs]);
 
   const FACETS: { id: Facet; label: string; icon: typeof FileText }[] = [
     { id: "all", label: "All", icon: Layers },
     { id: "documents", label: "Documents", icon: FileText },
     { id: "folders", label: "Folders", icon: FolderClosed },
-    { id: "pdfs", label: "PDFs", icon: Upload },
     { id: "tags", label: "Tags", icon: Tag },
-    // Anki/RemNote put "Daily Notes" here. We have no daily-note concept, and
-    // cards are what a student actually wants to find - so this slot earns its
-    // place rather than being copied.
     { id: "cards", label: "Flashcards", icon: Layers },
   ];
 
-  // Notes the student made are theirs and must appear alongside course
-  // material - a create flow that produces something you cannot then find is
-  // no better than one that produces nothing.
-  const ownDocs: NotebookDoc[] = useMemo(() => personalNotes.map((note) => ({
-    docId: note.noteId,
-    folderId: null,
-    title: note.title,
-    owner: "student",
-    updatedAt: note.createdAt.slice(0, 10),
-    kind: note.mode === "blank" ? "handwritten" : "document",
-    path: ["My notes"],
-    tags: ["Mine"],
-    cardCount: note.cards.length,
-  })), [personalNotes]);
-
   const rows = useMemo(() => {
-    let list = [...ownDocs, ...DOCS].filter((doc) => {
-      if (facet === "documents" && doc.kind !== "document") return false;
-      if (facet === "pdfs" && doc.kind !== "pdf") return false;
+    let list = allDocs.filter((doc) => {
       if (facet === "folders") return false;
       if (facet === "tags" && doc.tags.length === 0) return false;
       if (facet === "cards" && doc.cardCount === 0) return false;
@@ -118,7 +128,7 @@ export function NotebookIndex() {
         : sort === "oldest" ? a.updatedAt.localeCompare(b.updatedAt)
           : b.updatedAt.localeCompare(a.updatedAt));
     return list;
-  }, [facet, query, sort, ownDocs]);
+  }, [facet, query, sort, allDocs]);
 
   // Folders must honour the search too. Filtering only the documents left every
   // folder on screen while the document list narrowed, which reads as broken.
@@ -141,16 +151,9 @@ export function NotebookIndex() {
           <h1 className="font-display text-[28px] font-bold leading-none tracking-tight text-[var(--ink)] text-balance sm:text-[36px]">
             My notes
           </h1>
-          <p className="mt-2 text-[14px] text-[var(--muted)]">Course notes, your own pages, and uploaded PDFs.</p>
+          <p className="mt-2 text-[14px] text-[var(--muted)]">Course notes and your own pages, saved on this device.</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => notify("Upload & learn PDF is not wired up in this prototype")}
-          >
-            <Upload size={15} aria-hidden /> Upload PDF
-          </Button>
           <Button size="sm" onClick={() => setCreateOpen(true)}>
             <Plus size={15} aria-hidden /> Create
           </Button>
@@ -265,22 +268,23 @@ export function NotebookIndex() {
                 <HoverRow key={doc.docId}>
                   <span className={cx(
                     "grid size-8 shrink-0 place-items-center rounded-[8px]",
-                    doc.kind === "pdf" ? "bg-[var(--needswork-soft)] text-[var(--needswork)]" : "bg-[var(--surface-strong)] text-[var(--muted)]",
+                    "bg-[var(--surface-strong)] text-[var(--muted)]",
                   )}>
-                    <FileText size={15} aria-hidden />
+                    {doc.kind === "handwritten" ? <PenLine size={15} aria-hidden /> : <FileText size={15} aria-hidden />}
                   </span>
                   <button
-                    onClick={() => navigate(`/app/notebook/${doc.docId}`)}
+                    onClick={() => navigate(doc.url)}
                     className="flex min-w-0 flex-1 flex-col items-stretch gap-0.5 py-1 text-left cursor-pointer"
                   >
                     <strong className="truncate text-[14px] font-semibold text-[var(--ink)]">{doc.title}</strong>
-                    <span className="truncate text-[13px] text-[var(--muted)]">{doc.path.join(" › ")}</span>
+                    <span className="truncate text-[13px] text-[var(--muted)]">{doc.kind === "handwritten" ? "Handwritten page" : doc.path.join(" › ")}</span>
                   </button>
                   {doc.cardCount > 0 && (
                     <span className="hidden shrink-0 text-[13px] tabular-nums text-[var(--muted)] sm:inline">{doc.cardCount} {doc.cardCount === 1 ? "card" : "cards"}</span>
                   )}
                   <Menu label={`More options for ${doc.title}`} align="end" trigger={(open) => <RowMenuTrigger open={open} />}>
-                    <MenuItem onClick={() => navigate(`/app/notebook/${doc.docId}`)}>Open</MenuItem>
+                    <MenuItem onClick={() => navigate(doc.url)}>Open</MenuItem>
+                    {doc.own && <MenuItem danger onClick={() => setPendingDelete(doc)}>Delete note</MenuItem>}
                   </Menu>
                 </HoverRow>
               ))}
@@ -292,7 +296,7 @@ export function NotebookIndex() {
           <EmptyState
             icon={<FileText size={26} aria-hidden />}
             title="Nothing here yet"
-            body={query ? `No results for “${query}”.` : "Create a note or upload a PDF to get started."}
+            body={query ? `No results for “${query}”.` : "Create a note to get started."}
             action={!query && (
               <Button size="sm" onClick={() => setCreateOpen(true)}><Plus size={15} aria-hidden /> Create a note</Button>
             )}
@@ -302,7 +306,20 @@ export function NotebookIndex() {
 
       <NewNoteChooser open={createOpen} onClose={() => setCreateOpen(false)} />
 
-      {toast && <Toast message={toast} onClose={() => setToast(null)} />}
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        title={`Delete “${pendingDelete?.title ?? ""}”?`}
+        body="The note and its flashcards leave your notebook. You can undo this right after."
+        confirmLabel="Delete note" cancelLabel="Keep note"
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => { if (pendingDelete) deleteNote(pendingDelete.docId); setPendingDelete(null); }}
+      />
+      {trash && (
+        <ActionToast
+          message={`Deleted “${trash.title || "Untitled note"}”`} actionLabel="Undo"
+          onAction={restoreTrash} onClose={clearTrash}
+        />
+      )}
     </div>
   );
 }

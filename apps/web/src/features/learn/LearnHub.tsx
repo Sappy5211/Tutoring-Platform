@@ -125,13 +125,13 @@ export function LearnHub() {
           <h2 className="min-w-0 text-balance font-display text-[22px] font-bold leading-tight tracking-[-0.01em] text-[var(--ink)]">
             {current.skill.title}
           </h2>
-          <Button className="w-full sm:w-auto" onClick={() => navigate("/app/practice")}>
+          <Button className="w-full sm:w-auto" onClick={() => navigate(`/app/practice?skill=${current.skill.id}`)}>
             Continue
           </Button>
         </div>
         <div className="flex flex-wrap items-center gap-x-5">
           <Link to={readHref} className={quietLink}>Read</Link>
-          <Link to="/app/practice" className={quietLink}>Practise</Link>
+          <Link to={`/app/practice?skill=${current.skill.id}`} className={quietLink}>Practise</Link>
           <Link to="/app/flashcards" className={quietLink}>
             Review{current.dueCards > 0 ? ` (${current.dueCards} due)` : ""}
           </Link>

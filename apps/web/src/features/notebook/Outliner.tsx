@@ -1,9 +1,10 @@
 import katex from "katex";
-import { ArrowDown, ArrowLeftRight, ArrowRight, ChevronRight, LineChart, Sparkles } from "lucide-react";
-import { useCallback, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { ArrowDown, ArrowLeftRight, ArrowRight, ChevronRight, LineChart, Sparkles, Trash2, Undo2 } from "lucide-react";
+import { forwardRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type TextareaHTMLAttributes } from "react";
 import type { AnswerLayout, CardTrigger, OutlineNode } from "@vidya/contracts";
 import { Menu, MenuItem, revealOnHover } from "@vidya/ui";
 import { suggestAnswer } from "./data";
+import { addAfter, indentRow, makeCard, normalise, removeRow, removeSubtree, unCard, visibleOrder } from "./outlineOps";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 
@@ -28,19 +29,58 @@ function InlineMath({ value }: { value: string }) {
   }} />;
 }
 
-/** The row's hover-revealed layout switcher. Replaces the old <select> — a
- *  native dropdown looked out of place among quiet bullet rows. Not a real
- *  <button>: Menu already wraps this in one. */
-function LayoutMenuTrigger({ open }: { open: boolean }) {
+/** The row's overflow trigger. Not a real <button>: Menu already wraps this in
+ *  one. 44px on touch, quiet until hover or focus on desktop. */
+function RowMenuTrigger({ open }: { open: boolean }) {
   return (
     <span className={cx(
-      "grid size-6 shrink-0 place-items-center rounded-[6px] text-[var(--faint)]",
+      "grid size-11 shrink-0 place-items-center rounded-[6px] text-[var(--faint)] sm:size-7",
       "hover:bg-[var(--surface-strong)] hover:text-[var(--muted)] transition-colors motion-reduce:transition-none",
       revealOnHover, open && "opacity-100 bg-[var(--surface-strong)] text-[var(--muted)]",
     )}>
-      <ChevronRight size={12} aria-hidden className="rotate-90" />
+      <ChevronRight size={14} aria-hidden className="rotate-90" />
     </span>
   );
+}
+
+export interface FocusReq { id: string; field: "q" | "a"; seq: number }
+
+/** A textarea that grows with its text, so long questions wrap instead of
+ *  being clipped. Enter never inserts a newline (the outliner uses it). */
+const AutoText = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(
+  function AutoText({ value, ...rest }, ref) {
+    const inner = useRef<HTMLTextAreaElement | null>(null);
+    const fit = useCallback(() => {
+      const el = inner.current;
+      if (!el) return;
+      el.style.height = "auto";
+      el.style.height = `${el.scrollHeight}px`;
+    }, []);
+    useLayoutEffect(fit, [value, fit]);
+    useEffect(() => {
+      window.addEventListener("resize", fit);
+      return () => window.removeEventListener("resize", fit);
+    }, [fit]);
+    return (
+      <textarea
+        {...rest} value={value} rows={1}
+        ref={(el) => {
+          inner.current = el;
+          if (typeof ref === "function") ref(el); else if (ref) ref.current = el;
+        }}
+      />
+    );
+  },
+);
+
+/** True when the caret is on the first/last visual line, so Up/Down should
+ *  leave the row rather than move within wrapped text. */
+function caretAtEdge(el: HTMLTextAreaElement, edge: "top" | "bottom") {
+  const cs = getComputedStyle(el);
+  const lh = parseFloat(cs.lineHeight) || 20;
+  const lines = Math.round((el.scrollHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) / lh);
+  if (lines <= 1) return true;
+  return edge === "top" ? el.selectionStart === 0 : el.selectionEnd === el.value.length;
 }
 
 /** IMPORTANT: `nodes` must be the COMPLETE node list for the document. Every
@@ -49,13 +89,31 @@ function LayoutMenuTrigger({ open }: { open: boolean }) {
  *  everything else. That bug shipped once - a tab rendered a one-node slice and
  *  a single keystroke wiped the page. A different document means a different
  *  node array, never a filter over this one. */
-export function Outliner({ nodes, onChange }: {
+export function Outliner({ nodes, onChange, docId, focus, onFocus, onActiveRow, onRowDeleted, firstPlaceholder }: {
   nodes: OutlineNode[];
   onChange: (next: OutlineNode[]) => void;
+  docId: string;
+  focus: FocusReq | null;
+  onFocus: (req: FocusReq) => void;
+  onActiveRow: (id: string) => void;
+  onRowDeleted: (count: number) => void;
+  firstPlaceholder?: string;
 }) {
-  const [focusId, setFocusId] = useState<string | null>(null);
   const [suggestion, setSuggestion] = useState<{ nodeId: string; text: string } | null>(null);
-  const answerRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  const qRefs = useRef<Record<string, HTMLTextAreaElement | null>>({});
+  const aRefs = useRef<Record<string, HTMLTextAreaElement | null>>({});
+  const seq = useRef(1000);
+  const ask = useCallback((id: string, field: "q" | "a" = "q") => onFocus({ id, field, seq: ++seq.current }), [onFocus]);
+
+  // Focus is requested by id and applied after the render that creates the row.
+  useEffect(() => {
+    if (!focus) return;
+    const el = (focus.field === "a" ? aRefs.current[focus.id] : null) ?? qRefs.current[focus.id];
+    if (!el) return;
+    el.focus();
+    const end = el.value.length;
+    el.setSelectionRange(end, end);
+  }, [focus]);
 
   const childrenOf = useMemo(() => {
     const map = new Map<string | null, OutlineNode[]>();
@@ -68,13 +126,15 @@ export function Outliner({ nodes, onChange }: {
     return map;
   }, [nodes]);
 
+  const emit = useCallback((next: OutlineNode[]) => onChange(normalise(next)), [onChange]);
+
   const patch = useCallback((nodeId: string, changes: Partial<OutlineNode>) => {
-    onChange(nodes.map((n) => (n.nodeId === nodeId ? { ...n, ...changes } : n)));
-  }, [nodes, onChange]);
+    emit(nodes.map((n) => (n.nodeId === nodeId ? { ...n, ...changes } : n)));
+  }, [nodes, emit]);
 
   /** The core interaction: typing a trigger at the end of the question converts
    *  the bullet into a card, strips the trigger from the text, and moves the
-   *  cursor to the answer — where an AI draft is offered on Tab. */
+   *  cursor to the answer - where an AI draft is offered on Tab. */
   const handleText = useCallback((node: OutlineNode, value: string) => {
     if (!node.cardTrigger) {
       const hit = TRIGGERS.find(([token]) => value.endsWith(token));
@@ -83,50 +143,73 @@ export function Outliner({ nodes, onChange }: {
         const question = value.slice(0, -token.length).trimEnd();
         patch(node.nodeId, { text: question, cardTrigger: trigger, answerLayout: "inline", answer: "" });
         setSuggestion({ nodeId: node.nodeId, text: suggestAnswer(question) });
-        requestAnimationFrame(() => answerRefs.current[node.nodeId]?.focus());
+        ask(node.nodeId, "a");
         return;
       }
     }
-    patch(node.nodeId, { text: value });
-  }, [patch]);
+    patch(node.nodeId, { text: value.replace(/\n/g, " ") });
+  }, [patch, ask]);
 
   const addSibling = useCallback((node: OutlineNode) => {
-    const nodeId = `n-${Math.random().toString(36).slice(2, 9)}`;
-    const next = nodes.map((n) =>
-      n.parentId === node.parentId && n.order > node.order ? { ...n, order: n.order + 1 } : n);
-    onChange([...next, {
-      nodeId, docId: node.docId, parentId: node.parentId, order: node.order + 1,
-      text: "", cardTrigger: null, answerLayout: "inline", collapsed: false, aiDrafted: false,
-    }]);
-    setFocusId(nodeId);
-  }, [nodes, onChange]);
+    const { nodes: next, id } = addAfter(nodes, node.nodeId, docId);
+    onChange(next);
+    ask(id);
+  }, [nodes, onChange, docId, ask]);
 
-  const indent = useCallback((node: OutlineNode, direction: 1 | -1) => {
-    const siblings = childrenOf.get(node.parentId) ?? [];
-    if (direction === 1) {
-      const above = siblings.filter((s) => s.order < node.order).pop();
-      if (above) patch(node.nodeId, { parentId: above.nodeId, order: (childrenOf.get(above.nodeId)?.length ?? 0) });
-      return;
+  const moveFocus = (node: OutlineNode, delta: -1 | 1) => {
+    const order = visibleOrder(nodes);
+    const target = order[order.indexOf(node.nodeId) + delta];
+    if (target) ask(target);
+  };
+
+  const dropCard = (node: OutlineNode) => { onChange(unCard(nodes, node.nodeId)); ask(node.nodeId); };
+
+  const deleteRow = (node: OutlineNode) => {
+    const res = removeSubtree(nodes, node.nodeId);
+    onChange(res.nodes);
+    onRowDeleted(res.removed);
+    ask(res.focus);
+  };
+
+  const onQuestionKey = (node: OutlineNode, e: KeyboardEvent<HTMLTextAreaElement>) => {
+    const isCard = node.cardTrigger !== null;
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      if (node.text === "" && !isCard) {
+        // An empty row: Enter steps back out of a nested list; at top level it does nothing.
+        if (node.parentId) onChange(indentRow(nodes, node.nodeId, -1));
+        return;
+      }
+      addSibling(node);
+    } else if (e.key === "Tab") {
+      e.preventDefault();
+      onChange(indentRow(nodes, node.nodeId, e.shiftKey ? -1 : 1));
+      ask(node.nodeId);
+    } else if (e.key === "Backspace" && node.text === "" && !(isCard && node.answer)) {
+      e.preventDefault();
+      if (isCard) { dropCard(node); return; }
+      const res = removeRow(nodes, node.nodeId);
+      if (res.nodes !== nodes) { onChange(res.nodes); if (res.focus) ask(res.focus); }
+    } else if (e.key === "ArrowUp" && caretAtEdge(e.currentTarget, "top")) {
+      e.preventDefault(); moveFocus(node, -1);
+    } else if (e.key === "ArrowDown" && caretAtEdge(e.currentTarget, "bottom")) {
+      e.preventDefault(); moveFocus(node, 1);
     }
-    const parent = nodes.find((n) => n.nodeId === node.parentId);
-    if (parent) patch(node.nodeId, { parentId: parent.parentId, order: parent.order + 0.5 });
-  }, [childrenOf, nodes, patch]);
-
-  const setLayout = (node: OutlineNode, layout: AnswerLayout) =>
-    patch(node.nodeId, { answerLayout: layout });
+  };
 
   const render = (parentId: string | null, depth: number) =>
-    (childrenOf.get(parentId) ?? []).map((node) => {
+    (childrenOf.get(parentId) ?? []).map((node, index) => {
       const kids = childrenOf.get(node.nodeId) ?? [];
       const isCard = node.cardTrigger !== null;
       const Arrow = isCard ? (node.answerLayout === "children" ? ArrowDown : ARROW[node.cardTrigger!]) : null;
       const showSuggestion = suggestion?.nodeId === node.nodeId && !node.answer;
+      const isFirst = depth === 0 && index === 0;
 
       return (
         <li key={node.nodeId}>
           <div
-            className="group flex items-start gap-1 rounded-[8px] py-[3px] pr-2 hover:bg-[var(--surface-soft)] focus-within:bg-[var(--surface-soft)]"
-            style={{ paddingLeft: depth * 22 }}
+            className="group flex items-start gap-1 rounded-[8px] py-[2px] pr-1 pl-[calc(var(--d)*14px)] hover:bg-[var(--surface-soft)] focus-within:bg-[var(--surface-soft)] sm:pl-[calc(var(--d)*22px)]"
+            style={{ "--d": depth } as React.CSSProperties}
           >
             <button
               onClick={() => patch(node.nodeId, { collapsed: !node.collapsed })}
@@ -134,115 +217,125 @@ export function Outliner({ nodes, onChange }: {
               aria-expanded={!node.collapsed}
               tabIndex={kids.length ? 0 : -1}
               className={cx(
-                "mt-[7px] grid size-4 shrink-0 place-items-center rounded-[4px] text-[var(--faint)]",
+                "grid shrink-0 place-items-center rounded-[4px] text-[var(--faint)] size-9 sm:mt-[5px] sm:size-5",
                 "hover:bg-[var(--surface-strong)] hover:text-[var(--muted)] transition-colors motion-reduce:transition-none",
-                kids.length ? revealOnHover : "invisible",
+                kids.length ? "cursor-pointer" : "invisible w-1 sm:w-5",
               )}
             >
               {kids.length > 0 && (
-                <ChevronRight size={12} className={cx("transition-transform motion-reduce:transition-none", !node.collapsed && "rotate-90")} />
+                <ChevronRight size={14} className={cx("transition-transform motion-reduce:transition-none", !node.collapsed && "rotate-90")} />
               )}
             </button>
-            <span className="mt-[11px] size-[5px] shrink-0 rounded-full bg-[var(--faint)]" aria-hidden />
+            <span className="mt-[18px] size-[5px] shrink-0 rounded-full bg-[var(--faint)] sm:mt-[13px]" aria-hidden />
 
-            <input
-              value={node.text}
-              autoFocus={focusId === node.nodeId}
-              placeholder={depth === 0 ? "Heading or idea…" : "Type a point, or end with -- to make a card"}
-              onChange={(e) => handleText(node, e.target.value)}
-              onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
-                if (e.key === "Enter") { e.preventDefault(); addSibling(node); }
-                if (e.key === "Tab") { e.preventDefault(); indent(node, e.shiftKey ? -1 : 1); }
-              }}
-              aria-label={isCard ? "Card question" : "Bullet"}
-              className={cx(
-                "min-w-0 flex-1 bg-transparent px-1.5 py-[5px] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)]",
-                depth === 0 && "font-display font-bold",
-              )}
-            />
-
-            {isCard && node.answerLayout === "inline" && (
-              <>
-                <span className="mt-[3px] grid size-6 shrink-0 place-items-center text-[var(--primary)]" aria-label={`Card, ${node.cardTrigger}`}>
-                  {Arrow && <Arrow size={14} aria-hidden />}
-                </span>
-                <span className="relative flex min-w-0 flex-[1.2] items-center">
-                  <input
-                    ref={(el) => { answerRefs.current[node.nodeId] = el; }}
-                    value={node.answer ?? ""}
-                    placeholder={showSuggestion ? "" : "Answer…"}
-                    onChange={(e) => patch(node.nodeId, { answer: e.target.value, aiDrafted: false })}
-                    onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
-                      // Tab accepts the AI draft. It lands marked as AI-written and
-                      // stays that way until edited — ADR-003's gate means nothing
-                      // AI-authored is silently treated as reviewed.
-                      if (e.key === "Tab" && showSuggestion) {
-                        e.preventDefault();
-                        patch(node.nodeId, { answer: suggestion.text, aiDrafted: true });
-                        setSuggestion(null);
-                      }
-                      if (e.key === "Enter") { e.preventDefault(); addSibling(node); }
-                    }}
-                    aria-label="Card answer"
-                    className={cx(
-                      "w-full min-w-0 rounded-[6px] px-1.5 py-[5px] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)]",
-                      node.aiDrafted && "bg-[var(--primary-faint)]",
-                    )}
-                  />
-                  {showSuggestion && (
-                    <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 flex items-center gap-1.5 px-1.5 text-[14px] text-[var(--faint)]">
-                      <kbd className="rounded-[4px] border border-[var(--line-strong)] bg-[var(--surface-soft)] px-1 py-px text-[10px] font-semibold text-[var(--muted)]">Tab</kbd>
-                      <span className="truncate">{suggestion.text}</span>
-                    </span>
-                  )}
-                </span>
-              </>
-            )}
-
-            {isCard && node.answerLayout === "children" && (
-              <span className="mt-[3px] grid size-6 shrink-0 place-items-center text-[var(--primary)]" title="Answer is the indented list below">
-                <ArrowDown size={14} aria-hidden />
-              </span>
-            )}
-            {isCard && node.answerLayout === "block" && (
-              <span className="mt-[3px] grid size-6 shrink-0 place-items-center text-[var(--primary)]">
-                <LineChart size={14} aria-hidden />
-              </span>
-            )}
-
-            {isCard && (
-              <span className="mt-[3px] flex shrink-0 items-center gap-1">
-                {node.aiDrafted && (
-                  <span
-                    title="AI draft — review before it counts"
-                    className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[var(--primary-faint)] px-1.5 py-0.5 text-[10.5px] font-semibold text-[var(--primary)]"
-                  >
-                    <Sparkles size={10} aria-hidden /> AI
-                  </span>
+            <div className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-start sm:gap-2">
+              <AutoText
+                ref={(el) => { qRefs.current[node.nodeId] = el; }}
+                value={node.text}
+                placeholder={isFirst && firstPlaceholder ? firstPlaceholder : depth === 0 ? "Heading or idea…" : "Type a point, or end with -- to make a flashcard"}
+                onChange={(e) => handleText(node, e.target.value)}
+                onFocus={() => onActiveRow(node.nodeId)}
+                onKeyDown={(e) => onQuestionKey(node, e)}
+                aria-label={isCard ? "Card question" : "Bullet"}
+                className={cx(
+                  "min-h-11 w-full min-w-0 resize-none overflow-hidden bg-transparent px-1.5 py-2.5 text-[15px] leading-5 text-[var(--ink)] placeholder:text-[var(--faint)] sm:min-h-0 sm:py-[7px] sm:text-[14px]",
+                  isCard && node.answerLayout === "inline" && "sm:flex-1",
+                  depth === 0 && "font-display font-bold",
                 )}
-                <Menu label="Change answer layout" align="end" trigger={(open) => <LayoutMenuTrigger open={open} />}>
-                  {(["inline", "children", "block"] as const).map((layout) => (
-                    <MenuItem key={layout} onClick={() => setLayout(node, layout)}>
-                      {layout === "inline" && <ArrowRight size={14} aria-hidden />}
-                      {layout === "children" && <ArrowDown size={14} aria-hidden />}
-                      {layout === "block" && <LineChart size={14} aria-hidden />}
-                      {LAYOUT_LABEL[layout]}
-                    </MenuItem>
-                  ))}
-                </Menu>
-              </span>
-            )}
+              />
+
+              {isCard && node.answerLayout === "inline" && (
+                <div className="flex min-w-0 items-start gap-1 sm:flex-[1.2]">
+                  <span className="mt-[9px] grid size-6 shrink-0 place-items-center text-[var(--primary)] sm:mt-[4px]" aria-label={`Card, ${node.cardTrigger}`}>
+                    {Arrow && <Arrow size={14} aria-hidden />}
+                  </span>
+                  <span className="relative flex min-w-0 flex-1 items-start">
+                    <AutoText
+                      ref={(el) => { aRefs.current[node.nodeId] = el; }}
+                      value={node.answer ?? ""}
+                      placeholder={showSuggestion ? "" : "Answer…"}
+                      onChange={(e) => patch(node.nodeId, { answer: e.target.value.replace(/\n/g, " "), aiDrafted: false })}
+                      onFocus={() => onActiveRow(node.nodeId)}
+                      onKeyDown={(e) => {
+                        // Tab accepts the AI draft. It lands marked as AI-written and
+                        // stays that way until edited - ADR-003's gate means nothing
+                        // AI-authored is silently treated as reviewed.
+                        if (e.key === "Tab" && showSuggestion) {
+                          e.preventDefault();
+                          patch(node.nodeId, { answer: suggestion.text, aiDrafted: true });
+                          setSuggestion(null);
+                        } else if (e.key === "Enter" && !e.shiftKey) {
+                          e.preventDefault(); addSibling(node);
+                        } else if (e.key === "Backspace" && !node.answer) {
+                          e.preventDefault(); dropCard(node);
+                        }
+                      }}
+                      aria-label="Card answer"
+                      className={cx(
+                        "min-h-11 w-full min-w-0 resize-none overflow-hidden rounded-[6px] bg-transparent px-1.5 py-2.5 text-[15px] leading-5 text-[var(--ink)] placeholder:text-[var(--faint)] sm:min-h-0 sm:py-[7px] sm:text-[14px]",
+                        node.aiDrafted && "bg-[var(--primary-faint)]",
+                      )}
+                    />
+                    {showSuggestion && (
+                      <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 flex items-start gap-1.5 px-1.5 py-2.5 text-[15px] leading-5 text-[var(--faint)] sm:py-[7px] sm:text-[14px]">
+                        <kbd className="rounded-[4px] border border-[var(--line-strong)] bg-[var(--surface-soft)] px-1 py-px text-[10px] font-semibold text-[var(--muted)]">Tab</kbd>
+                        <span className="line-clamp-2">{suggestion.text}</span>
+                      </span>
+                    )}
+                  </span>
+                </div>
+              )}
+              {isCard && node.answerLayout === "children" && (
+                <span className="flex items-center gap-1 px-1.5 pb-1 text-[12px] text-[var(--muted)]">
+                  <ArrowDown size={13} aria-hidden className="text-[var(--primary)]" /> Answer is the list below
+                </span>
+              )}
+              {isCard && node.answerLayout === "block" && (
+                <span className="flex items-center gap-1 px-1.5 pb-1 text-[12px] text-[var(--muted)]">
+                  <LineChart size={13} aria-hidden className="text-[var(--primary)]" /> Answer is a diagram
+                </span>
+              )}
+            </div>
+
+            <span className="flex shrink-0 items-center gap-1 sm:mt-[2px]">
+              {isCard && node.aiDrafted && (
+                <span
+                  title="AI draft — review before it counts"
+                  className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[var(--primary-faint)] px-1.5 py-0.5 text-[10.5px] font-semibold text-[var(--primary)]"
+                >
+                  <Sparkles size={10} aria-hidden /> AI
+                </span>
+              )}
+              <Menu label={`Row options: ${node.text || "empty row"}`} align="end" trigger={(open) => <RowMenuTrigger open={open} />}>
+                {isCard ? (
+                  <>
+                    {(["inline", "children"] as const).map((layout) => (
+                      <MenuItem key={layout} onClick={() => patch(node.nodeId, { answerLayout: layout })}>
+                        {layout === "inline" ? <ArrowRight size={14} aria-hidden /> : <ArrowDown size={14} aria-hidden />}
+                        {LAYOUT_LABEL[layout]}{node.answerLayout === layout ? " ✓" : ""}
+                      </MenuItem>
+                    ))}
+                    <MenuItem onClick={() => dropCard(node)}><Undo2 size={14} aria-hidden /> Turn back into a bullet</MenuItem>
+                  </>
+                ) : (
+                  <MenuItem onClick={() => { onChange(makeCard(nodes, node.nodeId, "basic")); ask(node.nodeId, "a"); }}>
+                    <ArrowRight size={14} aria-hidden /> Make flashcard
+                  </MenuItem>
+                )}
+                <MenuItem danger onClick={() => deleteRow(node)}><Trash2 size={14} aria-hidden /> Delete row</MenuItem>
+              </Menu>
+            </span>
           </div>
 
           {isCard && node.answerLayout === "inline" && node.answerLatex && (
-            <div className="mt-1 text-[15px] text-[var(--ink-soft)]" style={{ paddingLeft: depth * 22 + 30 }}>
+            <div className="mt-1 pl-8 text-[15px] text-[var(--ink-soft)] sm:pl-12" style={{ marginLeft: depth * 14 }}>
               <InlineMath value={node.answerLatex} />
             </div>
           )}
           {isCard && node.answerLayout === "block" && (
             <div
               className="mt-1 mr-2 flex items-center gap-2 rounded-[10px] border border-dashed border-[var(--line-strong)] bg-[var(--surface-soft)] px-3 py-2 text-[12.5px] text-[var(--muted)]"
-              style={{ marginLeft: depth * 22 + 30 }}
+              style={{ marginLeft: depth * 14 + 30 }}
             >
               <LineChart size={15} aria-hidden />
               <p>A diagram or graph answers this card — it will not fit on a line.</p>

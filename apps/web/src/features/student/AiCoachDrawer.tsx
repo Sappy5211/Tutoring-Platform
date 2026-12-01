@@ -1,41 +1,45 @@
-import { ArrowRight, Bot, BookOpen, Copy, RotateCcw, Send, X } from "lucide-react";
+import { ArrowRight, Bot, BookOpen, Copy, Plus, RotateCcw, Send, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { Button, Chip, IconButton, Toast, revealOnHover } from "@vidya/ui";
+import { Link, matchPath, useLocation } from "react-router-dom";
+import { Button, IconButton, Toast, revealOnHover } from "@vidya/ui";
 import { services } from "../../lib/services";
+import { askCoach, newChat, retryLast, stillStuck, useCoachThread } from "./coachThread";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 
-type Message = {
-  id: string;
-  from: "student" | "coach";
-  text: string;
-  citation?: { value: string; blockId: string };
-};
-
-export function AiCoachDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function AiCoachDrawer({ open, onClose, prefill = "" }: { open: boolean; onClose: () => void; prefill?: string }) {
   const location = useLocation();
-  const [input, setInput] = useState("");
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: "welcome",
-      from: "coach",
-      text: "I’m here when a step feels unclear. Tell me what you understand so far, and we’ll work from there.",
-    },
-  ]);
-  const [stuckCount, setStuckCount] = useState(0);
-  const [streaming, setStreaming] = useState(false);
+  const { messages, stuckCount, streaming, error } = useCoachThread();
+  const [input, setInput] = useState(prefill);
   const [toast, setToast] = useState<string | null>(null);
   const [visible, setVisible] = useState(false);
+  const [topicTitle, setTopicTitle] = useState<string | null>(null);
   const threadEnd = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const returnFocus = useRef<HTMLElement | null>(typeof document === "undefined" ? null : (document.activeElement as HTMLElement | null));
 
-  const context = location.pathname.includes("practice")
-    ? "Current practice question"
-    : location.pathname.includes("notes")
-      ? "Published lesson note"
-      : location.pathname.includes("topic")
-        ? "This topic's notes"
-        : "Lines and angles";
+  const topicMatch = matchPath("/app/topic/:skillId", location.pathname);
+  const skillId = topicMatch?.params.skillId;
+  useEffect(() => {
+    setTopicTitle(null);
+    if (!skillId) return;
+    let cancelled = false;
+    void services.repository.getCurriculum().then((curriculum) => {
+      const found = curriculum.flatMap((g) => g.chapters.flatMap((c) => c.topics)).find((t) => t.skill.id === skillId);
+      if (!cancelled && found) setTopicTitle(found.skill.title);
+    }).catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [skillId]);
+
+  // The label says what VIDYA can actually see: the open topic, or the course as a whole.
+  const path = location.pathname;
+  const context = topicTitle
+    ? topicTitle
+    : path.startsWith("/app/practice") ? "This practice question"
+    : path.startsWith("/app/notes") ? "This lesson note"
+    : path.startsWith("/app/notebook") ? "Your notebook"
+    : path.startsWith("/app/flashcards") ? "Your flashcards"
+    : "Your Maths course";
 
   useEffect(() => {
     threadEnd.current?.scrollIntoView({ block: "end" });
@@ -49,6 +53,17 @@ export function AiCoachDrawer({ open, onClose }: { open: boolean; onClose: () =>
     return () => cancelAnimationFrame(id);
   }, []);
 
+  // Focus the question box on open; hand focus back to whatever opened the drawer on close.
+  useEffect(() => {
+    inputRef.current?.focus({ preventScroll: true });
+    const trigger = returnFocus.current;
+    return () => { if (trigger && document.contains(trigger)) trigger.focus?.({ preventScroll: true }); };
+  }, []);
+
+  useEffect(() => {
+    if (prefill) { setInput(prefill); inputRef.current?.focus({ preventScroll: true }); }
+  }, [prefill]);
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -57,37 +72,7 @@ export function AiCoachDrawer({ open, onClose }: { open: boolean; onClose: () =>
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const ask = async (prompt: string) => {
-    if (!prompt.trim() || streaming) return;
-    setInput("");
-    setStreaming(true);
-    const studentId = crypto.randomUUID();
-    const coachId = crypto.randomUUID();
-    setMessages((current) => [
-      ...current,
-      { id: studentId, from: "student", text: prompt },
-      { id: coachId, from: "coach", text: "" },
-    ]);
-    let answer = "";
-    for await (const chunk of services.tutor.stream(prompt)) {
-      if (chunk.type === "token") {
-        answer += chunk.value;
-        setMessages((current) => current.map((message) => (message.id === coachId ? { ...message, text: answer } : message)));
-      } else if (chunk.type === "citation" && chunk.blockId) {
-        const citation = { value: chunk.value, blockId: chunk.blockId };
-        setMessages((current) => current.map((message) => (message.id === coachId ? { ...message, citation } : message)));
-      }
-    }
-    setStreaming(false);
-  };
-
-  const stillStuck = () => {
-    const next = stuckCount + 1;
-    setStuckCount(next);
-    void ask(next === 1
-      ? "I am still stuck. Explain it again using a visual or everyday example, without giving away the answer."
-      : "I am still stuck after the earlier explanations. Break the idea into the smallest possible steps and check my understanding after each one.");
-  };
+  const ask = (prompt: string) => { if (!prompt.trim() || streaming) return; setInput(""); void askCoach(prompt); };
 
   const copyMessage = (text: string) => {
     void navigator.clipboard.writeText(text);
@@ -112,7 +97,16 @@ export function AiCoachDrawer({ open, onClose }: { open: boolean; onClose: () =>
           <strong className="block truncate text-[14px] font-bold text-[var(--ink)]">Ask VIDYA</strong>
           <span className="text-[12px] text-[var(--muted)]">Learning coach</span>
         </div>
-        <Chip tone="primary">Grounded</Chip>
+        {messages.length > 1 && (
+          <button
+            type="button"
+            onClick={newChat}
+            disabled={streaming}
+            className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-[8px] px-2 text-[13px] font-semibold text-[var(--ink-soft)] hover:bg-[var(--surface-soft)] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+          >
+            <Plus size={14} aria-hidden /> New chat
+          </button>
+        )}
         <IconButton label="Close AI coach" onClick={onClose}>
           <X size={18} aria-hidden />
         </IconButton>
@@ -171,6 +165,13 @@ export function AiCoachDrawer({ open, onClose }: { open: boolean; onClose: () =>
         <div ref={threadEnd} />
       </div>
 
+      {error && (
+        <div role="alert" className="flex items-center justify-between gap-2 border-t border-[var(--line)] bg-[var(--surface-soft)] px-4 py-2.5 text-[13px] text-[var(--ink)]">
+          <span>{error}</span>
+          <button type="button" onClick={retryLast} className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-[var(--primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]">Try again</button>
+        </div>
+      )}
+
       {messages.length > 1 && !streaming && (
         <div className="flex items-center justify-between gap-2 border-t border-[var(--line)] px-4 py-2.5 text-[13px]">
           <span className="text-[var(--muted)]">Did that explanation help?</span>
@@ -208,10 +209,12 @@ export function AiCoachDrawer({ open, onClose }: { open: boolean; onClose: () =>
         className="flex items-end gap-2 border-t border-[var(--line)] p-3"
         onSubmit={(event) => {
           event.preventDefault();
-          void ask(input);
+          ask(input);
         }}
       >
         <textarea
+          ref={inputRef}
+          aria-label="Ask VIDYA a question"
           value={input}
           onChange={(event) => setInput(event.target.value)}
           placeholder="Ask about what feels confusing…"
@@ -220,7 +223,7 @@ export function AiCoachDrawer({ open, onClose }: { open: boolean; onClose: () =>
           onKeyDown={(event) => {
             if (event.key === "Enter" && !event.shiftKey) {
               event.preventDefault();
-              void ask(input);
+              ask(input);
             }
           }}
         />

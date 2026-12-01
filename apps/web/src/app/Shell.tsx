@@ -1,20 +1,26 @@
 import {
   BookOpen, Bot, BrainCircuit, CalendarDays, ChevronDown, CircleUserRound, FilePenLine,
-  GraduationCap, Home, LibraryBig, Menu as MenuIcon, Moon, NotebookPen, PanelLeftClose, PanelLeftOpen,
-  Search, Settings, Sparkles, Sun, UsersRound, X,
+  FileText, GraduationCap, Home, LibraryBig, Menu as MenuIcon, Moon, NotebookPen, PanelLeftClose, PanelLeftOpen,
+  Search, Settings, Sparkles, Sun, Target, UsersRound, X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import type { UserRole } from "@vidya/contracts";
+import type { TopicSummary, UserRole } from "@vidya/contracts";
 import { IconButton, Menu, MenuItem } from "@vidya/ui";
 import { useAppStore } from "../lib/store";
+import { services } from "../lib/services";
+import { DOCS } from "../features/notebook/data";
+import { materialRoute } from "../features/materials/data";
+import { applyInitialTheme, readThemeMode, resolveTheme, writeThemeMode } from "./theme";
 import { AiCoachDrawer } from "../features/student/AiCoachDrawer";
 import { SubjectSwitcher } from "./SubjectSwitcher";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 
-const THEME_STORAGE_KEY = "vidya:theme";
+// Read the saved theme (incl. "System") before the first render so there is no light flash.
+applyInitialTheme();
+
 const PREVIEW_ROLES: UserRole[] = ["student", "parent", "teacher", "author"];
 
 const nav: Record<UserRole, Array<{ to: string; label: string; icon: typeof Home }>> = {
@@ -48,6 +54,15 @@ const STUDENT_QUICK_PAGES: Array<{ to: string; label: string; icon: typeof Home 
 // Routes that hide header, sidebar, bottom nav and the Ask FAB (focus-mode contract with the practice page).
 const FOCUS_PREFIXES = ["/app/practice", "/app/flashcards", "/app/assessment", "/app/diagnostic"];
 
+type TopicEntry = { skill: TopicSummary["skill"]; grade: number; chapter: string };
+
+/** Every word in the query must start a word in (or sit inside) the text. "fract" finds "Fractions". */
+function matches(text: string, q: string) {
+  if (!q) return true;
+  const hay = text.toLowerCase();
+  return q.split(/\s+/).every((token) => hay.includes(token));
+}
+
 type PaletteItem = { id: string; label: string; hint: string; icon: typeof Home; onSelect: () => void; index: number };
 type PaletteGroup = { title: string; items: PaletteItem[] };
 
@@ -58,6 +73,7 @@ export function Shell() {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [aiOpen, setAiOpen] = useState(false);
+  const [aiPrefill, setAiPrefill] = useState("");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   // When collapsed the sidebar is not gone, it is peekable: hovering the toggle
   // (or the left edge) slides it out as an overlay, leaving is enough to hide it
@@ -66,17 +82,17 @@ export function Shell() {
   const location = useLocation(); const navigate = useNavigate();
   const lastFocusedRef = useRef<HTMLElement | null>(null);
 
+  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
-  }, [theme]);
-  useEffect(() => {
-    // Picks up a persisted choice once on mount. `theme`/`setTheme` are left out
-    // of the deps on purpose - this must not re-fire every time the toggle runs.
-    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if ((stored === "light" || stored === "dark") && stored !== theme) setTheme(stored);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    // "System" mode follows the OS live; an explicit Light/Dark choice is left alone.
+    if (typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const sync = () => { if (readThemeMode() === "system") setTheme(resolveTheme("system")); };
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, [setTheme]);
+  /** Header/palette toggle: an explicit choice, stored on this device. */
+  const toggleTheme = () => { const next = theme === "light" ? "dark" : "light"; writeThemeMode(next); setTheme(next); };
   useEffect(() => { const routeRole: UserRole = location.pathname.startsWith("/parent/") ? "parent" : location.pathname.startsWith("/teacher/") ? "teacher" : location.pathname.startsWith("/author/") ? "author" : "student"; if (routeRole !== role) setRole(routeRole); }, [location.pathname, role, setRole]);
   useEffect(() => { setOpen(false); window.scrollTo({ top: 0 }); }, [location.pathname]);
   useEffect(() => {
@@ -92,7 +108,16 @@ export function Shell() {
     window.addEventListener("keydown", listener);
     return () => window.removeEventListener("keydown", listener);
   }, []);
-  useEffect(() => { const openCoach = () => setAiOpen(true); window.addEventListener("vidya:open-ai", openCoach); return () => window.removeEventListener("vidya:open-ai", openCoach); }, []);
+  useEffect(() => {
+    const openCoach = (event: Event) => {
+      setAiPrefill((event as CustomEvent<{ prompt?: string } | undefined>).detail?.prompt ?? "");
+      setAiOpen(true);
+    };
+    const openSearch = () => { lastFocusedRef.current = document.activeElement as HTMLElement; setPalette(true); };
+    window.addEventListener("vidya:open-ai", openCoach);
+    window.addEventListener("vidya:open-search", openSearch);
+    return () => { window.removeEventListener("vidya:open-ai", openCoach); window.removeEventListener("vidya:open-search", openSearch); };
+  }, []);
   useEffect(() => { const alt = (event: KeyboardEvent) => { if (event.altKey && event.key.toLowerCase() === "s") { event.preventDefault(); setSidebarCollapsed((v) => !v); setPeek(false); } }; window.addEventListener("keydown", alt); return () => window.removeEventListener("keydown", alt); }, []);
   useEffect(() => { if (!sidebarCollapsed) setPeek(false); }, [sidebarCollapsed]);
   useEffect(() => { if (palette) { setQuery(""); setActiveIndex(0); } }, [palette]);
@@ -107,37 +132,65 @@ export function Shell() {
   const openPalette = () => { lastFocusedRef.current = document.activeElement as HTMLElement; setPalette(true); };
   const closePalette = () => { setPalette(false); lastFocusedRef.current?.focus?.(); };
 
+  // Topics for search: every grade in the curriculum, loaded the first time the palette opens.
+  const [topics, setTopics] = useState<TopicEntry[]>([]);
+  useEffect(() => {
+    if (!palette || topics.length > 0) return;
+    let cancelled = false;
+    void services.repository.getCurriculum().then((curriculum) => {
+      if (cancelled) return;
+      setTopics(curriculum.flatMap((g) => g.chapters.flatMap((c) => c.topics.map((t) => ({ skill: t.skill, grade: g.grade, chapter: c.title })))));
+    }).catch(() => { /* search still works for pages and notes */ });
+    return () => { cancelled = true; };
+  }, [palette, topics.length]);
+  const personalNotes = useAppStore((s) => s.personalNotes);
+
   const paletteGroups = useMemo<PaletteGroup[]>(() => {
     const q = query.trim().toLowerCase();
     const pages = [...nav[role], ...(role === "student" ? STUDENT_QUICK_PAGES : [])]
-      .filter((item) => item.label.toLowerCase().includes(q))
+      .filter((item) => matches(item.label, q))
       .map((item) => ({ id: `page:${item.to}`, label: item.label, hint: "Go to page", icon: item.icon, onSelect: () => navigate(item.to) }));
+    const topicItems = role !== "student" || !q ? [] : topics
+      .filter((t) => matches(`${t.skill.title} ${t.chapter}`, q))
+      .slice(0, 6)
+      .map((t) => ({ id: `topic:${t.skill.id}`, label: t.skill.title, hint: `Class ${t.grade} · ${t.chapter}`, icon: Target, onSelect: () => navigate(`/app/topic/${t.skill.id}`) }));
+    const noteItems = role !== "student" || !q ? [] : [
+      ...personalNotes.map((n) => ({ id: `note:${n.noteId}`, label: n.title || "Untitled", hint: "My note", to: `/app/notebook/${n.noteId}` })),
+      ...DOCS.map((d) => ({ id: `note:${d.docId}`, label: d.title, hint: d.path[d.path.length - 1] ?? "Notes", to: materialRoute(d.docId) })),
+    ].filter((n) => matches(n.label, q)).slice(0, 5)
+      .map((n) => ({ id: n.id, label: n.label, hint: n.hint, icon: FileText, onSelect: () => navigate(n.to) }));
     const actions = [
       {
         id: "action:theme", label: theme === "light" ? "Switch to dark theme" : "Switch to light theme",
         hint: "Toggle", icon: theme === "light" ? Moon : Sun,
-        onSelect: () => setTheme(theme === "light" ? "dark" : "light"),
+        onSelect: toggleTheme,
       },
       {
         id: "action:sidebar", label: sidebarCollapsed ? "Lock sidebar open" : "Collapse sidebar",
         hint: "⌥S", icon: sidebarCollapsed ? PanelLeftOpen : PanelLeftClose,
         onSelect: () => { setSidebarCollapsed((v) => !v); setPeek(false); },
       },
-      ...(role === "student" ? [{ id: "action:ask-vidya", label: "Ask VIDYA", hint: "Open AI coach", icon: Bot, onSelect: () => setAiOpen(true) }] : []),
+      ...(role === "student" ? [
+        { id: "action:ask-vidya", label: "Ask VIDYA", hint: "Open AI coach", icon: Bot, onSelect: () => { setAiPrefill(""); setAiOpen(true); } },
+        { id: "action:practice", label: "Start practice", hint: "Questions", icon: Sparkles, onSelect: () => navigate("/app/practice") },
+        { id: "action:cards", label: "Review due cards", hint: "Flashcards", icon: BookOpen, onSelect: () => navigate("/app/flashcards") },
+      ] : []),
       ...PREVIEW_ROLES.filter((r) => r !== role).map((r) => ({
         id: `action:role:${r}`, label: `Preview as ${r[0]!.toUpperCase()}${r.slice(1)}`,
         hint: "Switch persona", icon: CircleUserRound, onSelect: () => chooseRole(r),
       })),
-    ].filter((item) => item.label.toLowerCase().includes(q));
+    ].filter((item) => matches(item.label, q));
 
     let cursor = 0;
     const withIndex = (items: Omit<PaletteItem, "index">[]): PaletteItem[] => items.map((item) => ({ ...item, index: cursor++ }));
     return [
+      { title: "Topics", items: withIndex(topicItems) },
+      { title: "Notes", items: withIndex(noteItems) },
       { title: "Pages", items: withIndex(pages) },
       { title: "Quick actions", items: withIndex(actions) },
     ].filter((group) => group.items.length > 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, role, theme, sidebarCollapsed, navigate]);
+  }, [query, role, theme, sidebarCollapsed, navigate, topics, personalNotes]);
 
   const flatPaletteItems = useMemo(() => paletteGroups.flatMap((group) => group.items), [paletteGroups]);
   const activeIndexSafe = flatPaletteItems.length === 0 ? -1 : Math.min(activeIndex, flatPaletteItems.length - 1);
@@ -214,13 +267,13 @@ export function Shell() {
       </div>
 
       <div className="topbar__actions flex shrink-0 items-center gap-1.5 max-md:ml-auto">
-        <IconButton className="md:hidden" label="Search pages and actions" onClick={openPalette}>
+        <IconButton className="md:hidden" label="Search topics, notes and pages" onClick={openPalette}>
           <Search size={19} />
         </IconButton>
         <IconButton
           className="max-md:hidden"
           label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
-          onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+          onClick={toggleTheme}
         >
           {theme === "light" ? <Moon size={19} /> : <Sun size={19} />}
         </IconButton>
@@ -293,7 +346,7 @@ export function Shell() {
       </nav>
       {/* Phone only: the header carries just menu/logo/subject/search (D4), so theme and persona live here. */}
       <div className="sidebar__account mt-auto grid gap-1 border-t border-[var(--line)] pt-3 md:hidden">
-        <button type="button" className="sidebar__action" onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
+        <button type="button" className="sidebar__action" onClick={toggleTheme}>
           {theme === "light" ? <Moon size={18} aria-hidden /> : <Sun size={18} aria-hidden />}
           <span>Switch to {theme === "light" ? "dark" : "light"} theme</span>
         </button>
@@ -323,12 +376,12 @@ export function Shell() {
     </nav>
 
     {role === "student" && <>
-      {!isFocus && (
-        <button type="button" className="ai-fab" onClick={() => setAiOpen(true)} aria-label="Ask VIDYA">
+      {!isFocus && location.pathname !== "/app/tutor" && (
+        <button type="button" className="ai-fab" onClick={() => { setAiPrefill(""); setAiOpen(true); }} aria-label="Ask VIDYA">
           <Bot size={20} aria-hidden /><span>Ask VIDYA</span>
         </button>
       )}
-      {aiOpen && <AiCoachDrawer open onClose={() => setAiOpen(false)} />}
+      {aiOpen && <AiCoachDrawer open prefill={aiPrefill} onClose={() => setAiOpen(false)} />}
     </>}
 
     {palette && (
@@ -351,7 +404,7 @@ export function Shell() {
               value={query}
               onChange={(event) => { setQuery(event.target.value); setActiveIndex(0); }}
               onKeyDown={handlePaletteKeyDown}
-              placeholder="Search pages and actions…"
+              placeholder="Search topics, notes and pages…"
               role="combobox"
               aria-expanded
               aria-controls="command-palette-listbox"
@@ -363,7 +416,18 @@ export function Shell() {
 
           <div id="command-palette-listbox" role="listbox" aria-label="Results" className="max-h-[60vh] overflow-y-auto p-2">
             {flatPaletteItems.length === 0 ? (
-              <p className="px-3 py-8 text-center text-[13px] text-[var(--muted)]">No matches for "{query}".</p>
+              <div className="grid justify-items-center gap-2 px-3 py-8 text-center">
+                <p className="text-[14px] text-[var(--muted)]">No matches for &ldquo;{query}&rdquo;.</p>
+                {role === "student" && (
+                  <button
+                    type="button"
+                    className="min-h-11 cursor-pointer rounded-[10px] border border-[var(--line-strong)] px-3 text-[14px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+                    onClick={() => { const prompt = query.trim(); setPalette(false); setAiPrefill(prompt); setAiOpen(true); }}
+                  >
+                    Ask VIDYA about &ldquo;{query.trim()}&rdquo;
+                  </button>
+                )}
+              </div>
             ) : (
               paletteGroups.map((group) => (
                 <div key={group.title} className="mb-1 last:mb-0">

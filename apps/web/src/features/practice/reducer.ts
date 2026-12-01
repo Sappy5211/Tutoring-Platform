@@ -1,7 +1,9 @@
 import type { GradeResult, Question } from "@vidya/contracts";
 
+export type PracticeMode = "practice" | "assessment" | "diagnostic";
 export type PracticeStatus = "answering" | "submitting" | "grading_delayed" | "grading_failed" | "incorrect_retry" | "resolved" | "pending_review";
 export interface PracticeState {
+  mode: PracticeMode;
   index: number;
   answer: string;
   attemptNumber: number;
@@ -22,9 +24,10 @@ export type PracticeAction =
   | { type: "CONTINUE_PENDING" }
   | { type: "SHOW_HINT" }
   | { type: "SHOW_STEP"; total: number }
-  | { type: "NEXT" };
+  | { type: "NEXT" }
+  | { type: "RESTART"; mode: PracticeMode };
 
-export const initialPracticeState = (): PracticeState => ({ index: 0, answer: "", attemptNumber: 1, hintsShown: 0, hintBeforeFirstAttempt: false, status: "answering", revealedSteps: 0, startedAt: Date.now() });
+export const initialPracticeState = (index = 0, mode: PracticeMode = "practice"): PracticeState => ({ mode, index, answer: "", attemptNumber: 1, hintsShown: 0, hintBeforeFirstAttempt: false, status: "answering", revealedSteps: 0, startedAt: Date.now() });
 
 export function practiceReducer(state: PracticeState, action: PracticeAction): PracticeState {
   switch (action.type) {
@@ -40,12 +43,73 @@ export function practiceReducer(state: PracticeState, action: PracticeAction): P
     case "FAIL": return { ...state, status: "grading_failed" };
     case "CONTINUE_PENDING": return { ...state, status: "pending_review" };
     case "SHOW_HINT": {
+      // ADR-006 s5: assessment and diagnostic never offer hints.
+      if (state.mode !== "practice") return state;
       const next = Math.min(2, state.hintsShown + 1) as 0 | 1 | 2;
       return { ...state, hintsShown: next, hintBeforeFirstAttempt: state.attemptNumber === 1 || state.hintBeforeFirstAttempt };
     }
     case "SHOW_STEP": return { ...state, revealedSteps: Math.min(action.total, state.revealedSteps + 1) };
-    case "NEXT": return { ...initialPracticeState(), index: state.index + 1 };
+    case "RESTART": return initialPracticeState(0, action.mode);
+    case "NEXT": return initialPracticeState(state.index + 1, state.mode);
   }
 }
 
-export function maxAttemptsFor(question: Question) { return question.maxAttempts ?? (["numeric_entry", "algebraic_expression", "multi_step_working"].includes(question.type) ? 3 : 2); }
+export function maxAttemptsFor(question: Question, mode: PracticeMode = "practice") {
+  if (mode !== "practice") return 1; // ADR-006 s5: one attempt in assessment and diagnostic
+  return question.maxAttempts ?? (["numeric_entry", "algebraic_expression", "multi_step_working"].includes(question.type) ? 3 : 2);
+}
+
+/** One-line reason shown with a wrong answer: comes from the question itself (first worked-step reason, else first hint). */
+export function reasonFor(question: Question): string {
+  return question.workedSolution[0]?.reason ?? question.hints[0] ?? "Compare each step of your working with the worked solution.";
+}
+
+export function parseMode(value: string | null): PracticeMode {
+  return value === "assessment" || value === "diagnostic" ? value : "practice";
+}
+
+/** Restrict a question set to one skill. `filtered` is false when nothing matched and the full set is returned. */
+export function filterBySkill(questions: Question[], skillId: string | null): { questions: Question[]; filtered: boolean; missing: boolean } {
+  if (!skillId) return { questions, filtered: false, missing: false };
+  const matched = questions.filter((q) => q.skillId === skillId);
+  return matched.length ? { questions: matched, filtered: true, missing: false } : { questions, filtered: false, missing: true };
+}
+
+export interface QuestionResult {
+  questionId: string;
+  skillId: string;
+  skillTitle: string;
+  correct: boolean;
+  firstTryCorrect: boolean;
+  attempts: number;
+  hintsUsed: number;
+  timeMs: number;
+}
+
+/** Replace any earlier result for the same question (a reload can re-answer it) so counts never double up. */
+export function recordResult(results: QuestionResult[], result: QuestionResult): QuestionResult[] {
+  return [...results.filter((r) => r.questionId !== result.questionId), result];
+}
+
+export function summarise(results: QuestionResult[]) {
+  return {
+    total: results.length,
+    correct: results.filter((r) => r.correct).length,
+    firstTry: results.filter((r) => r.firstTryCorrect).length,
+    hints: results.reduce((n, r) => n + r.hintsUsed, 0),
+    timeMs: results.reduce((n, r) => n + r.timeMs, 0),
+    missed: results.filter((r) => !r.correct),
+  };
+}
+
+/** The skill to practise next: the first one the student did not get right (first-attempt rule), else none. */
+export function weakestSkill(results: QuestionResult[]): { skillId: string; skillTitle: string } | undefined {
+  const miss = results.find((r) => !r.correct) ?? results.find((r) => !r.firstTryCorrect);
+  return miss ? { skillId: miss.skillId, skillTitle: miss.skillTitle } : undefined;
+}
+
+export function formatDuration(ms: number): string {
+  const s = Math.round(ms / 1000);
+  if (s < 60) return `${s}s`;
+  return `${Math.round(s / 60)}m`;
+}

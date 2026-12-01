@@ -7,7 +7,6 @@ import {
   ChevronRight,
   Copy,
   Flame,
-  Highlighter,
   Layers3,
   Link2,
   MessageCircleQuestion,
@@ -16,7 +15,6 @@ import {
   Send,
   Sparkles,
   Star,
-  StickyNote,
   Target,
   UsersRound,
 } from "lucide-react";
@@ -52,7 +50,7 @@ import {
   bandFor,
   revealOnHover,
 } from "@vidya/ui";
-import { services } from "../../lib/services";
+import { askCoach, retryLast, useCoachThread } from "./coachThread";
 
 const cx = (...parts: (string | false | null | undefined)[]) =>
   parts.filter(Boolean).join(" ");
@@ -391,7 +389,7 @@ export function TopicPage() {
           {BAND_LABEL[band]} &middot; {topic.mastery}%
           {topic.dueCards > 0 ? ` \u00b7 ${topic.dueCards} cards due` : ""}
         </p>
-        <Button className="w-full sm:w-fit" onClick={() => navigate("/app/practice")}>
+        <Button className="w-full sm:w-fit" onClick={() => navigate(`/app/practice?skill=${topic.skill.id}`)}>
           Practise
         </Button>
       </header>
@@ -405,7 +403,7 @@ export function TopicPage() {
           <BookOpen size={15} aria-hidden />
           Notes
         </span>
-        <Link to="/app/practice" role="tab" aria-selected="false" className={cx(tabClass, "text-[var(--muted)] hover:text-[var(--ink)]")}>
+        <Link to={`/app/practice?skill=${topic.skill.id}`} role="tab" aria-selected="false" className={cx(tabClass, "text-[var(--muted)] hover:text-[var(--ink)]")}>
           <Target size={15} aria-hidden />
           Practice
         </Link>
@@ -430,11 +428,27 @@ export function TopicPage() {
   );
 }
 
+const BOOKMARK_KEY = "vidya:bookmarks";
+function readBookmarks(): string[] {
+  try { const v = JSON.parse(window.localStorage.getItem(BOOKMARK_KEY) ?? "[]"); return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []; } catch { return []; }
+}
+function writeBookmarks(ids: string[]) {
+  try { window.localStorage.setItem(BOOKMARK_KEY, JSON.stringify(ids)); } catch { /* storage blocked: bookmark lasts this visit */ }
+}
+
 export function NotesPage() {
   const note = useLoaderData() as NoteDocument;
   const location = useLocation();
-  const [bookmarked, setBookmarked] = useState(false);
+  const [bookmarked, setBookmarked] = useState(() => readBookmarks().includes(note.noteId));
   const [toast, setToast] = useState<string | null>(null);
+  useEffect(() => { setBookmarked(readBookmarks().includes(note.noteId)); }, [note.noteId]);
+  const toggleBookmark = () => {
+    const next = !bookmarked;
+    const list = readBookmarks().filter((id) => id !== note.noteId);
+    writeBookmarks(next ? [...list, note.noteId] : list);
+    setBookmarked(next);
+    setToast(next ? "Bookmarked. Saved on this device." : "Bookmark removed");
+  };
   const targetId = location.hash ? location.hash.slice(1) : null;
 
   useEffect(() => {
@@ -458,20 +472,20 @@ export function NotesPage() {
             {note.title}
           </h1>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <Button variant="secondary" onClick={() => setBookmarked((v) => !v)} aria-pressed={bookmarked}>
+        <div className="flex shrink-0 items-center gap-2 print:hidden">
+          <Button variant="secondary" onClick={toggleBookmark} aria-pressed={bookmarked}>
             <BookMarked size={16} aria-hidden fill={bookmarked ? "currentColor" : "none"} />
             {bookmarked ? "Bookmarked" : "Bookmark"}
           </Button>
           <Button variant="secondary" onClick={() => window.print()}>
             <Printer size={16} aria-hidden />
-            Export PDF
+            Save as PDF
           </Button>
         </div>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[180px_minmax(0,1fr)_220px]">
-        <aside className="hidden lg:grid lg:content-start lg:gap-1">
+        <aside className="hidden lg:grid lg:content-start lg:gap-1 print:hidden">
           <span className="mb-1 text-[11.5px] font-semibold uppercase tracking-wide text-[var(--faint)]">
             On this page
           </span>
@@ -488,7 +502,7 @@ export function NotesPage() {
           ))}
         </aside>
 
-        <article className="rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-10">
+        <article className="print-note rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-10">
           <div className="grid gap-5">
             {note.content.map((block) => {
               const targeted = block.attrs.blockId === targetId;
@@ -539,39 +553,22 @@ export function NotesPage() {
               return wrap(<p className="text-sm leading-relaxed text-[var(--ink-soft)]">{block.text}</p>);
             })}
           </div>
-          <div className="mt-8 flex gap-2 border-t border-[var(--line)] pt-5">
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setToast("Select text to highlight it — coming in a later phase")}
-            >
-              <Highlighter size={14} aria-hidden />
-              Highlight
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setToast("Personal notes are not saved in this preview yet")}
-            >
-              <StickyNote size={14} aria-hidden />
-              Add note
-            </Button>
-          </div>
         </article>
 
-        <aside className="grid content-start gap-3 rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-5">
+        <aside className="grid content-start gap-3 rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-5 print:hidden">
           <Bot size={19} className="text-[var(--primary)]" aria-hidden />
           <h2 className="text-[15px] font-bold text-[var(--ink)]">Ask about this note</h2>
           <p className="text-[13px] leading-relaxed text-[var(--muted)]">
             Questions stay grounded in the material on this page.
           </p>
-          <Link
-            to="/app/tutor"
-            className="inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--primary)] hover:text-[var(--primary-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event("vidya:open-ai"))}
+            className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-1 text-[13px] font-semibold text-[var(--primary)] hover:text-[var(--primary-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
           >
-            Start a conversation
+            Ask VIDYA
             <ArrowRight size={14} aria-hidden />
-          </Link>
+          </button>
         </aside>
       </div>
 
@@ -580,49 +577,23 @@ export function NotesPage() {
   );
 }
 
-type ChatMessage = { id: string; from: "student" | "tutor"; text: string; citation?: { value: string; blockId: string } };
+const STARTERS = ["Explain this step", "Give me a hint", "Check my working"];
 
 export function TutorPage() {
   const [input, setInput] = useState("");
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: "welcome",
-      from: "tutor",
-      text: "Hi Aarav. We’re looking at lines and angles. What feels unclear?",
-    },
-  ]);
-  const [citations, setCitations] = useState<Array<{ value: string; blockId: string }>>([]);
-  const [streaming, setStreaming] = useState(false);
+  const { messages, streaming, error } = useCoachThread();
   const [toast, setToast] = useState<string | null>(null);
   const threadEnd = useRef<HTMLDivElement>(null);
+  const citations = messages.flatMap((m) => (m.citation ? [m.citation] : [])).filter((c, i, all) => all.findIndex((x) => x.blockId === c.blockId) === i);
 
   useEffect(() => {
     threadEnd.current?.scrollIntoView({ block: "end" });
   }, [messages]);
 
-  const send = async () => {
-    if (!input.trim() || streaming) return;
-    const message = input;
+  const send = (text: string) => {
+    if (!text.trim() || streaming) return;
     setInput("");
-    const tutorId = crypto.randomUUID();
-    setMessages((list) => [
-      ...list,
-      { id: crypto.randomUUID(), from: "student", text: message },
-      { id: tutorId, from: "tutor", text: "" },
-    ]);
-    setStreaming(true);
-    let text = "";
-    for await (const chunk of services.tutor.stream(message)) {
-      if (chunk.type === "token") {
-        text += chunk.value;
-        setMessages((list) => list.map((m) => (m.id === tutorId ? { ...m, text } : m)));
-      } else if (chunk.type === "citation" && chunk.blockId) {
-        const citation = { value: chunk.value, blockId: chunk.blockId };
-        setMessages((list) => list.map((m) => (m.id === tutorId ? { ...m, citation } : m)));
-        setCitations((list) => (list.some((c) => c.blockId === citation.blockId) ? list : [...list, citation]));
-      }
-    }
-    setStreaming(false);
+    void askCoach(text);
   };
 
   const copyMessage = (text: string) => {
@@ -655,17 +626,17 @@ export function TutorPage() {
                 <span
                   className={cx(
                     "grid size-7 shrink-0 place-items-center rounded-full text-[11px] font-bold",
-                    message.from === "tutor" ? "bg-[var(--primary-faint)] text-[var(--primary)]" : "bg-[var(--surface-strong)] text-[var(--ink-soft)]",
+                    message.from === "coach" ? "bg-[var(--primary-faint)] text-[var(--primary)]" : "bg-[var(--surface-strong)] text-[var(--ink-soft)]",
                   )}
                   aria-hidden
                 >
-                  {message.from === "tutor" ? "V" : "AS"}
+                  {message.from === "coach" ? "V" : "You"}
                 </span>
                 <div className={cx("grid max-w-[80%] gap-1.5", message.from === "student" && "justify-items-end")}>
                   <div
                     className={cx(
                       "rounded-[14px] px-3.5 py-2.5 text-[13.5px] leading-relaxed",
-                      message.from === "tutor"
+                      message.from === "coach"
                         ? "bg-[var(--surface-soft)] text-[var(--ink)]"
                         : "bg-[var(--primary)] text-[var(--on-primary)]",
                     )}
@@ -683,8 +654,8 @@ export function TutorPage() {
                   )}
                   {message.text && (
                     <IconButton
-                      label="Copy message"
-                      className={cx("size-6", revealOnHover)}
+                      label={`Copy ${message.from === "coach" ? "VIDYA\u2019s reply" : "your message"} ${messages.indexOf(message) + 1}`}
+                      className={cx("size-9", revealOnHover)}
                       onClick={() => copyMessage(message.text)}
                     >
                       <Copy size={12} aria-hidden />
@@ -695,14 +666,28 @@ export function TutorPage() {
             ))}
             <div ref={threadEnd} />
           </div>
+          {error && (
+            <div role="alert" className="flex items-center justify-between gap-2 border-t border-[var(--line)] bg-[var(--surface-soft)] px-4 py-2.5 text-[13px] text-[var(--ink)]">
+              <span>{error}</span>
+              <button type="button" onClick={retryLast} className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-[var(--primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]">Try again</button>
+            </div>
+          )}
+          {messages.length === 1 && (
+            <div className="flex flex-wrap gap-2 border-t border-[var(--line)] px-3 pt-3">
+              {STARTERS.map((starter) => (
+                <button key={starter} type="button" onClick={() => send(starter)} className="min-h-11 cursor-pointer rounded-full border border-[var(--line-strong)] px-4 text-[13px] font-medium text-[var(--ink)] hover:bg-[var(--surface-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]">{starter}</button>
+              ))}
+            </div>
+          )}
           <form
             className="flex items-end gap-2 border-t border-[var(--line)] p-3"
             onSubmit={(event) => {
               event.preventDefault();
-              void send();
+              send(input);
             }}
           >
             <textarea
+              aria-label="Ask VIDYA a question"
               value={input}
               onChange={(event) => setInput(event.target.value)}
               placeholder="Ask about the step that is confusing…"
@@ -711,7 +696,7 @@ export function TutorPage() {
               onKeyDown={(event) => {
                 if (event.key === "Enter" && !event.shiftKey) {
                   event.preventDefault();
-                  void send();
+                  send(input);
                 }
               }}
             />

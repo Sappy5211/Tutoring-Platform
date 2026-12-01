@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { useLoaderData, useNavigate } from "react-router-dom";
+import { Link, useLoaderData, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowRight, BookOpen, Bot, Check, ChevronRight, Clock3, Lightbulb,
   MessageSquareText, Send, Sparkles, X,
@@ -9,7 +9,11 @@ import { MathInput, sourceToLatex } from "@vidya/math-input";
 import type { AttemptEvent, Question } from "@vidya/contracts";
 import { Button, IconButton } from "@vidya/ui";
 import { services } from "../../lib/services";
-import { initialPracticeState, maxAttemptsFor, practiceReducer } from "./reducer";
+import {
+  filterBySkill, formatDuration, initialPracticeState, maxAttemptsFor, parseMode, practiceReducer, reasonFor,
+  recordResult, summarise, weakestSkill, type QuestionResult,
+} from "./reducer";
+import { clearActive, loadActive, loadFinished, saveActive, saveFinished, sessionKey } from "./session";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 
@@ -25,13 +29,23 @@ function MathDisplay({ value }: { value: string }) {
 }
 
 export function PracticePage() {
-  const questions = useLoaderData() as Question[];
+  const allQuestions = useLoaderData() as Question[];
   const navigate = useNavigate();
-  const [state, dispatch] = useReducer(practiceReducer, undefined, initialPracticeState);
+  const [params] = useSearchParams();
+  const mode = parseMode(params.get("mode"));
+  const skillParam = mode === "practice" ? params.get("skill") : null;
+  const { questions, filtered, missing } = useMemo(() => filterBySkill(allQuestions, skillParam), [allQuestions, skillParam]);
+  const key = sessionKey(mode, filtered ? skillParam : null);
+  const saved = useMemo(() => loadActive(key, questions.length), [key, questions.length]);
+  const [resumed, setResumed] = useState(Boolean(saved && saved.index > 0));
+  const [results, setResults] = useState<QuestionResult[]>(saved?.results ?? []);
+  const [confirmExit, setConfirmExit] = useState(false);
+  const [state, dispatch] = useReducer(practiceReducer, undefined, () => initialPracticeState(saved?.index ?? 0, mode));
+  const hintsAllowed = mode === "practice";
   const [comment, setComment] = useState("");
   const [commentState, setCommentState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
   const question = questions[state.index % questions.length]!;
-  const maxAttempts = maxAttemptsFor(question);
+  const maxAttempts = maxAttemptsFor(question, mode);
   const isChecking = state.status === "submitting" || state.status === "grading_delayed";
   const resolved = state.status === "resolved";
   const [stepsOpen, setStepsOpen] = useState(false);
@@ -49,13 +63,22 @@ export function PracticePage() {
       const isFirst = state.attemptNumber === 1;
       const tooFast = Date.now() - state.startedAt < 2500;
       const masteryEvidence = !isFirst || tooFast ? "excluded" : result.isCorrect && !state.hintBeforeFirstAttempt ? "positive" : "negative";
-      const event: AttemptEvent = { eventId: crypto.randomUUID(), studentId: "student-1", itemType: "practice_question", questionId: question.questionId, skillIds: [question.skillId], isCorrect: result.isCorrect, gradingMethod: result.gradingMethod, rawAnswer: state.answer, timeToAnswerMs: Date.now() - state.startedAt, hintsUsed: state.hintsShown, maxHintLevelReached: state.hintsShown, hintBeforeFirstAttempt: state.hintBeforeFirstAttempt, solutionViewed: false, solutionStepsRevealed: 0, attemptNumber: state.attemptNumber, masteryEvidence, exclusionReason: !isFirst ? "subsequent_attempt" : tooFast ? "too_fast" : undefined, selectionPolicy: "graph_frontier", selectionPropensity: 1 / questions.length, policyVersion: "mock-frontier-v1", clientTs: new Date().toISOString(), serverTs: new Date().toISOString() };
+      const event: AttemptEvent = { eventId: crypto.randomUUID(), studentId: "student-1", itemType: mode === "practice" ? "practice_question" : mode, questionId: question.questionId, skillIds: [question.skillId], isCorrect: result.isCorrect, gradingMethod: result.gradingMethod, rawAnswer: state.answer, timeToAnswerMs: Date.now() - state.startedAt, hintsUsed: state.hintsShown, maxHintLevelReached: state.hintsShown, hintBeforeFirstAttempt: state.hintBeforeFirstAttempt, solutionViewed: false, solutionStepsRevealed: 0, attemptNumber: state.attemptNumber, masteryEvidence, exclusionReason: !isFirst ? "subsequent_attempt" : tooFast ? "too_fast" : undefined, selectionPolicy: mode === "diagnostic" ? "diagnostic" : "graph_frontier", selectionPropensity: 1 / questions.length, policyVersion: "mock-frontier-v1", clientTs: new Date().toISOString(), serverTs: new Date().toISOString() };
       await services.repository.saveAttempt(event);
       dispatch({ type: "GRADE", result, maxAttempts });
     }).catch(() => dispatch({ type: "FAIL" }));
     return () => { active = false; window.clearTimeout(delayed); window.clearTimeout(timeout); };
   }, [state.status]);
 
+  useEffect(() => {
+    if (!resolved || !state.outcome) return;
+    setResults((prev) => recordResult(prev, {
+      questionId: question.questionId, skillId: question.skillId, skillTitle: question.skillTitle,
+      correct: state.outcome === "correct", firstTryCorrect: state.outcome === "correct" && state.attemptNumber === 1,
+      attempts: state.attemptNumber, hintsUsed: state.hintsShown, timeMs: Math.max(0, Date.now() - state.startedAt),
+    }));
+  }, [resolved]);
+  useEffect(() => { saveActive({ key, index: state.index, results }); }, [key, state.index, results]);
   useEffect(() => { if (resolved) continueRef.current?.querySelector<HTMLButtonElement>("[data-continue]")?.focus(); }, [resolved]);
   const openSteps = () => { setStepsOpen(true); if (state.revealedSteps === 0) dispatch({ type: "SHOW_STEP", total: question.workedSolution.length }); };
 
@@ -68,12 +91,20 @@ export function PracticePage() {
   };
 
   const next = () => {
-    if (state.index + 1 >= questions.length) navigate("/app/practice/complete");
-    else { setComment(""); setCommentState("idle"); setStepsOpen(false); dispatch({ type: "NEXT" }); }
+    if (state.index + 1 >= questions.length) {
+      saveFinished({ mode, skillId: filtered ? skillParam : null, finishedAt: new Date().toISOString(), results });
+      clearActive();
+      navigate(mode === "assessment" ? "/app/assessment/review" : `/app/practice/complete?mode=${mode}`);
+    } else { setComment(""); setCommentState("idle"); setStepsOpen(false); dispatch({ type: "NEXT" }); }
   };
 
   const answerLatex = useMemo(() => (question.staticPrefixLatex ?? "") + sourceToLatex(question.answerExpression), [question]);
   const answerHtml = useMemo(() => katex.renderToString(answerLatex, { throwOnError: false }), [answerLatex]);
+
+  const hasProgress = state.index > 0 || results.length > 0 || Boolean(state.answer.trim()) || state.attemptNumber > 1;
+  const exitTo = mode === "practice" ? "/app/learn" : `/app/${mode}`;
+  const requestExit = () => { if (hasProgress) setConfirmExit(true); else { clearActive(); navigate(exitTo); } };
+  const startOver = () => { clearActive(); setResults([]); setResumed(false); setComment(""); setCommentState("idle"); setStepsOpen(false); dispatch({ type: "RESTART", mode }); };
 
   const sessionDone = (index: number) => index < state.index || (index === state.index && resolved);
   const showSteps = stepsOpen && resolved;
@@ -82,7 +113,7 @@ export function PracticePage() {
     <div className="practice-page">
       <header className="session-bar">
         <div className="session-bar__inner">
-          <IconButton label="Exit practice" onClick={() => navigate("/app/home")} className="size-11! flex-shrink-0">
+          <IconButton label={`Exit ${mode === "practice" ? "practice" : mode}`} onClick={requestExit} className="size-11! flex-shrink-0">
             <X size={20} />
           </IconButton>
           <ol className="session-progress" aria-label={`Question ${state.index + 1} of ${questions.length}`}>
@@ -90,20 +121,35 @@ export function PracticePage() {
               <li key={item.questionId} data-state={sessionDone(index) ? "done" : index === state.index ? "current" : "todo"} />
             ))}
           </ol>
-          <Button variant="ghost" size="sm" className="h-11! flex-shrink-0 text-[var(--muted)]" onClick={() => navigate("/app/home")}>
+          <Button variant="ghost" size="sm" className="h-11! flex-shrink-0 text-[var(--muted)]" onClick={requestExit}>
             Later
           </Button>
         </div>
       </header>
 
       <main className="practice-stage">
+        {(resumed || missing) && (
+          <p role="status" className="m-0 flex flex-wrap items-center gap-x-3 text-[13px] text-[var(--muted)]">
+            {missing
+              ? "No questions for this topic yet, so this is mixed practice."
+              : <>Picked up at question {state.index + 1} of {questions.length}.</>}
+            {resumed && <button type="button" onClick={startOver} className={cx(textLink, "min-h-11 underline")}>Start over</button>}
+          </p>
+        )}
+        {mode !== "practice" && !resolved && (
+          <p className="m-0 text-[13px] text-[var(--muted)]">
+            {mode === "assessment" ? "Assessment" : "Diagnostic"} · one attempt, no hints. {mode === "assessment" ? "Your results are shown at the end." : "This sets your starting point."}
+          </p>
+        )}
         <div className="flex items-center justify-between gap-3">
           <p className="m-0 min-w-0 truncate text-[13px] text-[var(--muted)]">
             {question.skillTitle}{state.attemptNumber > 1 && !resolved ? ` · Attempt ${Math.min(state.attemptNumber, maxAttempts)} of ${maxAttempts}` : ""}
           </p>
-          <button type="button" onClick={() => navigate(`/app/topic/${question.skillId}`)} className={textLink}>
-            <BookOpen size={15} aria-hidden /> Read notes
-          </button>
+          {hintsAllowed && (
+            <button type="button" onClick={() => navigate(`/app/topic/${question.skillId}`)} className={textLink}>
+              <BookOpen size={15} aria-hidden /> Read notes
+            </button>
+          )}
         </div>
 
         <div className="question-prompt">
@@ -111,7 +157,7 @@ export function PracticePage() {
           {question.promptLatex && <div className="mt-3"><MathDisplay value={question.promptLatex} /></div>}
         </div>
 
-        {!resolved && (
+        {!resolved && hintsAllowed && (
           <button type="button" onClick={() => window.dispatchEvent(new Event("vidya:open-ai"))} className={cx(textLink, "-mt-3 self-start")}>
             <Bot size={15} aria-hidden /> Ask VIDYA about this question
           </button>
@@ -141,8 +187,8 @@ export function PracticePage() {
               )}
               {state.status === "incorrect_retry" && (
                 <div role="status" className="flex items-center justify-between gap-3 rounded-[12px] bg-[var(--developing-soft)] px-3 py-2.5">
-                  <p className="m-0 min-w-0 text-[14px] text-[var(--ink)]"><strong className="font-semibold">Not quite.</strong> {state.feedback}</p>
-                  {state.hintsShown < 2 && (
+                  <p className="m-0 min-w-0 text-[14px] text-[var(--ink)]"><strong className="font-semibold">Not quite.</strong> Check your answer and try again.</p>
+                  {hintsAllowed && state.hintsShown < 2 && (
                     <button type="button" onClick={() => dispatch({ type: "SHOW_HINT" })} className={cx(textLink, "flex-shrink-0 font-semibold text-[var(--ink)]")}>
                       <Lightbulb size={15} aria-hidden /> Hint {state.hintsShown + 1}
                     </button>
@@ -218,9 +264,14 @@ export function PracticePage() {
       </main>
 
       {resolved && (
-        <div role="status" className={cx("feedback-sheet", state.outcome === "correct" ? "feedback-sheet--correct" : "feedback-sheet--wrong")}>
+        <div role="status" className={cx("feedback-sheet", mode !== "practice" ? "" : state.outcome === "correct" ? "feedback-sheet--correct" : "feedback-sheet--wrong")}>
           <div className="feedback-sheet__inner">
-            {state.outcome === "correct" ? (
+            {mode !== "practice" ? (
+              <>
+                <h2>Answer saved</h2>
+                <p>{state.index + 1 === questions.length ? "That was the last question." : "Your result is shown when you finish."}</p>
+              </>
+            ) : state.outcome === "correct" ? (
               <>
                 <h2 className="flex items-center gap-2"><Check size={20} aria-hidden className="text-[var(--secure)]" /> Correct</h2>
                 <p>{state.feedback || "Your answer is equivalent, even if it is written differently."}</p>
@@ -231,17 +282,27 @@ export function PracticePage() {
                   <span>Not quite. The answer is</span>
                   <span dangerouslySetInnerHTML={{ __html: answerHtml }} />
                 </h2>
-                <p>{state.feedback || "Compare each step with your attempt."}</p>
+                <p>{reasonFor(question)}</p>
               </>
             )}
             <div className="grid gap-2" ref={continueRef}>
-              {!stepsOpen && (
+              {hintsAllowed && !stepsOpen && (
                 <Button variant="secondary" className="h-11! w-full" onClick={openSteps}>Show steps</Button>
               )}
               <Button data-continue="" className="h-12! w-full text-base" onClick={next}>
-                {state.index + 1 === questions.length ? "Finish session" : "Continue"} <ArrowRight size={16} />
+                {state.index + 1 === questions.length ? (mode === "practice" ? "Finish session" : "See results") : "Continue"} <ArrowRight size={16} />
               </Button>
             </div>
+          </div>
+        </div>
+      )}
+      {confirmExit && (
+        <div className="fixed inset-0 z-50 grid place-items-end bg-black/40 p-4 sm:place-items-center" onKeyDown={(e) => { if (e.key === "Escape") setConfirmExit(false); }}>
+          <div role="dialog" aria-modal="true" aria-labelledby="exit-title" className="grid w-full max-w-[420px] gap-3 rounded-[16px] bg-[var(--surface)] p-5 shadow-xl">
+            <h2 id="exit-title" className="font-display m-0 text-[18px] font-semibold text-[var(--ink)]">Leave {mode === "practice" ? "practice" : mode}?</h2>
+            <p className="m-0 text-[14px] text-[var(--muted)]">Your progress is saved on this device. You can pick up at question {state.index + 1} of {questions.length}.</p>
+            <Button autoFocus className="h-12! w-full" onClick={() => setConfirmExit(false)}>Keep going</Button>
+            <Button variant="secondary" className="h-12! w-full" onClick={() => { setConfirmExit(false); navigate(exitTo); }}>Leave and save</Button>
           </div>
         </div>
       )}
@@ -250,34 +311,63 @@ export function PracticePage() {
 }
 
 export function PracticeComplete() {
-  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const mode = parseMode(params.get("mode"));
+  const finished = useMemo(() => loadFinished(mode), [mode]);
+  if (!finished || finished.results.length === 0) {
+    return (
+      <div className="mx-auto flex min-h-[60vh] max-w-[480px] flex-col items-center justify-center gap-3 px-4 py-10 text-center">
+        <h1 className="font-display m-0 text-[24px] font-bold text-[var(--ink)]">No finished session yet</h1>
+        <p className="m-0 text-[14px] text-[var(--muted)]">Finish a session and your results show up here.</p>
+        <Link to="/app/practice"><Button>Start practice</Button></Link>
+      </div>
+    );
+  }
+  const sum = summarise(finished.results);
+  const weak = weakestSkill(finished.results);
+  const stat = (value: string, label: string) => (
+    <div className="grid flex-1 gap-1 rounded-[14px] border border-[var(--line)] bg-[var(--surface)] px-3 py-4">
+      <strong className="text-[22px] font-bold text-[var(--ink)]">{value}</strong>
+      <span className="text-xs text-[var(--muted)]">{label}</span>
+    </div>
+  );
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-[640px] flex-col items-center justify-center gap-4 px-4 py-10 text-center">
       <span className="grid size-20 place-items-center rounded-full bg-[var(--primary-soft)] text-[var(--primary)]">
         <Sparkles size={34} aria-hidden />
       </span>
-      <span className="text-xs font-bold uppercase tracking-[0.1em] text-[var(--primary)]">Session complete</span>
-      <h1 className="font-display m-0 text-[32px] font-bold tracking-tight text-[var(--ink)] sm:text-[40px]">
-        You stayed with the method.
+      <span className="text-xs font-bold uppercase tracking-[0.1em] text-[var(--primary)]">{mode === "diagnostic" ? "Starting point set" : "Session complete"}</span>
+      <h1 className="font-display m-0 text-[28px] font-bold tracking-tight text-[var(--ink)] sm:text-[36px]">
+        {sum.correct} of {sum.total} correct
       </h1>
       <p className="m-0 max-w-[46ch] text-[15px] leading-relaxed text-[var(--muted)]">
-        Three questions reviewed. The useful part is that you now know exactly what to practise next.
+        {sum.firstTry} right on the first try.{" "}
+        {weak ? `Next up: ${weak.skillTitle}.` : "Nothing to fix from this session."}
       </p>
       <div className="mt-1 flex w-full max-w-[420px] gap-3">
-        <div className="grid flex-1 gap-1 rounded-[14px] border border-[var(--line)] bg-[var(--surface)] px-3 py-4">
-          <strong className="text-[22px] font-bold text-[var(--ink)]">3</strong>
-          <span className="text-xs text-[var(--muted)]">questions</span>
-        </div>
-        <div className="grid flex-1 gap-1 rounded-[14px] border border-[var(--line)] bg-[var(--surface)] px-3 py-4">
-          <strong className="text-[22px] font-bold text-[var(--ink)]">1</strong>
-          <span className="text-xs text-[var(--muted)]">hint used</span>
-        </div>
-        <div className="grid flex-1 gap-1 rounded-[14px] border border-[var(--line)] bg-[var(--surface)] px-3 py-4">
-          <strong className="text-[22px] font-bold text-[var(--ink)]">12m</strong>
-          <span className="text-xs text-[var(--muted)]">focused time</span>
-        </div>
+        {stat(String(sum.total), sum.total === 1 ? "question" : "questions")}
+        {mode === "practice" && stat(String(sum.hints), sum.hints === 1 ? "hint used" : "hints used")}
+        {stat(formatDuration(sum.timeMs), "time on questions")}
       </div>
-      <Button onClick={() => navigate("/app/home")} className="mt-2">Back to today’s plan</Button>
+      {sum.missed.length > 0 && (
+        <ul className="m-0 grid w-full max-w-[420px] list-none gap-1 p-0 text-left">
+          {sum.missed.map((r) => (
+            <li key={r.questionId}>
+              <Link to={`/app/topic/${r.skillId}`} className={cx(textLink, "w-full justify-between border-b border-[var(--line)] text-[var(--ink)]")}>
+                <span>Review: {r.skillTitle}</span><ChevronRight size={16} aria-hidden />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="mt-2 flex w-full max-w-[420px] flex-col gap-2">
+        {weak ? (
+          <Link to={`/app/practice?skill=${weak.skillId}`}><Button className="w-full">Practise: {weak.skillTitle}</Button></Link>
+        ) : (
+          <Link to="/app/practice"><Button className="w-full">Practise again</Button></Link>
+        )}
+        <Link to="/app/learn" className={cx(textLink, "justify-center")}>Back to Learn</Link>
+      </div>
     </div>
   );
 }

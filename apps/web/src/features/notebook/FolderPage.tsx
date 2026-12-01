@@ -1,5 +1,5 @@
 import {
-  ChevronRight, FileText, Flag, FolderPlus, Mic, Notebook, PenLine, Plus, Upload,
+  ChevronRight, FileText, Notebook, PenLine,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";

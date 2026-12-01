@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { initialPracticeState, practiceReducer } from "./reducer";
+import type { Question } from "@vidya/contracts";
+import { filterBySkill, initialPracticeState, maxAttemptsFor, parseMode, practiceReducer, reasonFor, recordResult, summarise, weakestSkill, type QuestionResult } from "./reducer";
+
+const q = (id: string, skillId: string, extra: Partial<Question> = {}) => ({ questionId: id, skillId, type: "numeric_entry", hints: ["Notice the operation."], workedSolution: [{ stepId: "s1", reason: "Add 5 to both sides." }], ...extra }) as unknown as Question;
+const res = (id: string, skillId: string, correct: boolean, firstTry = correct): QuestionResult => ({ questionId: id, skillId, skillTitle: skillId, correct, firstTryCorrect: firstTry, attempts: 1, hintsUsed: 0, timeMs: 1000 });
 
 describe("practiceReducer", () => {
   it("supports retry, hint, and correct resolution", () => {
@@ -23,5 +27,43 @@ describe("practiceReducer", () => {
     state = practiceReducer(state, { type: "CONTINUE_PENDING" });
     expect(state.status).toBe("pending_review");
     expect(state.outcome).toBeUndefined();
+  });
+  it("blocks hints and extra attempts outside practice mode", () => {
+    const base = { ...initialPracticeState(0, "assessment"), answer: "1" };
+    expect(practiceReducer(base, { type: "SHOW_HINT" }).hintsShown).toBe(0);
+    expect(maxAttemptsFor(q("a", "s"), "assessment")).toBe(1);
+    expect(maxAttemptsFor(q("a", "s"), "diagnostic")).toBe(1);
+    expect(maxAttemptsFor(q("a", "s"))).toBe(3);
+    expect(maxAttemptsFor(q("a", "s", { type: "mcq" }))).toBe(2);
+    const submitted = practiceReducer(base, { type: "SUBMIT" });
+    const graded = practiceReducer(submitted, { type: "GRADE", result: { isCorrect: false, gradingMethod: "cas_equivalence", feedback: "", status: "graded" }, maxAttempts: 1 });
+    expect(graded).toMatchObject({ status: "resolved", outcome: "incorrect" });
+  });
+  it("keeps the mode and advances the index on NEXT", () => {
+    const next = practiceReducer(initialPracticeState(1, "diagnostic"), { type: "NEXT" });
+    expect(next).toMatchObject({ mode: "diagnostic", index: 2, attemptNumber: 1, status: "answering" });
+    expect(initialPracticeState(3).index).toBe(3);
+  });
+  it("takes the wrong-answer reason from the question", () => {
+    expect(reasonFor(q("a", "s"))).toBe("Add 5 to both sides.");
+    expect(reasonFor(q("a", "s", { workedSolution: [] }))).toBe("Notice the operation.");
+  });
+  it("filters by skill and falls back to all when none match", () => {
+    const all = [q("1", "a"), q("2", "b")];
+    expect(filterBySkill(all, "b")).toMatchObject({ filtered: true, missing: false, questions: [all[1]] });
+    expect(filterBySkill(all, "zzz")).toMatchObject({ filtered: false, missing: true, questions: all });
+    expect(filterBySkill(all, null)).toMatchObject({ filtered: false, missing: false });
+    expect(parseMode("assessment")).toBe("assessment");
+    expect(parseMode("nope")).toBe("practice");
+  });
+  it("summarises real results and names the weakest skill", () => {
+    let r: QuestionResult[] = [];
+    r = recordResult(r, res("1", "a", true));
+    r = recordResult(r, res("2", "b", false));
+    r = recordResult(r, res("2", "b", true, false));
+    expect(r).toHaveLength(2);
+    expect(summarise(r)).toMatchObject({ total: 2, correct: 2, firstTry: 1 });
+    expect(weakestSkill(r)?.skillId).toBe("b");
+    expect(weakestSkill([res("1", "a", true)])).toBeUndefined();
   });
 });

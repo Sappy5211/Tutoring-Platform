@@ -1,91 +1,95 @@
 import {
-  BrainCircuit, ChevronRight, FileText, FolderClosed, FolderOpen, Layers, PanelLeftClose,
-  PanelLeftOpen, Plus, Sparkles, StickyNote,
+  ChevronRight, FileText, FolderClosed, FolderOpen, Layers, PanelLeftClose, PanelLeftOpen, PenLine,
+  Plus, Sparkles, StickyNote, X,
 } from "lucide-react";
-import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import type { Folder, OutlineNode } from "@vidya/contracts";
-import { Card, Chip, IconButton, Toast } from "@vidya/ui";
-import { DOCS, FOLDERS, MY_NOTES_SEED, SEED_NODES } from "./data";
-import { DocumentMenu, EditorToolbar } from "./EditorToolbar";
-import { Outliner } from "./Outliner";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import type { OutlineNode } from "@vidya/contracts";
+import { Button, Card, Chip, EmptyState, IconButton } from "@vidya/ui";
+import { useAppStore } from "../../lib/store";
+import { materialRoute } from "../materials/data";
+import { DOCS, FOLDERS } from "./data";
+import { DocumentMenu, EditorToolbar, type DocMenuItem } from "./EditorToolbar";
+import { NewNoteChooser } from "./NewNoteChooser";
+import {
+  COURSE_DOC_ID, COURSE_DOC_TITLE, courseNodesFor, listHandwritten, useNotebookStore,
+} from "./notebookStore";
+import { addAfter, makeCard, type CardKind } from "./outlineOps";
+import { Outliner, type FocusReq } from "./Outliner";
+import { ActionToast, ConfirmDialog, Sheet } from "./Sheet";
+import { useOutlineHistory } from "./useOutlineHistory";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
+const HINT_KEY = "vidya:notebook:hint-dismissed";
 
-type Tab = "notes" | "my-notes" | "my-cards" | "map";
+type Tab = "notes" | "cards";
 
-const MASTERY_FILL: Record<string, string> = {
-  secure: "fill-[var(--secure)]", developing: "fill-[var(--developing)]", starting: "fill-[var(--needswork)]",
-};
+/** Adopts notes created before the notebook had its own storage (onboarding's
+ *  first card) so they persist and open like any other note. */
+export function useAdoptLegacyNotes() {
+  const legacy = useAppStore((s) => s.personalNotes);
+  const adopt = useNotebookStore((s) => s.adoptLegacy);
+  useEffect(() => {
+    const bullets = legacy.filter((n) => n.mode === "bullet");
+    if (bullets.length) adopt(bullets);
+  }, [legacy, adopt]);
+}
 
-/** Compact knowledge map, embedded rather than a separate destination — the
- *  graph is most useful beside the note it describes, not on its own page. */
-function MiniGraph({ activeSkill }: { activeSkill: string }) {
-  const nodes = [
-    { id: "integers", label: "Integers", x: 20, y: 30, mastery: 82 },
-    { id: "fractions", label: "Fractions", x: 50, y: 20, mastery: 74 },
-    { id: "decimals", label: "Decimals", x: 78, y: 34, mastery: 61 },
-    { id: "ratio", label: "Ratio", x: 46, y: 58, mastery: 56 },
-    { id: "percent", label: "Percentages", x: 76, y: 70, mastery: 42 },
-  ];
-  const edges: [number, number][] = [[0, 1], [1, 2], [1, 3], [3, 4], [2, 4]];
-  const band = (m: number) => (m >= 70 ? "secure" : m >= 45 ? "developing" : "starting");
+const rowClass = "flex min-h-11 w-full items-center gap-2 rounded-[8px] py-1.5 pr-2 text-left text-[14px] cursor-pointer sm:min-h-9 sm:text-[13px]";
+
+function DocRow({ active, onClick, icon, label, indent = 8 }: {
+  active: boolean; onClick: () => void; icon: React.ReactNode; label: string; indent?: number;
+}) {
   return (
-    <svg viewBox="0 0 100 88" className="w-full max-w-[280px]" role="img" aria-label="How this topic connects to nearby skills">
-      {edges.map(([a, b], i) => (
-        <line key={i} x1={nodes[a]!.x} y1={nodes[a]!.y} x2={nodes[b]!.x} y2={nodes[b]!.y} className="stroke-[var(--line-strong)]" strokeWidth="1" />
-      ))}
-      {nodes.map((node) => (
-        <g key={node.id}>
-          <circle cx={node.x} cy={node.y} r={node.id === activeSkill ? 6 : 4.4} className={MASTERY_FILL[band(node.mastery)]} />
-          {node.id === activeSkill && <circle cx={node.x} cy={node.y} r={9} fill="none" className="stroke-[var(--ink)]" strokeWidth="0.75" />}
-          <text x={node.x} y={node.y + 11} textAnchor="middle" className="fill-[var(--muted)] text-[6px] font-semibold">{node.label}</text>
-        </g>
-      ))}
-    </svg>
+    <button
+      onClick={onClick}
+      aria-current={active || undefined}
+      style={{ paddingLeft: indent }}
+      className={cx(rowClass, active ? "bg-[var(--primary-faint)] font-semibold text-[var(--primary)]" : "text-[var(--ink-soft)] hover:bg-[var(--surface-soft)]")}
+    >
+      {icon}<span className="min-w-0 flex-1 truncate">{label}</span>
+    </button>
   );
 }
 
-function FolderTree({ folders, openIds, onToggle, activeDoc, onOpenDoc }: {
-  folders: Folder[]; openIds: Set<string>; onToggle: (id: string) => void;
-  activeDoc: string; onOpenDoc: (id: string) => void;
-}) {
-  const render = (parentId: string | null, depth: number) =>
-    folders.filter((f) => f.parentId === parentId).sort((a, b) => a.order - b.order).map((folder) => {
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="px-2 pb-3">
+      <h3 className="px-2 pb-1 pt-2 text-[12px] font-semibold text-[var(--muted)]">{title}</h3>
+      <ul className="grid gap-px">{children}</ul>
+    </div>
+  );
+}
+
+/** File tree: your notes, handwritten pages, and the course library. */
+function NotesTree({ activeDoc, onNavigate }: { activeDoc: string; onNavigate: (to: string) => void }) {
+  const notes = useNotebookStore((s) => s.notes);
+  const handwritten = useMemo(listHandwritten, []);
+  const [openIds, setOpenIds] = useState<Set<string>>(new Set(["f-class-5-maths", "f-large-numbers-place-value"]));
+  const toggle = (id: string) => setOpenIds((p) => { const n = new Set(p); n.has(id) ? n.delete(id) : n.add(id); return n; });
+
+  const folders = (parentId: string | null, depth: number): React.ReactNode =>
+    FOLDERS.filter((f) => f.parentId === parentId).sort((a, b) => a.order - b.order).map((folder) => {
       const open = openIds.has(folder.folderId);
-      const docs = DOCS.filter((d) => d.folderId === folder.folderId);
       return (
         <li key={folder.folderId}>
           <button
-            onClick={() => onToggle(folder.folderId)}
-            aria-expanded={open}
-            style={{ paddingLeft: 8 + depth * 16 }}
-            className="flex w-full items-center gap-1.5 rounded-[8px] py-1.5 pr-2 text-left text-[13px] font-medium text-[var(--ink-soft)] hover:bg-[var(--surface-soft)] cursor-pointer"
+            onClick={() => toggle(folder.folderId)} aria-expanded={open} style={{ paddingLeft: 8 + depth * 14 }}
+            className={cx(rowClass, "font-medium text-[var(--ink-soft)] hover:bg-[var(--surface-soft)]")}
           >
             <ChevronRight size={12} aria-hidden className={cx("shrink-0 text-[var(--faint)] transition-transform motion-reduce:transition-none", open && "rotate-90")} />
             {open ? <FolderOpen size={14} aria-hidden className="shrink-0 text-[var(--muted)]" /> : <FolderClosed size={14} aria-hidden className="shrink-0 text-[var(--muted)]" />}
             <span className="min-w-0 flex-1 truncate">{folder.title}</span>
-            {folder.owner === "student" && <em className="shrink-0 text-[10.5px] font-semibold not-italic text-[var(--faint)]">mine</em>}
           </button>
           {open && (
             <ul>
-              {render(folder.folderId, depth + 1)}
-              {docs.map((doc) => (
+              {folders(folder.folderId, depth + 1)}
+              {DOCS.filter((d) => d.folderId === folder.folderId).map((doc) => (
                 <li key={doc.docId}>
-                  <button
-                    onClick={() => onOpenDoc(doc.docId)}
-                    aria-current={doc.docId === activeDoc || undefined}
-                    style={{ paddingLeft: 8 + (depth + 1) * 16 }}
-                    className={cx(
-                      "flex w-full items-center gap-1.5 rounded-[8px] py-1.5 pr-2 text-left text-[13px] cursor-pointer",
-                      doc.docId === activeDoc
-                        ? "bg-[var(--primary-faint)] font-semibold text-[var(--primary)]"
-                        : "text-[var(--ink-soft)] hover:bg-[var(--surface-soft)]",
-                    )}
-                  >
-                    <FileText size={13} aria-hidden className="shrink-0" />
-                    <span className="min-w-0 flex-1 truncate">{doc.title}</span>
-                  </button>
+                  <DocRow
+                    active={doc.docId === activeDoc} onClick={() => onNavigate(materialRoute(doc.docId))}
+                    icon={<FileText size={13} aria-hidden className="shrink-0" />} label={doc.title} indent={8 + (depth + 1) * 14}
+                  />
                 </li>
               ))}
             </ul>
@@ -93,189 +97,275 @@ function FolderTree({ folders, openIds, onToggle, activeDoc, onOpenDoc }: {
         </li>
       );
     });
-  return <ul className="grid gap-px p-2">{render(null, 0)}</ul>;
+
+  return (
+    <nav aria-label="Notebook files" className="py-1">
+      <Section title="My notes">
+        {notes.length === 0 && <li className="px-2 py-1.5 text-[13px] text-[var(--muted)]">No notes yet. Use + to start one.</li>}
+        {notes.map((n) => (
+          <li key={n.docId}>
+            <DocRow active={n.docId === activeDoc} onClick={() => onNavigate(`/app/notebook/${n.docId}`)}
+              icon={<StickyNote size={13} aria-hidden className="shrink-0" />} label={n.title || "Untitled note"} />
+          </li>
+        ))}
+        {handwritten.map((h) => (
+          <li key={h.id}>
+            <DocRow active={false} onClick={() => onNavigate(h.url)}
+              icon={<PenLine size={13} aria-hidden className="shrink-0" />} label={h.title} />
+          </li>
+        ))}
+      </Section>
+      <Section title="Course notes">
+        <li>
+          <DocRow active={activeDoc === COURSE_DOC_ID} onClick={() => onNavigate(`/app/notebook/${COURSE_DOC_ID}`)}
+            icon={<FileText size={13} aria-hidden className="shrink-0" />} label={COURSE_DOC_TITLE} />
+        </li>
+        {folders(null, 0)}
+      </Section>
+    </nav>
+  );
 }
 
 export function NotebookPage() {
+  const { docId = "" } = useParams();
+  useAdoptLegacyNotes();
+  const own = useNotebookStore((s) => s.notes.find((n) => n.docId === docId));
+  const courseNodes = useNotebookStore((s) => s.courseNodes);
+
+  const target = materialRoute(docId);
+  if (target !== `/app/notebook/${docId}`) return <Navigate replace to={target} />;
+
+  // A freshly adopted legacy note appears one render after mount; treat the
+  // own- prefix as "might arrive" only if the store already has it.
+  const nodes = own ? own.nodes : courseNodesFor(docId, courseNodes);
+  if (!nodes) {
+    return (
+      <div className="mx-auto w-full max-w-[560px] py-10">
+        <EmptyState
+          icon={<FileText size={26} aria-hidden />}
+          title="This note isn't here"
+          body="It may have been deleted, or it was made on another device. Notes are saved on the device you wrote them on."
+          action={<Link to="/app/notebook" className="text-[14px] font-semibold text-[var(--primary)] hover:underline">Back to my notes</Link>}
+        />
+      </div>
+    );
+  }
+  return <Editor key={docId} docId={docId} nodes={nodes} title={own ? own.title : COURSE_DOC_TITLE} isOwn={Boolean(own)} />;
+}
+
+function Editor({ docId, nodes, title, isOwn }: { docId: string; nodes: OutlineNode[]; title: string; isOwn: boolean }) {
+  const navigate = useNavigate();
+  const saveNodes = useNotebookStore((s) => s.saveNodes);
+  const renameNote = useNotebookStore((s) => s.renameNote);
+  const deleteNote = useNotebookStore((s) => s.deleteNote);
+  const saveError = useNotebookStore((s) => s.saveError);
+
   const [tab, setTab] = useState<Tab>("notes");
-  const [openIds, setOpenIds] = useState<Set<string>>(new Set(["f-maths", "f-number", "f-mine"]));
   const [treeOpen, setTreeOpen] = useState(true);
-  const [activeDoc, setActiveDoc] = useState("d-fractions");
-  const [nodes, setNodes] = useState<OutlineNode[]>(SEED_NODES);
-  // A separate document, not a filtered view of the one above. Passing a slice
-  // into Outliner and letting it write back destroyed the page - see Outliner.
-  const [myNodes, setMyNodes] = useState<OutlineNode[]>(MY_NOTES_SEED);
-  const [history, setHistory] = useState<OutlineNode[][]>([]);
-  const [toast, setToast] = useState<string | null>(null);
-
-  const notify = (message: string) => setToast(message);
-
-  const editCourse = (next: OutlineNode[]) => {
-    setHistory((h) => [...h.slice(-24), nodes]);
-    setNodes(next);
-  };
-  const undo = () => setHistory((h) => {
-    if (!h.length) return h;
-    setNodes(h[h.length - 1]!);
-    return h.slice(0, -1);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [chooserOpen, setChooserOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [focus, setFocus] = useState<FocusReq | null>(null);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [undoToast, setUndoToast] = useState<string | null>(null);
+  const [hintGone, setHintGone] = useState(() => {
+    try { return localStorage.getItem(HINT_KEY) === "1"; } catch { return false; }
   });
-  const insert = (kind: string) => {
-    const label: Record<string, string> = {
-      basic: "Single-line card", multi_line: "Multi-line card", concept: "Concept card",
-      descriptor: "Descriptor card", multiple_choice: "Multiple-choice card", cloze: "Cloze card",
-    };
-    notify(`${label[kind] ?? kind} inserted at the cursor`);
+
+  const save = useCallback((next: OutlineNode[]) => saveNodes(docId, next), [saveNodes, docId]);
+  const { commit, undo, redo, canUndo, canRedo } = useOutlineHistory(nodes, save);
+
+  const cards = useMemo(() => nodes.filter((n) => n.cardTrigger !== null), [nodes]);
+  const aiPending = cards.filter((c) => c.aiDrafted).length;
+  const askFocus = (id: string, field: "q" | "a" = "q") => setFocus({ id, field, seq: Date.now() });
+  const currentId = activeId && nodes.some((n) => n.nodeId === activeId) ? activeId : null;
+
+  const addBullet = () => {
+    const { nodes: next, id } = addAfter(nodes, currentId, docId);
+    commit(next);
+    askFocus(id);
+  };
+  const makeCardNow = (kind: CardKind) => {
+    let base = nodes;
+    let id = currentId;
+    if (!id) { const r = addAfter(nodes, null, docId); base = r.nodes; id = r.id; }
+    commit(makeCard(base, id, kind));
+    askFocus(id, kind === "multi_line" ? "q" : "a");
+  };
+  const doUndo = () => { if (undo()) setUndoToast(null); };
+
+  const dismissHint = () => {
+    setHintGone(true);
+    try { localStorage.setItem(HINT_KEY, "1"); } catch { /* per-viewer convenience only */ }
   };
 
-  const toggle = (id: string) =>
-    setOpenIds((prev) => { const next = new Set(prev); next.has(id) ? next.delete(id) : next.add(id); return next; });
-
-  const doc = DOCS.find((d) => d.docId === activeDoc);
-  const cards = useMemo(() => [...nodes, ...myNodes].filter((n) => n.cardTrigger !== null), [nodes, myNodes]);
-  const aiPending = cards.filter((c) => c.aiDrafted).length;
+  const menuItems: DocMenuItem[] = [
+    { id: "undo", label: "Undo", shortcut: "Ctrl Z", disabled: !canUndo },
+    { id: "tutor", label: "Ask VIDYA about this page" },
+    { id: "cards", label: "Review flashcards" },
+    ...(isOwn ? [{ id: "delete", label: "Delete note", danger: true }] : []),
+  ];
+  const onMenu = (id: string) => {
+    if (id === "undo") doUndo();
+    else if (id === "tutor") window.dispatchEvent(new Event("vidya:open-ai"));
+    else if (id === "cards") navigate("/app/flashcards");
+    else if (id === "delete") setConfirmDelete(true);
+  };
 
   const TABS: { id: Tab; label: string; icon: typeof StickyNote }[] = [
-    { id: "notes", label: "Course notes", icon: FileText },
-    { id: "my-notes", label: "My notes", icon: StickyNote },
-    { id: "my-cards", label: "My flashcards", icon: Layers },
-    { id: "map", label: "Knowledge map", icon: BrainCircuit },
+    { id: "notes", label: "Notes", icon: FileText },
+    { id: "cards", label: `Flashcards (${cards.length})`, icon: Layers },
   ];
 
+  const go = (to: string) => { setSheetOpen(false); navigate(to); };
+
   return (
-    <div className="flex gap-6">
+    <div className="flex min-w-0 gap-6">
       <aside aria-label="Notebook files" className={cx(
         "hidden shrink-0 overflow-hidden border-r border-[var(--line)] transition-[width] duration-200 motion-reduce:transition-none lg:block",
         treeOpen ? "w-[248px]" : "w-0 border-transparent",
       )}>
         <div className="flex w-[248px] items-center gap-1 border-b border-[var(--line)] px-2 py-2">
-          <IconButton
-            label={treeOpen ? "Collapse file list" : "Expand file list"}
-            onClick={() => setTreeOpen((v) => !v)}
-          >
+          <IconButton label={treeOpen ? "Collapse file list" : "Expand file list"} onClick={() => setTreeOpen((v) => !v)}>
             {treeOpen ? <PanelLeftClose size={16} /> : <PanelLeftOpen size={16} />}
           </IconButton>
           <strong className="flex-1 truncate text-[13px] font-semibold text-[var(--ink)]">Notebook</strong>
-          <IconButton label="New folder or note" onClick={() => notify("New folder or note is not wired up in this prototype")}>
-            <Plus size={16} />
-          </IconButton>
+          <IconButton label="New note" onClick={() => setChooserOpen(true)}><Plus size={16} /></IconButton>
         </div>
-        <div className="w-[248px]">
-          <FolderTree folders={FOLDERS} openIds={openIds} onToggle={toggle} activeDoc={activeDoc} onOpenDoc={setActiveDoc} />
-        </div>
+        <div className="w-[248px]"><NotesTree activeDoc={docId} onNavigate={go} /></div>
       </aside>
+      {/* The collapsed rail needs a way back: the toggle lives in the header too. */}
 
       <section className="min-w-0 flex-1">
-        <header className="flex flex-wrap items-start justify-between gap-4 pb-4">
-          <div className="min-w-0">
-            <span className="text-[12.5px] font-semibold text-[var(--muted)]">
-              {FOLDERS.find((f) => f.folderId === doc?.folderId)?.title ?? "Notebook"}
-            </span>
-            <h1 className="font-display text-[26px] font-bold tracking-tight text-[var(--ink)] text-balance">{doc?.title ?? "Untitled"}</h1>
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center justify-between gap-2 pb-2 text-[13px]">
+          <span className="flex min-w-0 items-center gap-2">
+            <Button variant="secondary" size="sm" className="lg:hidden" onClick={() => setSheetOpen(true)}>
+              <FolderOpen size={15} aria-hidden /> Notes
+            </Button>
+            {!treeOpen && (
+              <IconButton label="Expand file list" className="hidden lg:grid" onClick={() => setTreeOpen(true)}><PanelLeftOpen size={16} /></IconButton>
+            )}
+            <Link to="/app/notebook" className="text-[var(--muted)] hover:text-[var(--ink)]">My notes</Link>
+          </span>
+          <span role="status" className={saveError ? "text-[var(--needswork-ink)]" : "text-[var(--muted)]"}>
+            {saveError ? "Couldn't save on this device. Storage may be full or blocked." : "Saved on this device"}
+          </span>
+        </nav>
+
+        <header className="flex flex-wrap items-start justify-between gap-3 pb-4">
+          <div className="min-w-0 flex-1">
+            {isOwn ? (
+              <input
+                value={title}
+                onChange={(e) => renameNote(docId, e.target.value)}
+                placeholder="Untitled note"
+                aria-label="Note title"
+                className="w-full min-w-0 rounded-[8px] border border-transparent bg-transparent px-1 py-1 font-display text-[26px] font-bold tracking-tight text-[var(--ink)] hover:bg-[var(--surface-soft)] focus-visible:bg-[var(--surface-soft)] focus-visible:outline-none"
+              />
+            ) : (
+              <h1 className="font-display text-[26px] font-bold tracking-tight text-[var(--ink)] text-balance">{title}</h1>
+            )}
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <Chip tone="primary">{cards.length} cards</Chip>
+            <Chip tone="primary">{cards.length} {cards.length === 1 ? "card" : "cards"}</Chip>
             {aiPending > 0 && (
-              <Chip tone="neutral">
-                <Sparkles size={11} aria-hidden /> {aiPending} AI draft{aiPending === 1 ? "" : "s"} to review
-              </Chip>
+              <Chip tone="neutral"><Sparkles size={11} aria-hidden /> {aiPending} AI draft{aiPending === 1 ? "" : "s"} to review</Chip>
             )}
-            <DocumentMenu onPick={(id) => {
-              if (id === "undo") undo();
-              else if (id === "tutor") window.dispatchEvent(new Event("vidya:open-ai"));
-              else notify(`“${id}” is not wired up in this prototype`);
-            }} />
+            <DocumentMenu items={menuItems} onPick={onMenu} />
           </div>
         </header>
 
-        <nav role="tablist" aria-label="Notebook view" className="flex items-center gap-1 border-b border-[var(--line)]">
+        <div role="tablist" aria-label="Notebook view" className="flex items-center gap-1 overflow-x-auto border-b border-[var(--line)]">
           {TABS.map(({ id, label, icon: Icon }) => (
             <button
-              key={id}
-              role="tab"
-              aria-selected={tab === id}
-              onClick={() => setTab(id)}
+              key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
               className={cx(
-                "flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-[13px] font-semibold cursor-pointer transition-colors motion-reduce:transition-none",
+                "flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-[13px] font-semibold cursor-pointer transition-colors motion-reduce:transition-none",
                 tab === id ? "border-[var(--ink)] text-[var(--ink)]" : "border-transparent text-[var(--muted)] hover:text-[var(--ink)]",
               )}
             >
               <Icon size={15} aria-hidden />{label}
             </button>
           ))}
-        </nav>
+        </div>
 
         {tab === "notes" && (
           <>
-            <p className="py-4 text-[13px] leading-relaxed text-[var(--muted)]">
-              End a bullet with <kbd className="rounded-[4px] border border-[var(--line-strong)] bg-[var(--surface-soft)] px-1 py-0.5 text-[11px] font-semibold text-[var(--ink-soft)]">--</kbd>{" "}
-              to turn it into a card — the line becomes an arrow and you type the answer, or press{" "}
-              <kbd className="rounded-[4px] border border-[var(--line-strong)] bg-[var(--surface-soft)] px-1 py-0.5 text-[11px] font-semibold text-[var(--ink-soft)]">Tab</kbd> to accept the AI draft.{" "}
-              <kbd className="rounded-[4px] border border-[var(--line-strong)] bg-[var(--surface-soft)] px-1 py-0.5 text-[11px] font-semibold text-[var(--ink-soft)]">Enter</kbd> for a new bullet,{" "}
-              <kbd className="rounded-[4px] border border-[var(--line-strong)] bg-[var(--surface-soft)] px-1 py-0.5 text-[11px] font-semibold text-[var(--ink-soft)]">Tab</kbd> to indent.
-            </p>
-            <Card className="p-5">
-              <Outliner nodes={nodes} onChange={editCourse} />
+            {!hintGone && cards.length === 0 && (
+              <p className="mt-4 flex items-start gap-2 rounded-[10px] bg-[var(--surface-soft)] px-3 py-2 text-[13px] text-[var(--ink-soft)]">
+                <span className="min-w-0 flex-1">
+                  Tip: type <kbd className="rounded-[4px] border border-[var(--line-strong)] bg-[var(--surface)] px-1 text-[12px] font-semibold">--</kbd> at the end of a line to turn it into a flashcard.
+                </span>
+                <button onClick={dismissHint} aria-label="Dismiss tip" className="grid size-8 shrink-0 place-items-center rounded-[6px] text-[var(--muted)] hover:bg-[var(--surface-strong)] cursor-pointer">
+                  <X size={14} aria-hidden />
+                </button>
+              </p>
+            )}
+            <Card
+              className="mt-4 p-3 sm:p-5"
+              onKeyDown={(e) => {
+                const mod = e.metaKey || e.ctrlKey;
+                if (!mod) return;
+                const k = e.key.toLowerCase();
+                if (k === "z" && !e.shiftKey) { e.preventDefault(); doUndo(); }
+                else if ((k === "z" && e.shiftKey) || k === "y") { e.preventDefault(); redo(); }
+              }}
+            >
+              <Outliner
+                nodes={nodes} onChange={commit} docId={docId}
+                focus={focus} onFocus={setFocus} onActiveRow={setActiveId}
+                onRowDeleted={(n) => setUndoToast(n > 1 ? `Deleted ${n} rows` : "Row deleted")}
+                firstPlaceholder="Start typing, or end a line with -- to make a flashcard"
+              />
             </Card>
-            <EditorToolbar onInsert={insert} onUndo={undo} />
+            <EditorToolbar
+              onAddBullet={addBullet} onMakeCard={makeCardNow}
+              onUndo={doUndo} onRedo={redo} canUndo={canUndo} canRedo={canRedo}
+            />
           </>
         )}
 
-        {tab === "my-notes" && (
-          <Card className="mt-4 p-5">
-            <p className="pb-4 text-[13px] leading-relaxed text-[var(--muted)]">
-              Your own notes sit alongside the course ones and are never overwritten when a course note is
-              updated. Same editor, same card shortcuts.
-            </p>
-            <Outliner nodes={myNodes} onChange={setMyNodes} />
-          </Card>
-        )}
-
-        {tab === "my-cards" && (
+        {tab === "cards" && (
           <Card className="mt-4 grid gap-1 p-3">
-            {cards.length === 0
-              ? (
-                <p className="p-3 text-[13px] text-[var(--muted)]">
-                  No cards here yet. End a bullet with{" "}
-                  <kbd className="rounded-[4px] border border-[var(--line-strong)] bg-[var(--surface-soft)] px-1 py-0.5 text-[11px] font-semibold text-[var(--ink-soft)]">--</kbd>{" "}
-                  to make one.
-                </p>
-              )
-              : cards.map((card) => (
-                <article key={card.nodeId} className="flex items-center gap-3 rounded-[10px] px-3 py-2.5 hover:bg-[var(--surface-soft)]">
-                  <div className="min-w-0 flex-1">
-                    <strong className="block truncate text-[13.5px] font-semibold text-[var(--ink)]">{card.text || "Untitled card"}</strong>
-                    <span className="block truncate text-[12px] text-[var(--muted)]">
-                      {card.answerLayout === "children" ? "List answer below" :
-                        card.answerLayout === "block" ? "Diagram answer" : card.answer || "No answer yet"}
-                    </span>
-                  </div>
-                  {card.aiDrafted && <Chip tone="neutral"><Sparkles size={11} aria-hidden /> AI draft</Chip>}
-                  <Chip tone="neutral">{card.cardTrigger === "both" ? "Both ways" : card.cardTrigger === "reverse" ? "Reverse" : "Forward"}</Chip>
-                </article>
-              ))}
-            <Link to="/app/flashcards" className="justify-self-start px-3 py-2 text-[13px] font-semibold text-[var(--primary)] hover:underline">
-              Review these cards →
-            </Link>
-          </Card>
-        )}
-
-        {tab === "map" && (
-          <Card className="mt-4 flex flex-col items-start gap-5 p-5 sm:flex-row sm:items-center">
-            <MiniGraph activeSkill="fractions" />
-            <div>
-              <h2 className="font-display text-lg font-bold text-[var(--ink)]">Where this sits</h2>
-              <p className="mt-1 max-w-[46ch] text-[13.5px] leading-relaxed text-[var(--muted)]">
-                Fractions supports ratio and percentages. Both are weaker than this topic, so time here pays off twice.
+            {cards.length === 0 ? (
+              <p className="p-3 text-[14px] text-[var(--muted)]">
+                No flashcards on this page yet. End a line with <kbd className="rounded-[4px] border border-[var(--line-strong)] bg-[var(--surface-soft)] px-1 text-[12px] font-semibold">--</kbd> to make one.
               </p>
-              <Link to="/app/graph" className="mt-2 inline-block text-[13px] font-semibold text-[var(--primary)] hover:underline">
-                Open the full map →
-              </Link>
-            </div>
+            ) : cards.map((card) => (
+              <article key={card.nodeId} className="flex items-start gap-3 rounded-[10px] px-3 py-2.5 hover:bg-[var(--surface-soft)]">
+                <div className="min-w-0 flex-1">
+                  <strong className="block break-words text-[14px] font-semibold text-[var(--ink)]">{card.text || "Untitled card"}</strong>
+                  <span className="block break-words text-[13px] text-[var(--muted)]">
+                    {card.answerLayout === "children" ? "Answer is the list below it"
+                      : card.answerLayout === "block" ? "Answer is a diagram" : card.answer || "No answer yet"}
+                  </span>
+                </div>
+                {card.aiDrafted && <Chip tone="neutral"><Sparkles size={11} aria-hidden /> AI draft</Chip>}
+              </article>
+            ))}
+            <Link to="/app/flashcards" className="inline-flex min-h-11 items-center justify-self-start px-3 text-[13px] font-semibold text-[var(--primary)] hover:underline">
+              Open flashcards →
+            </Link>
           </Card>
         )}
       </section>
 
-      {toast && <Toast message={toast} onClose={() => setToast(null)} />}
+      <Sheet open={sheetOpen} onClose={() => setSheetOpen(false)} title="Notebook">
+        <div className="px-3 pt-3">
+          <Button size="sm" onClick={() => { setSheetOpen(false); setChooserOpen(true); }}><Plus size={15} aria-hidden /> New note</Button>
+        </div>
+        <NotesTree activeDoc={docId} onNavigate={go} />
+      </Sheet>
+      <NewNoteChooser open={chooserOpen} onClose={() => setChooserOpen(false)} />
+      <ConfirmDialog
+        open={confirmDelete}
+        title={`Delete “${title || "Untitled note"}”?`}
+        body="The note and its flashcards leave your notebook. You can undo this right after."
+        confirmLabel="Delete note" cancelLabel="Keep note"
+        onCancel={() => setConfirmDelete(false)}
+        onConfirm={() => { setConfirmDelete(false); deleteNote(docId); navigate("/app/notebook"); }}
+      />
+      {undoToast && <ActionToast message={undoToast} actionLabel="Undo" onAction={doUndo} onClose={() => setUndoToast(null)} />}
     </div>
   );
 }

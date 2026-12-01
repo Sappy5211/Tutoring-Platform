@@ -1,6 +1,6 @@
 import { ArrowRight, FileText, PenLine } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
-import { useAppStore } from "../../lib/store";
+import { useNotebookStore } from "./notebookStore";
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@vidya/ui";
@@ -102,7 +102,7 @@ export function NewNoteChooser({ open, onClose, contextLabel }: {
 }) {
   const navigate = useNavigate();
   const [selected, setSelected] = useState<NoteMode>("bullet");
-  const addPersonalNote = useAppStore((state) => state.addPersonalNote);
+  const createNote = useNotebookStore((state) => state.createNote);
   const dialogRef = useRef<HTMLDivElement>(null);
   const bulletRef = useRef<HTMLButtonElement>(null);
   const blankRef = useRef<HTMLButtonElement>(null);
@@ -128,11 +128,10 @@ export function NewNoteChooser({ open, onClose, contextLabel }: {
   }, [open]);
 
   const commit = (mode: NoteMode) => {
-    // Create a real note rather than opening an existing fixture document -
-    // a chooser headed "how do you want to make notes" has to actually make one.
-    const noteId = addPersonalNote({ title: "Untitled note", mode, cards: [] });
+    // A bullet note is created (and saved on this device) here. A blank page
+    // creates its own saved record the moment the handwriting page opens.
     onClose();
-    navigate(mode === "bullet" ? `/app/notebook/${noteId}` : BLANK_TARGET);
+    navigate(mode === "bullet" ? `/app/notebook/${createNote()}` : BLANK_TARGET);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {

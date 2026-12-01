@@ -24,6 +24,7 @@ import {
   PracticeComplete,
   PracticePage,
 } from "./features/practice/PracticePage";
+import { NotFound, RouteError } from "./features/system/NotFound";
 import { CalendarPage } from "./features/calendar/CalendarPage";
 import {
   AuthorEditorPage,
@@ -36,11 +37,16 @@ const surface = (id: string, role: UserRole) => async () =>
   services.repository.getSurface(id, role);
 export const router = createBrowserRouter([
   { path: "/", element: <Navigate to="/onboarding" replace /> },
-  { path: "/onboarding", element: <OnboardingPage /> },
-  { path: "/signin", element: <SignInPage /> },
+  { path: "/onboarding", element: <OnboardingPage />, errorElement: <RouteError /> },
+  { path: "/signin", element: <SignInPage />, errorElement: <RouteError /> },
   {
     element: <Shell />,
+    errorElement: <RouteError />,
     children: [
+      // Errors thrown by a page render inside the shell, so the nav stays usable.
+      {
+        errorElement: <RouteError />,
+        children: [
       {
         path: "/app/home",
         element: <HomeDashboard />,
@@ -58,8 +64,14 @@ export const router = createBrowserRouter([
       {
         path: "/app/topic/:skillId",
         element: <TopicPage />,
-        loader: ({ params }) =>
-          services.repository.getTopic(params.skillId ?? ""),
+        // The fixture repository falls back to a default topic for unknown ids; a bad link must say so instead.
+        loader: async ({ params }) => {
+          const id = params.skillId ?? "";
+          const curriculum = await services.repository.getCurriculum();
+          const known = curriculum.some((g) => g.chapters.some((c) => c.topics.some((t) => t.skill.id === id)));
+          if (!known) throw new Response("Topic not found", { status: 404 });
+          return services.repository.getTopic(id);
+        },
       },
       { path: "/app/notebook", element: <NotebookIndex /> },
       { path: "/app/notebook/folder/:folderId", element: <FolderPage /> },
@@ -177,7 +189,14 @@ export const router = createBrowserRouter([
         element: <SurfacePage />,
         loader: surface("author-ingest", "author"),
       },
+      { path: "/app", element: <Navigate to="/app/home" replace /> },
+      { path: "/parent", element: <Navigate to="/parent/overview" replace /> },
+      { path: "/teacher", element: <Navigate to="/teacher/dashboard" replace /> },
+      { path: "/author", element: <Navigate to="/author/library" replace /> },
+      // Unknown URLs say so (instead of silently landing on Home).
+      { path: "*", element: <NotFound /> },
+        ],
+      },
     ],
   },
-  { path: "*", element: <Navigate to="/app/home" replace /> },
 ]);

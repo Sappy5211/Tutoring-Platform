@@ -1,4 +1,4 @@
-import { Focus, Layers, Lightbulb, Sparkles } from "lucide-react";
+import { ChevronDown, Focus, Layers, Lightbulb, Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button, Card, Chip, EmptyState, HoverRow, ProgressBar, bandFor } from "@vidya/ui";
@@ -31,6 +31,8 @@ export function GraphPage() {
   const [forces, setForces] = useState<GraphForces>(DEFAULT_FORCES);
   const [frozen, setFrozen] = useState(false);
   const [query, setQuery] = useState("");
+  // On phones the search/legend/force controls sit behind a disclosure so the graph starts in the first screen.
+  const [showSettings, setShowSettings] = useState(false);
 
   const selected = SEED.find((n) => n.id === selectedId) ?? null;
 
@@ -55,13 +57,13 @@ export function GraphPage() {
 
   return (
     <div className="mx-auto grid max-w-[1180px] gap-5 pb-16">
-      <header className="order-1 grid gap-1.5">
+      <header className="order-1 grid gap-1">
         <span className="text-[13px] font-medium text-[var(--muted)]">Knowledge map</span>
         <h1 className="font-display text-[28px] font-bold leading-[1.08] tracking-[-0.03em] text-[var(--ink)]">
           See how ideas connect
         </h1>
         <p className="max-w-[62ch] text-sm leading-relaxed text-[var(--muted)]">
-          Tap a skill to see what it needs and what it opens. Drag to move it; use the zoom buttons to look closer.
+          Tap a skill to see what it needs and what it opens. Drag a skill to move it.
         </p>
       </header>
 
@@ -81,7 +83,7 @@ export function GraphPage() {
       )}
 
       <div className="order-2 grid gap-5 lg:order-3 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <Card className="grid gap-4 p-5">
+        <Card className="grid gap-3 p-4 sm:gap-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Chip tone="primary">Class 7 &middot; Maths</Chip>
             <button
@@ -92,8 +94,20 @@ export function GraphPage() {
               Clear focus
             </button>
           </div>
-          <ControlPanel forces={forces} setForces={setForces} frozen={frozen} setFrozen={setFrozen}
-            query={query} setQuery={setQuery} />
+          <button
+            type="button"
+            aria-expanded={showSettings}
+            aria-controls="graph-settings"
+            onClick={() => setShowSettings((v) => !v)}
+            className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-1.5 rounded-[10px] border border-[var(--line)] px-3 text-[13px] font-semibold text-[var(--ink-soft)] hover:bg-[var(--surface-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] md:hidden"
+          >
+            Graph settings
+            <ChevronDown size={14} aria-hidden className={showSettings ? "rotate-180" : ""} />
+          </button>
+          <div id="graph-settings" className={showSettings ? "block" : "hidden md:block"}>
+            <ControlPanel forces={forces} setForces={setForces} frozen={frozen} setFrozen={setFrozen}
+              query={query} setQuery={setQuery} />
+          </div>
           <BrainGraph nodes={SEED} edges={EDGES} forces={forces} frozen={frozen}
             selectedId={selectedId} onSelect={setSelectedId} searchQuery={query} />
         </Card>

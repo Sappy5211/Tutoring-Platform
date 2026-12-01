@@ -4,6 +4,8 @@ import { Link, useLoaderData, useLocation } from "react-router-dom";
 import type { SurfaceData } from "@vidya/contracts";
 import { Button, Chip, EmptyState, ProgressBar, Toast, type Band } from "@vidya/ui";
 import { useAppStore } from "../lib/store";
+import { loadFinished } from "./practice/session";
+import { summarise, weakestSkill } from "./practice/reducer";
 
 /* Shared page for routes without a bespoke design. Every string comes from the
    typed SurfaceData fixture. /app/settings swaps the list for real controls. */
@@ -16,6 +18,7 @@ function statusBand(status: string): Band | undefined {
   return undefined;
 }
 
+function formatMs(ms: number) { const s = Math.round(ms / 1000); return s < 60 ? `${s}s` : `${Math.round(s / 60)}m`; }
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]";
 const MODE_KEY = "vidya:theme-mode";
 const NOTIFY_KEY = "vidya:notifications";
@@ -144,7 +147,7 @@ export function SurfacePage() {
   // Teacher calls are not offered to students or parents (D14): hide those rows.
   const hideTeacher = pathname.startsWith("/app/") || pathname.startsWith("/parent/");
   const isCall = (text: string) => /teacher call|next call/i.test(text);
-  const data: SurfaceData = hideTeacher
+  let data: SurfaceData = hideTeacher
     ? { ...raw, metrics: raw.metrics.filter((m) => !isCall(m.label)), items: raw.items.filter((i) => !isCall(i.title)) }
     : raw;
   const [toast, setToast] = useState<string | null>(null);
@@ -156,7 +159,40 @@ export function SurfacePage() {
   const weakest = isProgress
     ? [...data.items].filter((i) => i.progress !== undefined).sort((a, b) => a.progress! - b.progress!)[0]
     : undefined;
-  const hasAction = !isSettings && Boolean(data.primaryAction);
+  const isReview = pathname === "/app/assessment/review";
+  const finished = isReview ? loadFinished("assessment") : null;
+  // Assessment results are the real last attempt on this device, never a fixed score.
+  let reviewHrefs: Record<string, string> = {};
+  let actionTo: string | undefined;
+  let actionLabel = data.primaryAction;
+  if (pathname === "/app/assessment") actionTo = "/app/practice?mode=assessment";
+  if (pathname === "/app/diagnostic") actionTo = "/app/practice?mode=diagnostic";
+  if (isReview) {
+    if (finished && finished.results.length) {
+      const sum = summarise(finished.results);
+      const weak = weakestSkill(finished.results);
+      data = {
+        ...data,
+        metrics: [
+          { label: "Score", value: `${sum.correct}/${sum.total}`, tone: sum.correct === sum.total ? "success" : undefined },
+          { label: "Accuracy", value: `${Math.round((sum.correct / sum.total) * 100)}%` },
+          { label: "Time", value: formatMs(sum.timeMs) },
+        ],
+        items: finished.results.map((r, i) => {
+          reviewHrefs[`r${i}`] = `/app/topic/${r.skillId}`;
+          return { id: `r${i}`, title: `Question ${i + 1}`, meta: r.skillTitle, status: r.correct ? "Secure" : "Review", progress: r.correct ? 100 : 45 };
+        }),
+        primaryAction: weak ? "Practise weak skills" : "Back to Learn",
+      };
+      actionTo = weak ? `/app/practice?skill=${weak.skillId}` : "/app/learn";
+      actionLabel = data.primaryAction;
+    } else {
+      data = { ...data, metrics: [], items: [], description: "Take the assessment and your results show up here.", primaryAction: "Start assessment" };
+      actionTo = "/app/assessment";
+      actionLabel = "Start assessment";
+    }
+  }
+  const hasAction = !isSettings && Boolean(actionLabel);
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">
@@ -173,13 +209,14 @@ export function SurfacePage() {
               <ArrowRight size={17} aria-hidden />
             </Button>
           </Link>
-        ) : (
-          <Button className="shrink-0"
-            onClick={() => notify(`"${data.primaryAction}" is not available yet.`)}>
-            {data.primaryAction}
-            <ArrowRight size={17} aria-hidden />
-          </Button>
-        ))}
+        ) : actionTo ? (
+          <Link to={actionTo} className="shrink-0">
+            <Button className="w-full sm:w-auto">
+              {actionLabel}
+              <ArrowRight size={17} aria-hidden />
+            </Button>
+          </Link>
+        ) : null)}
       </header>
 
       {data.metrics.length > 0 && (
@@ -205,7 +242,9 @@ export function SurfacePage() {
             return (
               <li key={item.id} className="py-4">
                 <div className="flex items-baseline justify-between gap-3">
-                  <h3 className="min-w-0 text-[15px] font-semibold text-[var(--ink)]">{item.title}</h3>
+                  <h3 className="min-w-0 text-[15px] font-semibold text-[var(--ink)]">
+                    {reviewHrefs[item.id] ? <Link to={reviewHrefs[item.id]!} className={`underline-offset-4 hover:underline ${FOCUS}`}>{item.title}</Link> : item.title}
+                  </h3>
                   {value && <strong className="shrink-0 text-[14px] font-semibold tabular-nums text-[var(--ink)]">{value}</strong>}
                 </div>
                 <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
