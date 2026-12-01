@@ -17,7 +17,6 @@ import {
   HomePage,
   NotesPage,
   SyllabusPage,
-  TeachersPage,
   TopicPage,
   TutorPage,
 } from "./features/student/StudentPages";
@@ -26,7 +25,6 @@ import {
   PracticePage,
 } from "./features/practice/PracticePage";
 import { CalendarPage } from "./features/calendar/CalendarPage";
-import { TeacherBookingPage } from "./features/booking/TeacherBookingPage";
 import {
   AuthorEditorPage,
   OnboardingPage,
@@ -103,19 +101,9 @@ export const router = createBrowserRouter([
         element: <SurfacePage />,
         loader: surface("progress", "student"),
       },
-      {
-        path: "/app/teachers",
-        element: <TeachersPage />,
-        loader: () => services.repository.getTeachers(),
-      },
-      {
-        path: "/app/teachers/:teacherId/book",
-        element: <TeacherBookingPage />,
-        loader: async ({ params }) =>
-          (await services.repository.getTeachers()).find(
-            (teacher) => teacher.teacherId === params.teacherId,
-          ) ?? (await services.repository.getTeachers())[0],
-      },
+      // Teachers/booking is dormant (D14): page code stays in the repo, routes redirect.
+      { path: "/app/teachers", element: <Navigate to="/app/learn" replace /> },
+      { path: "/app/teachers/:teacherId/book", element: <Navigate to="/app/learn" replace /> },
       {
         path: "/app/settings",
         element: <SurfacePage />,
@@ -137,11 +125,7 @@ export const router = createBrowserRouter([
         loader: surface("parent-overview", "parent"),
       },
       { path: "/parent/goals", element: <ParentGoalPage /> },
-      {
-        path: "/parent/bookings",
-        element: <SurfacePage />,
-        loader: surface("teacher-availability", "parent"),
-      },
+      { path: "/parent/bookings", element: <Navigate to="/parent/overview" replace /> },
       {
         path: "/parent/plan",
         element: <SurfacePage />,

@@ -8,15 +8,16 @@ import type {
    shadows only on floating layers, hover-revealed affordances.
    Every primitive here is keyboard-operable and honours reduced motion. */
 
+const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]";
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 
 /* ── Button ─────────────────────────────────────────────────────────── */
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 const BTN: Record<Variant, string> = {
-  primary: "bg-[var(--primary)] text-white border-transparent hover:bg-[var(--primary-strong)]",
+  primary: "bg-[var(--primary)] text-[var(--on-primary)] border-transparent hover:bg-[var(--primary-strong)]",
   secondary: "bg-[var(--surface)] text-[var(--ink)] border-[var(--line-strong)] hover:bg-[var(--surface-soft)]",
   ghost: "bg-transparent text-[var(--muted)] border-transparent hover:bg-[var(--surface-soft)] hover:text-[var(--ink)]",
-  danger: "bg-transparent text-[var(--danger)] border-[var(--danger)] hover:bg-[var(--danger-soft)]",
+  danger: "bg-transparent text-[var(--needswork-ink)] border-[var(--danger)] hover:bg-[var(--danger-soft)]",
 };
 
 export function Button({
@@ -30,10 +31,10 @@ export function Button({
       disabled={loading || rest.disabled}
       className={cx(
         "inline-flex items-center justify-center gap-2 rounded-[10px] border font-semibold",
-        "transition-colors duration-150 motion-reduce:transition-none cursor-pointer",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]",
+        "transition-colors duration-[var(--dur-fast)] ease-[var(--ease)] motion-reduce:transition-none cursor-pointer",
+        FOCUS,
         "disabled:opacity-50 disabled:cursor-not-allowed",
-        size === "sm" ? "h-8 px-3 text-[13px]" : "h-10 px-4 text-sm",
+        size === "sm" ? "h-8 px-3 text-[13px] pointer-coarse:min-h-11" : "h-10 px-4 text-sm pointer-coarse:min-h-11",
         BTN[variant], className,
       )}
     >
@@ -50,9 +51,9 @@ ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
       {...rest}
       aria-label={label}
       className={cx(
-        "grid place-items-center size-9 rounded-[10px] border border-transparent text-[var(--muted)]",
-        "hover:bg-[var(--surface-soft)] hover:text-[var(--ink)] transition-colors motion-reduce:transition-none",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] cursor-pointer",
+        "grid place-items-center size-9 pointer-coarse:size-11 rounded-[10px] border border-transparent text-[var(--muted)]",
+        "hover:bg-[var(--surface-soft)] hover:text-[var(--ink)] transition-colors duration-[var(--dur-fast)] motion-reduce:transition-none",
+        FOCUS, "cursor-pointer",
         className,
       )}
     >
@@ -81,7 +82,7 @@ export function HoverRow({ className, children, ...rest }: PropsWithChildren<HTM
   );
 }
 export const revealOnHover =
-  "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 transition-opacity motion-reduce:transition-none";
+  "opacity-0 [@media(hover:none)]:opacity-60 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 transition-opacity duration-[var(--dur-fast)] motion-reduce:transition-none";
 
 /* ── Mastery ────────────────────────────────────────────────────────── */
 export type Band = "secure" | "developing" | "needswork" | "locked";
@@ -95,10 +96,10 @@ const BAND_BG: Record<Band, string> = {
   needswork: "bg-[var(--needswork)]", locked: "bg-[var(--locked)]",
 };
 const BAND_CHIP: Record<Band, string> = {
-  secure: "bg-[var(--secure-soft)] text-[var(--secure)]",
-  developing: "bg-[var(--developing-soft)] text-[var(--developing)]",
-  needswork: "bg-[var(--needswork-soft)] text-[var(--needswork)]",
-  locked: "bg-[var(--surface-strong)] text-[var(--locked)]",
+  secure: "bg-[var(--secure-soft)] text-[var(--secure-ink)]",
+  developing: "bg-[var(--developing-soft)] text-[var(--developing-ink)]",
+  needswork: "bg-[var(--needswork-soft)] text-[var(--needswork-ink)]",
+  locked: "bg-[var(--surface-strong)] text-[var(--locked-ink)]",
 };
 
 /** Semantic tones are kept alongside the mastery bands on purpose: a booking
@@ -106,10 +107,10 @@ const BAND_CHIP: Record<Band, string> = {
  *  two would force call sites to misuse `band` to get a colour. */
 const TONE_CHIP: Record<string, string> = {
   neutral: "bg-[var(--surface-strong)] text-[var(--muted)]",
-  primary: "bg-[var(--primary-faint)] text-[var(--primary)]",
-  success: "bg-[var(--secure-soft)] text-[var(--secure)]",
-  warning: "bg-[var(--developing-soft)] text-[var(--developing)]",
-  danger: "bg-[var(--danger-soft)] text-[var(--danger)]",
+  primary: "bg-[var(--primary-soft)] text-[var(--primary-strong)]",
+  success: "bg-[var(--secure-soft)] text-[var(--secure-ink)]",
+  warning: "bg-[var(--developing-soft)] text-[var(--developing-ink)]",
+  danger: "bg-[var(--danger-soft)] text-[var(--needswork-ink)]",
 };
 
 export function Chip({ children, band, tone = "neutral" }: {
@@ -118,7 +119,7 @@ export function Chip({ children, band, tone = "neutral" }: {
 }) {
   return (
     <span className={cx(
-      "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold whitespace-nowrap",
+      "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap",
       band ? BAND_CHIP[band] : TONE_CHIP[tone] ?? TONE_CHIP.neutral,
     )}>{children}</span>
   );
@@ -130,7 +131,7 @@ export function ProgressBar({ value, label }: { value: number; label?: string })
     <div role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}
       aria-label={label ?? `${pct}% mastery`}
       className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-strong)]">
-      <span className={cx("block h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none", BAND_BG[bandFor(pct)])}
+      <span className={cx("block h-full rounded-full transition-[width] duration-[var(--dur-slow)] motion-reduce:transition-none", BAND_BG[bandFor(pct)])}
         style={{ width: `${pct}%` }} />
     </div>
   );
@@ -146,11 +147,11 @@ export function ProgressRing({ value, size = 72, label }: { value: number; size?
         <circle cx="50" cy="50" r={r} fill="none" strokeWidth="9" className="stroke-[var(--surface-strong)]" />
         <circle cx="50" cy="50" r={r} fill="none" strokeWidth="9" strokeLinecap="round"
           strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)}
-          className={cx("transition-[stroke-dashoffset] duration-700 motion-reduce:transition-none",
+          className={cx("transition-[stroke-dashoffset] duration-[var(--dur-slow)] motion-reduce:transition-none",
             bandFor(pct) === "secure" ? "stroke-[var(--secure)]"
               : bandFor(pct) === "developing" ? "stroke-[var(--developing)]" : "stroke-[var(--needswork)]")} />
       </svg>
-      <strong className="absolute text-[15px] font-bold tabular-nums">{pct}%</strong>
+      <strong className="absolute text-base font-bold tabular-nums">{pct}%</strong>
     </div>
   );
 }
@@ -165,8 +166,8 @@ export function Field({ label, hint, error, children }: {
       <label htmlFor={id} className="text-[13px] font-semibold text-[var(--ink)]">{label}</label>
       {children(id)}
       {error
-        ? <p role="alert" className="text-[12px] font-medium text-[var(--danger)]">{error}</p>
-        : hint && <p className="text-[12px] text-[var(--muted)]">{hint}</p>}
+        ? <p role="alert" className="text-xs font-medium text-[var(--needswork-ink)]">{error}</p>
+        : hint && <p className="text-xs text-[var(--muted)]">{hint}</p>}
     </div>
   );
 }
@@ -174,7 +175,7 @@ export function Field({ label, hint, error, children }: {
 export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input {...rest} className={cx(
-      "h-10 w-full rounded-[10px] border border-[var(--line-strong)] bg-[var(--surface)] px-3",
+      "h-10 pointer-coarse:h-11 w-full rounded-[10px] border border-[var(--line-strong)] bg-[var(--surface)] px-3",
       "text-sm text-[var(--ink)] placeholder:text-[var(--faint)]",
       "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--primary)]",
       className,
@@ -252,12 +253,12 @@ export function MenuItem({ children, danger, shortcut, ...rest }:
 ButtonHTMLAttributes<HTMLButtonElement> & { danger?: boolean; shortcut?: string }) {
   return (
     <button {...rest} role="menuitem" className={cx(
-      "flex w-full items-center justify-between gap-3 rounded-[8px] px-2.5 py-2 text-left text-[13.5px]",
+      "flex w-full items-center justify-between gap-3 rounded-[8px] px-2.5 py-2 pointer-coarse:min-h-11 text-left text-[13px]",
       "hover:bg-[var(--surface-soft)] focus-visible:bg-[var(--surface-soft)] focus-visible:outline-none cursor-pointer",
-      danger ? "text-[var(--danger)]" : "text-[var(--ink)]",
+      danger ? "text-[var(--needswork-ink)]" : "text-[var(--ink)]",
     )}>
       <span className="flex items-center gap-2.5">{children}</span>
-      {shortcut && <kbd className="rounded border border-[var(--line)] px-1 text-[10.5px] text-[var(--muted)]">{shortcut}</kbd>}
+      {shortcut && <kbd className="rounded border border-[var(--line)] px-1 text-xs text-[var(--muted)]">{shortcut}</kbd>}
     </button>
   );
 }

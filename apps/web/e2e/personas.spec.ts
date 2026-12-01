@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 const personaRoutes = [
-  { path: "/app/home", heading: "Good morning, Aarav." },
+  { path: "/app/home", heading: /^Good (morning|afternoon|evening), Aarav\.$/ },
   { path: "/parent/overview", heading: "Aarav is building steady momentum" },
   { path: "/teacher/dashboard", heading: "Good morning, Meera." },
   { path: "/author/library", heading: "Curriculum library" },
@@ -50,7 +50,7 @@ test("dark theme remains usable", async ({ page }) => {
   await page.getByRole("button", { name: "Switch to dark theme" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(
-    page.getByRole("heading", { name: "Good morning, Aarav." }),
+    page.getByRole("heading", { name: /^Good (morning|afternoon|evening), Aarav\.$/ }),
   ).toBeVisible();
 });
 
@@ -76,47 +76,11 @@ test("Stitch lesson answers and navigation are functional", async ({ page }) => 
   await expect(page).toHaveURL(/which-city-has-more-explorers/);
 });
 
-test("teacher booking requires preparation, duration, and a time", async ({
-  page,
-}) => {
+test("teacher booking is dormant and redirects to Learn", async ({ page }) => {
+  // Student-facing teacher booking was cut from the product (design/polish/SYNTHESIS.md D14).
+  // The page code is kept in the repo; its routes redirect so old links never dead-end.
   await page.goto("/app/teachers");
-  await page.getByRole("button", { name: /View times/ }).click();
-
-  await expect(page.getByRole("heading", { name: "Meera Iyer" })).toBeVisible();
-  const continueButton = page.getByRole("button", {
-    name: "Continue to confirmation",
-  });
-  await expect(continueButton).toBeDisabled();
-
-  await page
-    .getByLabel("Nature of your query Required")
-    .fill("I can form the equation but get stuck isolating the variable.");
-  await page.getByRole("button", { name: /30 min/ }).click();
-  await expect(continueButton).toBeDisabled();
-  await page.getByRole("button", { name: /15:00/ }).click();
-  await expect(continueButton).toBeEnabled();
-
-  const overflow = await page.evaluate(
-    () =>
-      document.documentElement.scrollWidth -
-      document.documentElement.clientWidth,
-  );
-  expect(overflow).toBeLessThanOrEqual(1);
-  const results = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa"])
-    .analyze();
-  expect(results.violations).toEqual([]);
-
-  await continueButton.click();
-  await expect(
-    page.getByRole("heading", {
-      name: "Your session with Meera Iyer is ready.",
-    }),
-  ).toBeVisible();
-  await expect(page.getByText("30 minutes")).toBeVisible();
-  await expect(
-    page.getByText(
-      "I can form the equation but get stuck isolating the variable.",
-    ),
-  ).toBeVisible();
+  await expect(page).toHaveURL(/\/app\/learn$/);
+  await page.goto("/app/teachers/t-1/book");
+  await expect(page).toHaveURL(/\/app\/learn$/);
 });

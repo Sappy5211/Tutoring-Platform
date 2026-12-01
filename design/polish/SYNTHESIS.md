@@ -47,5 +47,25 @@ predictable and one tap away. Calm like Linear and Notion; feedback like Duoling
   Kill `text-[11.5px]`, `text-[12.5px]` etc. where you touch code. Uppercase eyebrow labels: 12px, `--muted`,
   tracking-wide, used sparingly (at most one per card).
 
+## Operator directives (added mid-pass — these override anything above)
+- **D0 Function over colour.** The priority is that every button and control does the right, obvious thing,
+  with clear labels and states. Colour/visual tweaks are secondary — never spend effort recolouring something
+  whose behaviour is still wrong or unclear.
+- **D14 Teachers is cut.** Remove Teachers from the student sidebar, bottom nav, command palette, Home, Learn,
+  Topic and any "book a teacher" CTAs. Student nav becomes four: **Home · Learn · Progress · Schedule**.
+  Keep the booking code and routes in the repo (dormant, not linked) so it can return; `/app/teachers*` redirects
+  to `/app/learn`. Parent "bookings" nav entry also goes. Teacher *role* pages (`/teacher/*`) stay — those are
+  for teachers using the platform, not student booking.
+- **D15 Learn is one streamlined place.** Structure:
+  1. Header: "Learn" + class/board line. A segmented switch **Syllabus | My notes** (My notes = the notebook index;
+     `/app/notebook` stays a working route and is what the "My notes" segment links to/shows).
+  2. **Continue** strip: topic name, mastery marker, ONE primary "Continue" button that resumes the right mode,
+     plus quiet text links Read · Practise · Review (n due). No nested cards.
+  3. **Syllabus**: chapters as an accordion (current chapter open, others collapsed), each topic one row:
+     mastery dot · title · meta ("3 due" / "Not started") · chevron. Whole row is the tap target (≥ 56px).
+  4. Topic page: title + one primary "Practise" + tabs **Notes · Practice · Cards** (scrolling inside if needed).
+     No duplicate actions between hero and tabs.
+  Fewer words, fewer boxes; the student should reach a question in ≤ 2 taps from Learn.
+
 ## Out of scope this pass
 Content quality (next pass), new dependencies (MathLive etc.), offline packs, backend, monetisation changes.

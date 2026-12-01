@@ -77,10 +77,10 @@ export function TeacherBookingPage() {
         <div className="grid size-14 place-items-center rounded-full bg-[var(--secure-soft)] text-[var(--secure)]">
           <Check size={26} aria-hidden />
         </div>
-        <span className="text-[12px] font-semibold uppercase tracking-wide text-[var(--muted)]">
-          Slot held in this prototype
+        <span className="text-[13px] font-medium text-[var(--muted)]">
+          Slot held
         </span>
-        <h1 className="text-balance font-display text-[24px] font-bold text-[var(--ink)]">
+        <h1 className="text-balance font-display text-[22px] font-bold text-[var(--ink)]">
           Your session with {teacher.displayName} is ready.
         </h1>
         <p className="text-[14px] text-[var(--muted)]">
@@ -105,7 +105,7 @@ export function TeacherBookingPage() {
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
       <Link
         to="/app/teachers"
-        className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--muted)] hover:text-[var(--ink)]"
+        className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-semibold text-[var(--muted)] hover:text-[var(--ink)]"
       >
         <ArrowLeft size={15} aria-hidden />
         Back to teachers
@@ -122,7 +122,7 @@ export function TeacherBookingPage() {
           />
           <div>
             <Chip band="secure">Available this week</Chip>
-            <h1 className="mt-2 font-display text-[19px] font-bold text-[var(--ink)]">{teacher.displayName}</h1>
+            <h1 className="mt-2 font-display text-[18px] font-bold text-[var(--ink)]">{teacher.displayName}</h1>
             <p className="mt-0.5 text-[13px] text-[var(--muted)]">{teacher.credentials}</p>
             <div className="mt-2 flex items-center gap-1.5 text-[13px] font-semibold text-[var(--ink)]">
               <Star size={14} fill="currentColor" className="text-[var(--developing)]" aria-hidden />
@@ -147,7 +147,7 @@ export function TeacherBookingPage() {
 
           {step === "details" && (
             <div className="grid gap-1.5">
-              <span className="text-[12px] font-semibold uppercase tracking-wide text-[var(--muted)]">
+              <span className="text-[13px] font-medium text-[var(--muted)]">
                 What do you need help with?
               </span>
               <label htmlFor="query-nature" className="text-[13px] font-semibold text-[var(--ink)]">
@@ -161,7 +161,7 @@ export function TeacherBookingPage() {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Describe the exact question, topic, or step that is confusing…"
-                className="w-full resize-none rounded-[10px] border border-[var(--line-strong)] bg-[var(--surface)] p-3 text-[13.5px] text-[var(--ink)] placeholder:text-[var(--faint)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--primary)]"
+                className="w-full resize-none rounded-[10px] border border-[var(--line-strong)] bg-[var(--surface)] p-3 text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--primary)]"
               />
               <small className="text-[12px] text-[var(--muted)]">
                 {query.trim().length < 10
@@ -176,10 +176,10 @@ export function TeacherBookingPage() {
           <main className="grid gap-6 p-5">
             <header className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <span className="text-[12px] font-semibold uppercase tracking-wide text-[var(--muted)]">
+                <span className="text-[13px] font-medium text-[var(--muted)]">
                   Choose your session
                 </span>
-                <h2 className="mt-1 font-display text-[19px] font-bold text-[var(--ink)]">Select a date and time</h2>
+                <h2 className="mt-1 font-display text-[18px] font-bold text-[var(--ink)]">Select a date and time</h2>
               </div>
               <Chip tone="primary">
                 <Globe2 size={13} aria-hidden />
@@ -193,7 +193,7 @@ export function TeacherBookingPage() {
                   <button
                     aria-label="Previous month"
                     disabled
-                    className="grid size-8 place-items-center rounded-[8px] text-[var(--faint)] disabled:cursor-not-allowed"
+                    className="grid size-11 place-items-center rounded-[8px] text-[var(--muted)] disabled:cursor-not-allowed"
                   >
                     <ChevronLeft size={16} aria-hidden />
                   </button>
@@ -201,12 +201,12 @@ export function TeacherBookingPage() {
                   <button
                     aria-label="Next month"
                     disabled
-                    className="grid size-8 place-items-center rounded-[8px] text-[var(--faint)] disabled:cursor-not-allowed"
+                    className="grid size-11 place-items-center rounded-[8px] text-[var(--muted)] disabled:cursor-not-allowed"
                   >
                     <ChevronRight size={16} aria-hidden />
                   </button>
                 </div>
-                <div className="mt-2 grid grid-cols-7 gap-1 px-1 text-center text-[11px] font-semibold text-[var(--faint)]">
+                <div className="mt-2 grid grid-cols-7 gap-1 px-1 text-center text-[12px] font-semibold text-[var(--muted)]">
                   {weekdays.map((day) => <span key={day}>{day}</span>)}
                 </div>
                 <div className="mt-1 grid grid-cols-7 gap-1">
@@ -225,12 +225,12 @@ export function TeacherBookingPage() {
                         }}
                         aria-pressed={selected}
                         aria-label={`${day} September${available ? ", available" : ", unavailable"}`}
-                        className={`grid aspect-square place-items-center rounded-[8px] text-[13px] font-medium transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--primary)] ${
+                        className={`grid aspect-square min-h-11 place-items-center rounded-[8px] text-[13px] font-medium transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--primary)] ${
                           selected
-                            ? "bg-[var(--primary)] text-white font-semibold"
+                            ? "bg-[var(--primary)] text-[var(--on-primary)] font-semibold"
                             : available
                               ? "text-[var(--ink)] hover:bg-[var(--surface-soft)] cursor-pointer"
-                              : "text-[var(--faint)] cursor-not-allowed"
+                              : "text-[var(--muted)] opacity-50 cursor-not-allowed"
                         }`}
                       >
                         {day}
@@ -255,7 +255,7 @@ export function TeacherBookingPage() {
                         key={slot}
                         onClick={() => setSelectedSlot(slot)}
                         aria-pressed={selected}
-                        className={`flex items-center justify-center gap-1.5 rounded-[10px] border px-3 py-2.5 text-[13.5px] font-semibold transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--primary)] ${
+                        className={`flex items-center justify-center gap-1.5 rounded-[10px] border px-3 py-2.5 min-h-12 text-[14px] font-semibold transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--primary)] ${
                           selected
                             ? "border-[var(--primary)] bg-[var(--primary-faint)] text-[var(--primary)]"
                             : "border-[var(--line-strong)] text-[var(--ink)] hover:border-[var(--primary)] hover:bg-[var(--surface-soft)]"
@@ -270,10 +270,10 @@ export function TeacherBookingPage() {
                 </div>
 
                 <div className="mt-6">
-                  <span className="text-[12px] font-semibold uppercase tracking-wide text-[var(--muted)]">
+                  <span className="text-[13px] font-medium text-[var(--muted)]">
                     Session length
                   </span>
-                  <h3 className="mt-1 text-[15px] font-semibold text-[var(--ink)]">
+                  <h3 className="mt-1 text-[16px] font-semibold text-[var(--ink)]">
                     How long should the meeting be? <span className="font-normal text-[var(--muted)]">Required</span>
                   </h3>
                   <div className="mt-2 grid gap-2 sm:grid-cols-3">
@@ -322,8 +322,8 @@ export function TeacherBookingPage() {
         ) : (
           <main className="grid gap-6 p-5">
             <header>
-              <span className="text-[12px] font-semibold uppercase tracking-wide text-[var(--muted)]">Last step</span>
-              <h2 className="mt-1 font-display text-[19px] font-bold text-[var(--ink)]">Review and pay</h2>
+              <span className="text-[13px] font-medium text-[var(--muted)]">Last step</span>
+              <h2 className="mt-1 font-display text-[18px] font-bold text-[var(--ink)]">Review and pay</h2>
             </header>
 
             <Card className="grid gap-3">
@@ -339,9 +339,9 @@ export function TeacherBookingPage() {
                 <span className="text-[var(--muted)]">Duration</span>
                 <strong className="font-semibold text-[var(--ink)]">{selectedDuration?.minutes} minutes</strong>
               </div>
-              <div className="flex items-center justify-between border-t border-[var(--line)] pt-3 text-[15px]">
+              <div className="flex items-center justify-between border-t border-[var(--line)] pt-3 text-[16px]">
                 <span className="font-semibold text-[var(--ink)]">Total</span>
-                <strong className="font-display text-[19px] font-bold text-[var(--ink)]">
+                <strong className="font-display text-[18px] font-bold text-[var(--ink)]">
                   {selectedDuration ? rupees(selectedDuration.price) : "—"}
                 </strong>
               </div>
@@ -365,19 +365,19 @@ export function TeacherBookingPage() {
                       }`}
                     >
                       <Icon size={18} aria-hidden className={selected ? "text-[var(--primary)]" : "text-[var(--muted)]"} />
-                      <strong className={`text-[13.5px] font-semibold ${selected ? "text-[var(--primary)]" : "text-[var(--ink)]"}`}>
+                      <strong className={`text-[14px] font-semibold ${selected ? "text-[var(--primary)]" : "text-[var(--ink)]"}`}>
                         {label}
                       </strong>
-                      <small className="text-[11.5px] text-[var(--muted)]">{detail}</small>
+                      <small className="text-[12px] text-[var(--muted)]">{detail}</small>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            <p className="flex items-start gap-2 rounded-[10px] bg-[var(--surface-soft)] p-3 text-[12.5px] leading-snug text-[var(--ink-soft)]">
+            <p className="flex items-start gap-2 rounded-[10px] bg-[var(--surface-soft)] p-3 text-[13px] leading-snug text-[var(--ink-soft)]">
               <ShieldCheck size={15} aria-hidden className="mt-0.5 shrink-0 text-[var(--muted)]" />
-              Payments are encrypted end to end. This prototype does not process a real charge.
+              No real charge is made in this preview.
             </p>
 
             <footer className="flex flex-col-reverse gap-3 border-t border-[var(--line)] pt-5 sm:flex-row sm:items-center sm:justify-between">

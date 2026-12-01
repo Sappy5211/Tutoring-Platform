@@ -1,5 +1,5 @@
 import katex from "katex";
-import { ArrowLeft, EyeOff, HelpCircle, Layers, RotateCcw, Sparkles } from "lucide-react";
+import { EyeOff, HelpCircle, RotateCcw, Sparkles, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import type { CardState, Flashcard, ReviewRating } from "@vidya/contracts";
@@ -35,18 +35,16 @@ function MathDisplay({ value }: { value: string }) {
   }} />;
 }
 
-/** Rating colour reuses the shared mastery scale rather than inventing new
- *  hues: "Again"/"Easy" are literally a recall-confidence signal, the same
- *  axis mastery bands describe. "Good" carries the single brand accent
- *  because it is the default, most-travelled choice (and Space maps to it). */
-const RATINGS: { rating: ReviewRating; label: string; text: string; ring: string }[] = [
-  { rating: 1, label: "Again", text: "text-[var(--needswork)]", ring: "hover:border-[var(--needswork)] focus-visible:border-[var(--needswork)]" },
-  { rating: 2, label: "Hard", text: "text-[var(--developing)]", ring: "hover:border-[var(--developing)] focus-visible:border-[var(--developing)]" },
-  { rating: 3, label: "Good", text: "text-[var(--primary)]", ring: "hover:border-[var(--primary)] focus-visible:border-[var(--primary)]" },
-  { rating: 4, label: "Easy", text: "text-[var(--secure)]", ring: "hover:border-[var(--secure)] focus-visible:border-[var(--secure)]" },
+/** Rating labels stay ink-coloured: the interval preview and the 1-4 key carry the
+ *  meaning, so colour is never the only signal and the screen stays near-monochrome. */
+const RATINGS: { rating: ReviewRating; label: string }[] = [
+  { rating: 1, label: "Again" },
+  { rating: 2, label: "Hard" },
+  { rating: 3, label: "Good" },
+  { rating: 4, label: "Easy" },
 ];
 
-const toolButtonClass = "inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] border border-transparent px-2 py-1.5 text-[12.5px] font-semibold text-[var(--muted)] transition-colors motion-reduce:transition-none hover:bg-[var(--surface-soft)] hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]";
+const toolButtonClass = "inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[10px] border border-transparent bg-transparent px-2.5 text-[13px] font-medium text-[var(--muted)] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--surface-soft)] hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]";
 
 export function FlashcardReview() {
   const [states, setStates] = useState<Record<string, CardState>>(() =>
@@ -137,8 +135,8 @@ export function FlashcardReview() {
           </span>
           <h1 className="font-display m-0 text-2xl font-bold tracking-tight text-[var(--ink)]">Deck clear for today</h1>
           {reviewed > 0
-            ? <p className="m-0 max-w-[38ch] text-sm text-[var(--muted)]">{reviewed} card{reviewed === 1 ? "" : "s"} reviewed · {accuracy}% recalled first time.</p>
-            : <p className="m-0 max-w-[38ch] text-sm text-[var(--muted)]">Nothing is due right now. Cards come back when you're about to forget them.</p>}
+            ? <p className="m-0 max-w-[38ch] text-[14px] text-[var(--muted)]">{reviewed} card{reviewed === 1 ? "" : "s"} reviewed · {accuracy}% recalled first time.</p>
+            : <p className="m-0 max-w-[38ch] text-[14px] text-[var(--muted)]">Nothing is due right now. Cards come back when you're about to forget them.</p>}
           <Link to="/app/home" className="mt-1"><Button>Back to today</Button></Link>
         </Card>
       </div>
@@ -146,130 +144,121 @@ export function FlashcardReview() {
   }
 
   const leechWarning = state.lapses >= LEECH_THRESHOLD / 2;
+  const done = DECK.length - queue.length;
+  const pct = Math.round((done / DECK.length) * 100);
 
   return (
-    <div className="mx-auto flex w-full max-w-[640px] flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6">
-      <header className="flex items-center gap-2.5">
-        <Link
-          to="/app/home"
-          aria-label="Leave review"
-          className="grid size-9 flex-shrink-0 place-items-center rounded-[10px] text-[var(--muted)] transition-colors motion-reduce:transition-none hover:bg-[var(--surface-soft)] hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
-        >
-          <ArrowLeft size={18} />
-        </Link>
-
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5" aria-label="Cards remaining by queue">
-          <span className="rounded-full bg-[var(--primary-faint)] px-2.5 py-1 text-[11.5px] font-bold text-[var(--primary-strong)]">
-            {counts.newCards} new
-          </span>
-          <span className="rounded-full bg-[var(--developing-soft)] px-2.5 py-1 text-[11.5px] font-bold text-[var(--developing)]">
-            {counts.learning} learning
-          </span>
-          <span className="rounded-full bg-[var(--surface-strong)] px-2.5 py-1 text-[11.5px] font-bold text-[var(--muted)]">
-            {counts.review} review
-          </span>
+    <div className="practice-page">
+      <header className="session-bar">
+        <div className="session-bar__inner">
+          <Link
+            to="/app/home"
+            aria-label="Leave review"
+            className="grid size-11 flex-shrink-0 place-items-center rounded-[10px] text-[var(--muted)] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--surface-soft)] hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+          >
+            <X size={20} />
+          </Link>
+          <div
+            role="progressbar" aria-label="Cards done today" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}
+            className="h-1 flex-1 overflow-hidden rounded-full bg-[var(--line-strong)]"
+          >
+            <span className="block h-full rounded-full bg-[var(--primary)] transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${pct}%` }} />
+          </div>
+          <span className="w-11 flex-shrink-0" aria-hidden />
         </div>
-
-        <span className="flex-shrink-0 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
-          {card.deck === "exam_rehearsal" ? "Exam practice" : "Mastery"}
-        </span>
       </header>
 
-      {leechWarning && (
-        // P3 section 4: Anki suspends a leech. On a required syllabus that
-        // silently removes the content the student most needs, so we route it to
-        // a human instead - the best-qualified teacher-call signal we get.
-        <div
-          role="status"
-          className="flex items-center gap-2.5 rounded-[14px] border border-[var(--developing)] bg-[var(--developing-soft)] px-4 py-3"
-        >
-          <HelpCircle size={17} className="flex-shrink-0 text-[var(--developing)]" aria-hidden />
-          <p className="m-0 flex-1 text-[13.5px] font-semibold text-[var(--developing)]">
-            This one keeps slipping. Worth ten minutes with a teacher.
-          </p>
-          <Link to="/app/teachers" className="flex-shrink-0 whitespace-nowrap text-[13px] font-bold text-[var(--primary)]">
-            Book a call
-          </Link>
-        </div>
-      )}
-
-      {/* The card is the quietest thing on screen: no chrome besides the
-          1px border every surface gets, generous padding, and nothing that
-          moves until the student asks it to. */}
-      <Card className="grid min-h-[240px] items-center justify-items-center gap-6 px-6 py-10 text-center sm:px-12">
-        <p className="m-0 max-w-[46ch] text-xl font-semibold leading-snug tracking-tight text-[var(--ink)] sm:text-[22px]">
-          {card.front}
+      <main className="practice-stage">
+        <p className="m-0 flex flex-wrap items-center gap-x-2 text-[13px] text-[var(--muted)]" aria-label="Cards remaining by queue">
+          <span>{counts.newCards} new</span><span aria-hidden>·</span>
+          <span>{counts.learning} learning</span><span aria-hidden>·</span>
+          <span>{counts.review} to review</span>
+          <span className="ml-auto">{card.deck === "exam_rehearsal" ? "Exam practice" : "Mastery"}</span>
         </p>
 
-        {revealed ? (
-          <div className="grid w-full max-w-[46ch] gap-3 motion-safe:animate-[review-reveal_.18s_ease-out] motion-reduce:animate-none">
-            <hr aria-hidden className="mx-auto w-14 border-t-2 border-[var(--line-strong)]" />
-            <p className="m-0 text-[17px] leading-relaxed text-[var(--ink)]">{card.back}</p>
-            {card.backLatex && (
-              <div className="rounded-[11px] bg-[var(--surface-soft)] px-4 py-2.5">
-                <MathDisplay value={card.backLatex} />
-              </div>
-            )}
+        {leechWarning && (
+          // Anki suspends a leech. On a required syllabus that silently removes the content the
+          // student most needs, so we route it to a human instead.
+          <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[12px] bg-[var(--developing-soft)] px-4 py-3">
+            <HelpCircle size={17} className="flex-shrink-0 text-[var(--ink)]" aria-hidden />
+            <p className="m-0 flex-1 text-[14px] text-[var(--ink)]">This one keeps slipping. Try re-reading the note, then come back to it.</p>
           </div>
-        ) : (
-          <Button onClick={() => setRevealed(true)} className="gap-2.5">
-            Show answer
-            <kbd className="rounded border border-white/25 bg-white/15 px-1.5 py-0.5 text-[11px] font-semibold">Space</kbd>
-          </Button>
         )}
-      </Card>
 
-      {revealed && (
-        <div
-          role="group"
-          aria-label="How well did you recall it? Each button shows when the card returns."
-          className="grid grid-cols-2 gap-2 motion-safe:animate-[review-reveal_.18s_ease-out] motion-reduce:animate-none sm:grid-cols-4"
-        >
-          {RATINGS.map(({ rating, label, text, ring }) => (
-            <button
-              key={rating}
-              onClick={() => rate(rating)}
-              className={cx(
-                "grid cursor-pointer justify-items-center gap-1 rounded-[12px] border border-[var(--line)] bg-[var(--surface)] px-2 py-3",
-                "transition-colors motion-reduce:transition-none",
-                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]",
-                ring,
+        {/* The card is the quietest thing on screen: no chrome besides the 1px border,
+            generous padding, and nothing that moves until the student asks it to. */}
+        <Card className="grid min-h-[240px] flex-1 content-center justify-items-center gap-6 px-6 py-10 text-center sm:flex-none sm:px-12">
+          <p className="m-0 max-w-[46ch] text-[22px] font-semibold leading-snug tracking-tight text-[var(--ink)]">
+            {card.front}
+          </p>
+          {revealed && (
+            <div className="grid w-full max-w-[46ch] gap-3 motion-safe:animate-[review-reveal_.2s_ease-out] motion-reduce:animate-none">
+              <hr aria-hidden className="mx-auto w-14 border-0 border-t-2 border-[var(--line-strong)]" />
+              <p className="m-0 text-[18px] leading-relaxed text-[var(--ink)]">{card.back}</p>
+              {card.backLatex && (
+                <div className="rounded-[10px] bg-[var(--surface-soft)] px-4 py-2.5">
+                  <MathDisplay value={card.backLatex} />
+                </div>
               )}
-            >
-              <strong className={cx("text-[13.5px] font-bold", text)}>{label}</strong>
-              {/* The interval preview is the mechanic that makes rating honest:
-                  the cost of "Easy" is visible before you press it. Kept large
-                  and tabular-numeric so it reads at a glance, not as a footnote. */}
-              <span className="text-[13px] font-semibold tabular-nums text-[var(--ink-soft)]">{previews[rating]}</span>
-              <kbd className="mt-0.5 rounded border border-[var(--line)] bg-[var(--surface-soft)] px-1.5 text-[10px] font-semibold text-[var(--muted)]">
-                {rating}
-              </kbd>
-            </button>
-          ))}
-        </div>
-      )}
+            </div>
+          )}
+        </Card>
 
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 pt-1">
-        <button onClick={() => advance((s) => ({ ...s, buriedUntil: endOfDay(now) }))} className={toolButtonClass}>
-          <EyeOff size={15} aria-hidden /> Bury until tomorrow
-        </button>
-        <button onClick={() => advance((s) => ({ ...s, flaggedForHelp: true }))} className={toolButtonClass}>
-          <HelpCircle size={15} aria-hidden /> Ask about this
-        </button>
-        <button
-          onClick={() => {
-            setRevealed(false);
-            setStates(Object.fromEntries(DECK.map((c) => [c.flashcardId, newCardState("student-demo", c.flashcardId)])));
-            setReviewed(0);
-            setAgain(0);
-          }}
-          className={toolButtonClass}
-        >
-          <RotateCcw size={15} aria-hidden /> Restart session
-        </button>
-        <span className="ml-auto hidden items-center gap-1.5 text-[11.5px] text-[var(--faint)] sm:inline-flex">
-          <Layers size={13} aria-hidden /> Cards from the same note are held back until tomorrow
-        </span>
+        <div className="flex flex-wrap items-center gap-x-1 gap-y-1">
+          <button onClick={() => advance((s) => ({ ...s, buriedUntil: endOfDay(now) }))} className={toolButtonClass}>
+            <EyeOff size={15} aria-hidden /> Bury until tomorrow
+          </button>
+          <button onClick={() => advance((s) => ({ ...s, flaggedForHelp: true }))} className={toolButtonClass}>
+            <HelpCircle size={15} aria-hidden /> Ask about this
+          </button>
+          <button
+            onClick={() => {
+              setRevealed(false);
+              setStates(Object.fromEntries(DECK.map((c) => [c.flashcardId, newCardState("student-demo", c.flashcardId)])));
+              setReviewed(0);
+              setAgain(0);
+            }}
+            className={toolButtonClass}
+          >
+            <RotateCcw size={15} aria-hidden /> Restart session
+          </button>
+        </div>
+      </main>
+
+      {/* Docked action area: one thing to do at a time, always under the thumb. */}
+      <div className="sticky bottom-0 z-10 border-t border-[var(--line)] bg-[var(--bg)] px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+        <div className="mx-auto w-full max-w-[640px]">
+          {revealed ? (
+            <div
+              role="group"
+              aria-label="How well did you recall it? Each button shows when the card returns."
+              className="grid grid-cols-4 gap-2 motion-safe:animate-[review-reveal_.2s_ease-out] motion-reduce:animate-none"
+            >
+              {RATINGS.map(({ rating, label }) => (
+                <button
+                  key={rating}
+                  onClick={() => rate(rating)}
+                  className={cx(
+                    "grid min-h-16 cursor-pointer content-center justify-items-center gap-0.5 rounded-[12px] border bg-[var(--surface)] px-1 py-2 text-[var(--ink)]",
+                    rating === 3 ? "border-[var(--primary)]" : "border-[var(--line-strong)]",
+                    "transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--surface-soft)]",
+                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]",
+                  )}
+                >
+                  <strong className="text-[14px] font-semibold">{label}</strong>
+                  {/* The interval preview makes rating honest: the cost of "Easy" is visible before you press it. */}
+                  <span className="text-[13px] tabular-nums text-[var(--muted)]">{previews[rating]}</span>
+                  <kbd className="hidden text-xs text-[var(--muted)] min-[760px]:inline">{rating}</kbd>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <Button onClick={() => setRevealed(true)} className="h-12! w-full gap-2.5 text-base">
+              Show answer
+              <kbd className="hidden rounded border border-white/50 px-1.5 py-0.5 text-xs font-semibold min-[760px]:inline">Space</kbd>
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   );

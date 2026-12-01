@@ -10,6 +10,7 @@ import { useAppStore } from "../../lib/store";
 import { DOCS, FOLDERS } from "./data";
 import { materialRoute } from "../materials/data";
 import { NewNoteChooser } from "./NewNoteChooser";
+import { LearnTabs } from "../learn/LearnTabs";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 
@@ -23,7 +24,7 @@ const SORT_LABEL: Record<Sort, string> = { newest: "Newest first", oldest: "Olde
 function RowMenuTrigger({ open }: { open: boolean }) {
   return (
     <span className={cx(
-      "grid size-8 shrink-0 place-items-center rounded-[8px] text-[var(--muted)]",
+      "grid size-11 shrink-0 place-items-center rounded-[8px] text-[var(--muted)] sm:size-8",
       "hover:bg-[var(--surface-strong)] hover:text-[var(--ink)] transition-colors motion-reduce:transition-none",
       revealOnHover, open && "opacity-100 bg-[var(--surface-strong)] text-[var(--ink)]",
     )}>
@@ -132,12 +133,15 @@ export function NotebookIndex() {
 
   return (
     <div className="mx-auto w-full max-w-[1040px] pb-16">
-      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--line)] pb-6">
+      <div className="pt-2">
+        <LearnTabs active="notes" />
+      </div>
+      <header className="mt-5 flex flex-wrap items-start justify-between gap-4 border-b border-[var(--line)] pb-6">
         <div>
-          <h1 className="font-display text-[30px] font-bold leading-none tracking-tight text-[var(--ink)] text-balance sm:text-[34px]">
-            Materials
+          <h1 className="font-display text-[28px] font-bold leading-none tracking-tight text-[var(--ink)] text-balance sm:text-[36px]">
+            My notes
           </h1>
-          <p className="mt-2 text-sm text-[var(--muted)]">Course notes, your own pages, and uploaded PDFs.</p>
+          <p className="mt-2 text-[14px] text-[var(--muted)]">Course notes, your own pages, and uploaded PDFs.</p>
         </div>
         <div className="flex items-center gap-2">
           <Button
@@ -175,7 +179,7 @@ export function NotebookIndex() {
         </div>
 
         <div className="flex min-w-0 items-center gap-2">
-          <div ref={chipsRef} role="tablist" aria-label="Filter by type" className="flex min-w-0 items-center gap-1 overflow-x-auto">
+          <div ref={chipsRef} role="tablist" aria-label="Filter by type" className="flex min-w-0 items-center gap-1 overflow-x-auto pr-6 [mask-image:linear-gradient(to_right,black_calc(100%-1.5rem),transparent)] sm:pr-0 sm:[mask-image:none]">
             {FACETS.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
@@ -183,7 +187,7 @@ export function NotebookIndex() {
                 aria-selected={facet === id}
                 onClick={() => setFacet(id)}
                 className={cx(
-                  "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[12.5px] font-semibold",
+                  "inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-semibold sm:min-h-0",
                   "transition-colors motion-reduce:transition-none cursor-pointer",
                   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]",
                   facet === id
@@ -200,7 +204,7 @@ export function NotebookIndex() {
           <button
             aria-label="Scroll filters"
             onClick={() => chipsRef.current?.scrollBy({ left: 180, behavior: "smooth" })}
-            className="grid size-8 shrink-0 place-items-center rounded-[8px] text-[var(--faint)] hover:bg-[var(--surface-soft)] hover:text-[var(--ink)] cursor-pointer sm:hidden"
+            className="grid size-11 shrink-0 place-items-center rounded-[8px] text-[var(--muted)] hover:bg-[var(--surface-soft)] hover:text-[var(--ink)] cursor-pointer sm:hidden"
           >
             <ChevronRight size={15} />
           </button>
@@ -210,7 +214,7 @@ export function NotebookIndex() {
             align="end"
             trigger={(open) => (
               <span className={cx(
-                "inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] border px-3 text-[13px] font-medium",
+                "inline-flex h-11 shrink-0 items-center gap-1.5 sm:h-9 whitespace-nowrap rounded-[10px] border px-3 text-[13px] font-medium",
                 "border-[var(--line-strong)] text-[var(--ink-soft)] transition-colors motion-reduce:transition-none",
                 open ? "bg-[var(--surface-soft)]" : "bg-[var(--surface)] hover:bg-[var(--surface-soft)]",
               )}>
@@ -228,7 +232,7 @@ export function NotebookIndex() {
       <div className="flex flex-col gap-8">
         {folderRows.length > 0 && (
           <section>
-            <h2 className="mb-1 px-3 text-[11px] font-bold uppercase tracking-wide text-[var(--faint)]">Folders</h2>
+            <h2 className="mb-1 px-3 text-[12px] font-bold uppercase tracking-wide text-[var(--muted)]">Folders</h2>
             <div>
               {folderRows.map((folder) => (
                 <HoverRow key={folder.folderId}>
@@ -237,17 +241,15 @@ export function NotebookIndex() {
                   </span>
                   <button
                     onClick={() => navigate(`/app/notebook/folder/${folder.folderId}`)}
-                    className="flex min-w-0 flex-1 flex-col items-start gap-0.5 py-1 text-left cursor-pointer"
+                    className="flex min-w-0 flex-1 flex-col items-stretch gap-0.5 py-1 text-left cursor-pointer"
                   >
-                    <strong className="truncate text-[14.5px] font-semibold text-[var(--ink)]">{folder.title}</strong>
-                    <span className="truncate text-[12.5px] text-[var(--muted)]">
+                    <strong className="truncate text-[14px] font-semibold text-[var(--ink)]">{folder.title}</strong>
+                    <span className="truncate text-[13px] text-[var(--muted)]">
                       {folder.kind === "book" ? "Book" : "Chapter"} · {DOCS.filter((d) => d.folderId === folder.folderId).length} pages
                     </span>
                   </button>
                   <Menu label={`More options for ${folder.title}`} align="end" trigger={(open) => <RowMenuTrigger open={open} />}>
                     <MenuItem onClick={() => navigate(`/app/notebook/folder/${folder.folderId}`)}>Open</MenuItem>
-                    <MenuItem onClick={() => notify(`Renaming “${folder.title}” is not wired up in this prototype`)}>Rename</MenuItem>
-                    <MenuItem onClick={() => notify("Move to… is not wired up in this prototype")}>Move to…</MenuItem>
                   </Menu>
                 </HoverRow>
               ))}
@@ -257,7 +259,7 @@ export function NotebookIndex() {
 
         {grouped.map(([day, docs]) => (
           <section key={day}>
-            <h2 className="mb-1 px-3 text-[11px] font-bold uppercase tracking-wide text-[var(--faint)]">{day}</h2>
+            <h2 className="mb-1 px-3 text-[12px] font-bold uppercase tracking-wide text-[var(--muted)]">{day}</h2>
             <div>
               {docs.map((doc) => (
                 <HoverRow key={doc.docId}>
@@ -269,19 +271,16 @@ export function NotebookIndex() {
                   </span>
                   <button
                     onClick={() => navigate(`/app/notebook/${doc.docId}`)}
-                    className="flex min-w-0 flex-1 flex-col items-start gap-0.5 py-1 text-left cursor-pointer"
+                    className="flex min-w-0 flex-1 flex-col items-stretch gap-0.5 py-1 text-left cursor-pointer"
                   >
-                    <strong className="truncate text-[14.5px] font-semibold text-[var(--ink)]">{doc.title}</strong>
-                    <span className="truncate text-[12.5px] text-[var(--muted)]">{doc.path.join(" › ")}</span>
+                    <strong className="truncate text-[14px] font-semibold text-[var(--ink)]">{doc.title}</strong>
+                    <span className="truncate text-[13px] text-[var(--muted)]">{doc.path.join(" › ")}</span>
                   </button>
                   {doc.cardCount > 0 && (
-                    <span className="hidden shrink-0 text-[12px] tabular-nums text-[var(--faint)] sm:inline">{doc.cardCount} cards</span>
+                    <span className="hidden shrink-0 text-[13px] tabular-nums text-[var(--muted)] sm:inline">{doc.cardCount} {doc.cardCount === 1 ? "card" : "cards"}</span>
                   )}
                   <Menu label={`More options for ${doc.title}`} align="end" trigger={(open) => <RowMenuTrigger open={open} />}>
                     <MenuItem onClick={() => navigate(`/app/notebook/${doc.docId}`)}>Open</MenuItem>
-                    <MenuItem onClick={() => notify(`Renaming “${doc.title}” is not wired up in this prototype`)}>Rename</MenuItem>
-                    <MenuItem onClick={() => notify("Move to… is not wired up in this prototype")}>Move to…</MenuItem>
-                    <MenuItem onClick={() => notify("Export is not wired up in this prototype")}>Export</MenuItem>
                   </Menu>
                 </HoverRow>
               ))}

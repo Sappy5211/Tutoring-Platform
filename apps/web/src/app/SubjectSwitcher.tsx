@@ -33,7 +33,7 @@ export function SubjectSwitcher() {
     <Menu
       label={`Choose subject — ${active.label} selected`}
       trigger={(open) => (
-        <span className="inline-flex h-[34px] items-center gap-1.5 rounded-[10px] border border-[var(--line)] bg-[var(--surface-soft)] px-3 text-[13px] font-semibold tracking-tight text-[var(--ink)] transition-colors hover:border-[var(--line-strong)] motion-reduce:transition-none">
+        <span className="inline-flex h-11 items-center gap-1.5 md:h-[34px] rounded-[10px] border border-[var(--line)] bg-[var(--surface-soft)] px-3 text-[14px] font-semibold tracking-tight text-[var(--ink)] transition-colors hover:border-[var(--line-strong)] motion-reduce:transition-none">
           {active.label}
           <ChevronDown size={14} aria-hidden className={cx("text-[var(--muted)] transition-transform motion-reduce:transition-none", open && "rotate-180")} />
         </span>
@@ -62,13 +62,13 @@ export function SubjectSwitcher() {
             )}
           >
             <span className="grid min-w-0 flex-1 gap-1">
-              <strong className="truncate text-[13.5px] font-semibold text-[var(--ink)]">{label}</strong>
+              <strong className="truncate text-[14px] font-semibold text-[var(--ink)]">{label}</strong>
               {access.state === "locked_grade" ? (
                 <Chip band="locked">Class {access.availableFromGrade}+</Chip>
               ) : access.state === "locked_plan" ? (
                 <Chip tone="primary">Upgrade</Chip>
               ) : (
-                <small className="truncate text-[11.5px] text-[var(--muted)]">{blurb}</small>
+                <small className="truncate text-[12px] text-[var(--muted)]">{blurb}</small>
               )}
             </span>
             {isActive && <Check size={16} aria-label="Selected" className="shrink-0 text-[var(--primary)]" />}
@@ -82,7 +82,7 @@ export function SubjectSwitcher() {
           </button>
         );
       })}
-      <div className="mt-1 border-t border-[var(--line)] px-2.5 pb-1 pt-2 text-[11.5px] text-[var(--muted)]">
+      <div className="mt-1 border-t border-[var(--line)] px-2.5 pb-1 pt-2 text-[12px] text-[var(--muted)]">
         Your plan includes Mathematics. <Link to="/app/upgrade" className="font-semibold text-[var(--primary)]">See plans</Link>
       </div>
     </Menu>

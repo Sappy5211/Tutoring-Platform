@@ -126,7 +126,7 @@ function OnboardingOptionGroup<T extends string>({
             key={value}
             className={cx(
               "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--primary)]",
-              "flex items-center gap-3 rounded-[14px] border-2 px-3.5 py-3 transition-colors motion-reduce:transition-none",
+              "flex min-h-14 items-center gap-3 rounded-[14px] border-2 px-3.5 py-2 transition-colors motion-reduce:transition-none",
               isSelected
                 ? "border-[var(--primary)] bg-[var(--primary-faint)]"
                 : "border-[var(--line)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-soft)]",
@@ -146,12 +146,12 @@ function OnboardingOptionGroup<T extends string>({
                 aria-hidden
                 className={cx(
                   "grid size-10 shrink-0 place-items-center rounded-[10px] transition-colors motion-reduce:transition-none",
-                  isSelected ? "bg-[var(--primary)] text-white" : "bg-[var(--surface-strong)] text-[var(--ink-soft)]",
+                  isSelected ? "bg-[var(--primary)] text-[var(--on-primary)]" : "bg-[var(--surface-strong)] text-[var(--ink-soft)]",
                 )}
               >
                 <Icon size={18} />
               </span>
-              <span className="min-w-0 text-[14.5px] leading-snug text-[var(--ink)]">
+              <span className="min-w-0 text-[14px] leading-snug text-[var(--ink)]">
                 <strong className="font-bold">{bold}</strong>
                 {rest && <span className="font-normal text-[var(--muted)]">{rest}</span>}
               </span>
@@ -160,14 +160,14 @@ function OnboardingOptionGroup<T extends string>({
               <button
                 ref={continueRef}
                 type="submit"
-                className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[var(--primary)] px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[var(--primary-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+                className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[var(--primary)] px-4 py-1.5 text-[13px] font-semibold text-[var(--on-primary)] hover:bg-[var(--primary-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
               >
                 Continue <span aria-hidden>↵</span>
               </button>
             ) : (
               <kbd
                 aria-hidden
-                className="shrink-0 rounded-[6px] border border-[var(--line-strong)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--muted)]"
+                className="shrink-0 rounded-[6px] border border-[var(--line-strong)] px-1.5 py-0.5 text-[12px] font-semibold text-[var(--muted)]"
               >
                 {index + 1}
               </kbd>
@@ -208,12 +208,13 @@ function OnboardingQuestionStep<T extends string>({
       className="grid gap-6"
     >
       <div className="grid gap-1.5">
-        <span className="text-[12px] font-semibold uppercase tracking-wide text-[var(--muted)]">{eyebrow}</span>
+        <span className="text-[13px] font-medium text-[var(--muted)]">{eyebrow}</span>
         <h1
           ref={headingRef}
           id={headingId}
           tabIndex={-1}
-          className="text-balance font-display text-[26px] font-bold leading-[1.1] tracking-[-0.02em] text-[var(--ink)] outline-none"
+          style={{ outline: "none" }}
+          className="text-balance font-display text-[28px] font-bold leading-[1.1] tracking-[-0.02em] text-[var(--ink)] outline-none"
         >
           {question}
         </h1>
@@ -305,12 +306,13 @@ function OnboardingFlashcardStep({
       className="grid gap-6"
     >
       <div className="grid gap-1.5">
-        <span className="text-[12px] font-semibold uppercase tracking-wide text-[var(--muted)]">Last step</span>
+        <span className="text-[13px] font-medium text-[var(--muted)]">Last step</span>
         <h1
           ref={headingRef}
           id={headingId}
           tabIndex={-1}
-          className="text-balance font-display text-[26px] font-bold leading-[1.1] tracking-[-0.02em] text-[var(--ink)] outline-none"
+          style={{ outline: "none" }}
+          className="text-balance font-display text-[28px] font-bold leading-[1.1] tracking-[-0.02em] text-[var(--ink)] outline-none"
         >
           Make your first flashcard
         </h1>
@@ -407,9 +409,9 @@ export function OnboardingPage() {
 
   return (
     <div className="min-h-screen bg-[var(--bg)]">
-      <div className="mx-auto flex min-h-screen max-w-[440px] flex-col justify-center gap-8 px-5 py-14">
-        <div className="flex items-center gap-2 text-[15px] font-bold text-[var(--ink)]">
-          <span aria-hidden className="grid size-8 place-items-center rounded-[10px] bg-[var(--primary)] text-[13px] font-bold text-white">V</span>
+      <div className="mx-auto flex min-h-screen max-w-[440px] flex-col justify-center gap-8 px-5 py-10">
+        <div className="flex items-center gap-2 text-[16px] font-bold text-[var(--ink)]">
+          <span aria-hidden className="grid size-8 place-items-center rounded-[10px] bg-[var(--primary)] text-[13px] font-bold text-[var(--on-primary)]">V</span>
           VIDYA
         </div>
 
@@ -418,7 +420,7 @@ export function OnboardingPage() {
             {stepIndex === 0 ? (
               <Link
                 to="/signin"
-                className="inline-flex items-center gap-1.5 rounded-[8px] text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-[8px] text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
               >
                 <ArrowLeft size={15} aria-hidden />
                 Sign in instead
@@ -433,9 +435,14 @@ export function OnboardingPage() {
                 Back
               </button>
             )}
-            <span className="text-[12.5px] font-medium tabular-nums text-[var(--muted)]">Step {stepNumber} of {totalSteps}</span>
+            <span className="text-[13px] font-medium tabular-nums text-[var(--muted)]">Step {stepNumber} of {totalSteps}</span>
           </div>
-          <ProgressBar value={(stepNumber / totalSteps) * 100} label={`Step ${stepNumber} of ${totalSteps}`} />
+          <div role="progressbar" aria-valuenow={stepNumber} aria-valuemin={1} aria-valuemax={totalSteps}
+            aria-label={`Step ${stepNumber} of ${totalSteps}`}
+            className="h-1 w-full overflow-hidden rounded-full bg-[var(--surface-strong)]">
+            <span className="block h-full rounded-full bg-[var(--ink)] transition-[width] duration-[var(--dur-slow)] motion-reduce:transition-none"
+              style={{ width: `${(stepNumber / totalSteps) * 100}%` }} />
+          </div>
         </div>
 
         <div aria-live="polite">
@@ -498,12 +505,13 @@ export function OnboardingPage() {
           {step === "consent" && (
             <form onSubmit={confirmConsent} className="grid gap-6">
               <div className="grid gap-1.5">
-                <span className="text-[12px] font-semibold uppercase tracking-wide text-[var(--muted)]">Parent or guardian</span>
+                <span className="text-[13px] font-medium text-[var(--muted)]">Parent or guardian</span>
                 <h1
                   ref={consentHeadingRef}
                   id={consentHeadingId}
                   tabIndex={-1}
-                  className="text-balance font-display text-[26px] font-bold leading-[1.1] tracking-[-0.02em] text-[var(--ink)] outline-none"
+          style={{ outline: "none" }}
+                  className="text-balance font-display text-[28px] font-bold leading-[1.1] tracking-[-0.02em] text-[var(--ink)] outline-none"
                 >
                   One last thing: a grown-up&rsquo;s permission
                 </h1>
@@ -514,7 +522,7 @@ export function OnboardingPage() {
               </div>
 
               {(classLevel || goal) && (
-                <p className="rounded-[10px] bg-[var(--surface-soft)] px-3 py-2 text-[12.5px] text-[var(--ink-soft)]">
+                <p className="rounded-[10px] bg-[var(--surface-soft)] px-3 py-2 text-[13px] text-[var(--ink-soft)]">
                   {classLevel ? `Class ${classLevel}` : "Class not set"}
                   {goal ? ` · ${GOAL_LABEL[goal]}` : ""}
                 </p>
@@ -524,7 +532,7 @@ export function OnboardingPage() {
                 <CircleUserRound size={28} className="shrink-0 text-[var(--muted)]" aria-hidden />
                 <div className="min-w-0 flex-1">
                   <strong className="block text-sm font-semibold text-[var(--ink)]">Priya Sharma</strong>
-                  <span className="text-[12.5px] text-[var(--muted)]">Primary parent &middot; +91 ••••• 1184</span>
+                  <span className="text-[13px] text-[var(--muted)]">Primary parent &middot; +91 ••••• 1184</span>
                 </div>
                 <Chip tone="warning">Awaiting confirmation</Chip>
               </Card>
@@ -622,22 +630,22 @@ export function TeacherDashboard() {
     <div className="mx-auto grid max-w-[1180px] gap-6 pb-16">
       <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="grid gap-1.5">
-          <span className="text-[12px] font-semibold uppercase tracking-wide text-[var(--muted)]">{data.eyebrow}</span>
-          <h1 className="font-display text-[28px] font-bold leading-[1.08] tracking-[-0.03em] text-[var(--ink)] sm:text-[32px]">
+          <span className="text-[13px] font-medium text-[var(--muted)]">{data.eyebrow}</span>
+          <h1 className="font-display text-[28px] font-bold leading-[1.08] tracking-[-0.03em] text-[var(--ink)] sm:text-[28px]">
             {data.title}
           </h1>
           <p className="max-w-[56ch] text-sm leading-relaxed text-[var(--muted)]">{data.description}</p>
         </div>
-        <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-3 rounded-[12px] border border-[var(--line)] bg-[var(--surface)] px-3 py-2">
+        <div className="flex flex-col items-stretch gap-3 sm:shrink-0 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-3 rounded-[12px] border border-[var(--line)] bg-[var(--surface)] px-3 py-2 whitespace-nowrap">
             <img src="/teacher-meera.svg" alt="" width={36} height={36} className="size-9 rounded-full" />
             <div className="grid">
               <strong className="text-[13px] font-semibold text-[var(--ink)]">Meera Iyer</strong>
-              <span className="text-[11.5px] text-[var(--muted)]">CBSE Maths &middot; Classes 5&ndash;8</span>
+              <span className="text-[12px] text-[var(--muted)]">CBSE Maths &middot; Classes 5&ndash;8</span>
             </div>
             <Chip tone="success">Available</Chip>
           </div>
-          <Button onClick={() => setShowAddForm((v) => !v)}>
+          <Button className="whitespace-nowrap" onClick={() => setShowAddForm((v) => !v)} aria-expanded={showAddForm}>
             <Plus size={16} aria-hidden />
             {data.primaryAction ?? "New assignment"}
           </Button>
@@ -648,22 +656,22 @@ export function TeacherDashboard() {
         <div className="grid grid-cols-3 gap-px overflow-hidden rounded-[16px] border border-[var(--line)] bg-[var(--line)]">
           {data.metrics.map((metric) => (
             <div key={metric.label} className="grid gap-1 bg-[var(--surface)] px-4 py-4">
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">{metric.label}</span>
-              <strong className={cx("text-[20px] font-bold tabular-nums", TONE_TEXT[metric.tone ?? "neutral"])}>
+              <span className="text-[12px] font-medium text-[var(--muted)]">{metric.label}</span>
+              <strong className={cx("text-[22px] font-bold tabular-nums", TONE_TEXT[metric.tone ?? "neutral"])}>
                 {metric.value}
               </strong>
-              {metric.detail && <span className="text-[11.5px] text-[var(--muted)]">{metric.detail}</span>}
+              {metric.detail && <span className="text-[12px] text-[var(--muted)]">{metric.detail}</span>}
             </div>
           ))}
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <Card className="overflow-hidden p-0">
           <div className="flex items-center justify-between gap-3 border-b border-[var(--line)] px-5 py-4">
             <div>
-              <h2 className="text-[15px] font-bold text-[var(--ink)]">Assignments</h2>
-              <p className="text-[12.5px] text-[var(--muted)]">{items.length} active &middot; mastery band shows who needs a nudge</p>
+              <h2 className="text-[16px] font-bold text-[var(--ink)]">Assignments</h2>
+              <p className="text-[13px] text-[var(--muted)]">{items.length} active &middot; mastery band shows who needs a nudge</p>
             </div>
           </div>
 
@@ -704,10 +712,40 @@ export function TeacherDashboard() {
               body="Assignments you set will show up here with live completion and mastery."
             />
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            <ul className="sm:hidden">
+              {items.map((item) => {
+                const pct = item.progress ?? 0;
+                const band = bandFor(pct);
+                return (
+                  <li key={item.id} className="grid gap-2 border-b border-[var(--line)] px-4 py-3 last:border-0">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <strong className="block text-[14px] font-semibold text-[var(--ink)]">{item.title}</strong>
+                        <span className="text-[13px] text-[var(--muted)]">{item.meta}</span>
+                      </div>
+                      <Chip band={band}>{BAND_LABEL[band]}</Chip>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <div className="flex-1"><ProgressBar value={pct} label={`${pct}% complete on ${item.title}`} /></div>
+                      <span className="tabular-nums text-[13px] text-[var(--muted)]">{pct}%</span>
+                      <button
+                        onClick={() => navigate("/teacher/assignments")}
+                        aria-label={`Open ${item.title}`}
+                        className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-[8px] px-2 text-[13px] font-semibold text-[var(--primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+                      >
+                        Open
+                        <ChevronRight size={13} aria-hidden />
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="hidden overflow-x-auto sm:block">
               <table className="w-full border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-[var(--line)] text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
+                  <tr className="border-b border-[var(--line)] text-[12px] font-semibold text-[var(--muted)]">
                     <th scope="col" className="px-5 py-2 font-semibold">Assignment</th>
                     <th scope="col" className="px-3 py-2 font-semibold">Completion</th>
                     <th scope="col" className="px-3 py-2 font-semibold">Mastery</th>
@@ -721,13 +759,13 @@ export function TeacherDashboard() {
                     return (
                       <tr key={item.id} className="group border-b border-[var(--line)] last:border-0 hover:bg-[var(--surface-soft)] focus-within:bg-[var(--surface-soft)]">
                         <td className="px-5 py-3">
-                          <strong className="block text-[13.5px] font-semibold text-[var(--ink)]">{item.title}</strong>
+                          <strong className="block text-[14px] font-semibold text-[var(--ink)]">{item.title}</strong>
                           <span className="text-[12px] text-[var(--muted)]">{item.meta}</span>
                         </td>
                         <td className="px-3 py-3">
                           <div className="flex items-center gap-2">
                             <div className="w-24"><ProgressBar value={pct} label={`${pct}% complete on ${item.title}`} /></div>
-                            <span className="tabular-nums text-[12.5px] text-[var(--muted)]">{pct}%</span>
+                            <span className="tabular-nums text-[13px] text-[var(--muted)]">{pct}%</span>
                           </div>
                         </td>
                         <td className="px-3 py-3"><Chip band={band}>{BAND_LABEL[band]}</Chip></td>
@@ -735,7 +773,7 @@ export function TeacherDashboard() {
                           <button
                             onClick={() => navigate("/teacher/assignments")}
                             className={cx(
-                              "inline-flex items-center gap-1 rounded-[8px] px-2 py-1 text-[12.5px] font-semibold text-[var(--primary)]",
+                              "inline-flex items-center gap-1 rounded-[8px] px-2 py-1 text-[13px] font-semibold text-[var(--primary)]",
                               "hover:text-[var(--primary-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] cursor-pointer",
                               revealOnHover,
                             )}
@@ -750,6 +788,7 @@ export function TeacherDashboard() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </Card>
 
@@ -765,7 +804,7 @@ export function TeacherDashboard() {
                 <Icon size={18} className="shrink-0 text-[var(--muted)]" aria-hidden />
                 <div className="min-w-0 flex-1">
                   <strong className="block truncate text-[13px] font-semibold text-[var(--ink)]">{title}</strong>
-                  <small className="block truncate text-[11.5px] text-[var(--muted)]">{meta}</small>
+                  <small className="block truncate text-[12px] text-[var(--muted)]">{meta}</small>
                 </div>
                 <ChevronRight
                   size={15}
@@ -778,7 +817,7 @@ export function TeacherDashboard() {
 
           <Card className="grid gap-2 p-5">
             <Clock3 size={18} className="text-[var(--muted)]" aria-hidden />
-            <span className="text-[12px] font-semibold uppercase tracking-wide text-[var(--muted)]">Next booked call</span>
+            <span className="text-[13px] font-medium text-[var(--muted)]">Next booked call</span>
             {nextCall === "loading" ? (
               <div className="grid gap-2">
                 <Skeleton className="h-5 w-32" />
@@ -991,8 +1030,8 @@ export function ParentGoalPage() {
     <div className="mx-auto grid max-w-[1040px] gap-7 pb-16">
       <header className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
         <div className="grid gap-1.5">
-          <span className="text-[12px] font-semibold uppercase tracking-wide text-[var(--muted)]">Parent-set schedule</span>
-          <h1 className="font-display text-[28px] font-bold leading-[1.08] tracking-[-0.03em] text-[var(--ink)] sm:text-[34px]">
+          <span className="text-[13px] font-medium text-[var(--muted)]">Parent-set schedule</span>
+          <h1 className="font-display text-[28px] font-bold leading-[1.08] tracking-[-0.03em] text-[var(--ink)] sm:text-[28px]">
             {dashboard ? `${dashboard.studentName}’s exam goals` : "Exam goals"}
           </h1>
           <p className="max-w-[56ch] text-sm leading-relaxed text-[var(--muted)]">
@@ -1000,7 +1039,7 @@ export function ParentGoalPage() {
             minutes a day that plan asks for.
           </p>
         </div>
-        <Button onClick={() => setShowAddForm((v) => !v)}>
+        <Button className="whitespace-nowrap" onClick={() => setShowAddForm((v) => !v)} aria-expanded={showAddForm}>
           <Plus size={16} aria-hidden />
           Add exam
         </Button>
@@ -1074,14 +1113,14 @@ export function ParentGoalPage() {
                 </p>
                 {daysToExam !== null && (
                   daysToExam > 0
-                    ? <p className="mt-1 text-[12.5px] text-[var(--muted)]">{daysToExam} days away</p>
-                    : <p className="mt-1 text-[12.5px] text-[var(--danger)]">This date has passed. Ask the school for the next confirmed date.</p>
+                    ? <p className="mt-1 text-[13px] text-[var(--muted)]">{daysToExam} days away</p>
+                    : <p className="mt-1 text-[13px] text-[var(--danger)]">This date has passed. Ask the school for the next confirmed date.</p>
                 )}
               </div>
               {dashboard && (
                 <div className="grid gap-1.5">
                   <ProgressBar value={dashboard.averageMastery} label={`${dashboard.averageMastery}% average mastery`} />
-                  <div className="flex items-center justify-between text-[12.5px] text-[var(--muted)]">
+                  <div className="flex items-center justify-between text-[13px] text-[var(--muted)]">
                     <span className="tabular-nums">{dashboard.averageMastery}% average mastery</span>
                     <span className="tabular-nums">{paceMinutes} min/day target</span>
                   </div>

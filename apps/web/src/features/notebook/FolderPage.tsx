@@ -22,7 +22,7 @@ function EmptyIllustration() {
       />
       <g transform="rotate(-12 92 84)">
         <rect x="74" y="60" width="36" height="46" rx="4" className="fill-[var(--surface)] stroke-[var(--line-strong)]" strokeWidth="1.5" />
-        <text x="92" y="90" textAnchor="middle" className="fill-[var(--muted)] text-[11px] font-bold">PDF</text>
+        <text x="92" y="90" textAnchor="middle" className="fill-[var(--muted)] text-[12px] font-bold">PDF</text>
       </g>
       <rect x="118" y="44" width="34" height="34" rx="5" transform="rotate(14 135 61)" className="fill-[var(--primary-faint)] stroke-[var(--primary-soft)]" strokeWidth="1.5" />
       <rect x="152" y="30" width="26" height="26" rx="4" transform="rotate(-8 165 43)" className="fill-[var(--surface-strong)]" />
@@ -166,8 +166,8 @@ export function FolderPage() {
                   <Notebook size={18} aria-hidden />
                 </span>
                 <span className="grid gap-0.5">
-                  <strong className="text-[14.5px] font-semibold text-[var(--ink)]">{child.title}</strong>
-                  <span className="text-[12.5px] text-[var(--muted)]">{DOCS.filter((d) => d.folderId === child.folderId).length} pages</span>
+                  <strong className="text-[14px] font-semibold text-[var(--ink)]">{child.title}</strong>
+                  <span className="text-[13px] text-[var(--muted)]">{DOCS.filter((d) => d.folderId === child.folderId).length} pages</span>
                 </span>
               </button>
             ))}
@@ -181,8 +181,8 @@ export function FolderPage() {
                   {doc.kind === "handwritten" ? <PenLine size={18} aria-hidden /> : <FileText size={18} aria-hidden />}
                 </span>
                 <span className="grid gap-0.5">
-                  <strong className="text-[14.5px] font-semibold text-[var(--ink)]">{doc.title}</strong>
-                  <span className="text-[12.5px] text-[var(--muted)]">
+                  <strong className="text-[14px] font-semibold text-[var(--ink)]">{doc.title}</strong>
+                  <span className="text-[13px] text-[var(--muted)]">
                     {doc.cardCount > 0 ? `${doc.cardCount} cards` : doc.kind === "pdf" ? "PDF" : "No cards yet"}
                   </span>
                 </span>

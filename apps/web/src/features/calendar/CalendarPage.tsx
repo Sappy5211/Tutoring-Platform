@@ -72,13 +72,13 @@ function EventPill({ event }: { event: LearningCalendarEvent }) {
         style={{ backgroundColor: `var(${dotVar})` }}
       />
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
+        <div className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wide text-[var(--muted)]">
           <Icon size={12} aria-hidden />
           {label}
           {event.time && <span className="normal-case tracking-normal text-[var(--faint)]">· {formatTime(event.time)}</span>}
         </div>
-        <p className="mt-0.5 truncate text-[13.5px] font-semibold text-[var(--ink)]">{event.title}</p>
-        <p className="truncate text-[12px] text-[var(--muted)]">{event.detail}</p>
+        <p className="mt-0.5 truncate text-[14px] font-semibold text-[var(--ink)]">{event.title}</p>
+        <p className="truncate text-[13px] text-[var(--muted)]">{event.detail}</p>
       </div>
     </div>
   );
@@ -92,7 +92,7 @@ function ViewSwitcher({ view, onChange }: { view: View; onChange: (view: View) =
         id="calendar-view"
         value={view}
         onChange={(event) => onChange(event.target.value as View)}
-        className="h-9 rounded-[10px] border border-[var(--line-strong)] bg-[var(--surface)] px-2.5 text-[13px] font-semibold text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--primary)] sm:hidden"
+        className="h-11 rounded-[10px] border border-[var(--line-strong)] bg-[var(--surface)] px-2.5 text-[14px] sm:h-9 sm:text-[13px] font-semibold text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--primary)] sm:hidden"
       >
         {VIEWS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
       </select>
@@ -104,7 +104,7 @@ function ViewSwitcher({ view, onChange }: { view: View; onChange: (view: View) =
             aria-checked={view === id}
             onClick={() => onChange(id)}
             className={`flex items-center gap-1.5 rounded-[8px] px-2.5 py-1.5 text-[13px] font-semibold transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--primary)] ${
-              view === id ? "bg-[var(--primary)] text-white" : "text-[var(--muted)] hover:text-[var(--ink)]"
+              view === id ? "bg-[var(--primary)] text-[var(--on-primary)]" : "text-[var(--muted)] hover:text-[var(--ink)]"
             }`}
           >
             <Icon size={14} aria-hidden />
@@ -187,7 +187,7 @@ export function CalendarPage() {
           : "All scheduled items";
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6">
+    <div className="mx-auto flex max-w-6xl flex-col gap-6 px-3 py-8 sm:px-6">
       <header>
         <span className="text-[13px] font-semibold text-[var(--primary)]">Exams, learning, and live help</span>
         <h1 className="mt-1 text-balance font-display text-[26px] font-bold text-[var(--ink)] sm:text-[30px]">Your schedule</h1>
@@ -204,20 +204,20 @@ export function CalendarPage() {
                 <button
                   onClick={() => shift(-1)}
                   aria-label="Previous"
-                  className="grid size-8 place-items-center rounded-[8px] text-[var(--muted)] hover:bg-[var(--surface-soft)] hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--primary)] cursor-pointer"
+                  className="grid size-11 place-items-center rounded-[8px] text-[var(--muted)] hover:bg-[var(--surface-soft)] sm:size-8 hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--primary)] cursor-pointer"
                 >
                   <ChevronLeft size={16} aria-hidden />
                 </button>
                 <button
                   onClick={() => setAnchorISO(TODAY_ISO)}
-                  className="rounded-[8px] px-2 py-1 text-[12.5px] font-semibold text-[var(--muted)] hover:bg-[var(--surface-soft)] hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--primary)] cursor-pointer"
+                  className="min-h-11 rounded-[8px] px-2 text-[13px] font-semibold sm:min-h-0 sm:py-1 text-[var(--muted)] hover:bg-[var(--surface-soft)] hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--primary)] cursor-pointer"
                 >
                   Today
                 </button>
                 <button
                   onClick={() => shift(1)}
                   aria-label="Next"
-                  className="grid size-8 place-items-center rounded-[8px] text-[var(--muted)] hover:bg-[var(--surface-soft)] hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--primary)] cursor-pointer"
+                  className="grid size-11 place-items-center rounded-[8px] text-[var(--muted)] hover:bg-[var(--surface-soft)] sm:size-8 hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--primary)] cursor-pointer"
                 >
                   <ChevronRight size={16} aria-hidden />
                 </button>
@@ -234,7 +234,7 @@ export function CalendarPage() {
           </div>
         </div>
 
-        <div className="flex gap-2 overflow-x-auto border-b border-[var(--line)] p-3" aria-label="Filter schedule">
+        <div className="flex gap-2 overflow-x-auto border-b border-[var(--line)] p-3 pr-8 [mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)] sm:pr-3 sm:[mask-image:none]" aria-label="Filter schedule">
           {(["all", "exam", "assignment", "study", "teacher"] as const).map((kind) => {
             const active = filter === kind;
             const label = kind === "all" ? "All" : KIND_STYLE[kind].label;
@@ -243,8 +243,8 @@ export function CalendarPage() {
                 key={kind}
                 onClick={() => setFilter(kind)}
                 aria-pressed={active}
-                className={`shrink-0 rounded-full px-3 py-1.5 text-[12.5px] font-semibold transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--primary)] ${
-                  active ? "bg-[var(--primary)] text-white" : "bg-[var(--surface-soft)] text-[var(--muted)] hover:text-[var(--ink)]"
+                className={`inline-flex min-h-11 shrink-0 items-center rounded-full px-3 py-1.5 text-[13px] font-semibold sm:min-h-0 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--primary)] ${
+                  active ? "bg-[var(--primary)] text-[var(--on-primary)]" : "bg-[var(--surface-soft)] text-[var(--muted)] hover:text-[var(--ink)]"
                 }`}
               >
                 {label}
@@ -253,15 +253,15 @@ export function CalendarPage() {
           })}
         </div>
 
-        <div className="p-4">
+        <div className="p-2 sm:p-4">
           {view === "month" && (
             <div>
-              <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-[var(--faint)]">
+              <div className="grid grid-cols-7 gap-0.5 text-center text-[12px] font-semibold text-[var(--muted)] sm:gap-1">
                 {weekdays.map((day) => <span key={day}>{day}</span>)}
               </div>
-              <div className="mt-1 grid grid-cols-7 gap-1">
+              <div className="mt-1 grid grid-cols-7 gap-0.5 sm:gap-1">
                 {monthDays.map((day, index) => {
-                  if (!day) return <span key={`empty-${index}`} className="aspect-square" />;
+                  if (!day) return <span key={`empty-${index}`} className="h-14 sm:h-[72px]" />;
                   const key = iso(day);
                   const dayEvents = eventsByDate.get(key) ?? [];
                   const selected = anchorISO === key;
@@ -272,16 +272,16 @@ export function CalendarPage() {
                       onClick={() => setAnchorISO(key)}
                       aria-pressed={selected}
                       aria-label={`${day.toLocaleDateString("en-IN", { month: "long", day: "numeric" })}, ${dayEvents.length} events`}
-                      className={`flex aspect-square flex-col items-start gap-1 rounded-[10px] border p-1.5 text-left transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--primary)] ${
+                      className={`flex h-14 flex-col items-center gap-1 rounded-[10px] border p-1 text-center sm:h-[72px] sm:p-1.5 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--primary)] ${
                         selected
                           ? "border-[var(--primary)] bg-[var(--primary-faint)]"
                           : "border-transparent hover:border-[var(--line-strong)] hover:bg-[var(--surface-soft)]"
                       }`}
                     >
-                      <span className={`grid size-6 place-items-center rounded-full text-[12.5px] font-semibold ${isToday ? "bg-[var(--primary)] text-white" : "text-[var(--ink)]"}`}>
+                      <span className={`grid size-6 place-items-center rounded-full text-[12.5px] font-semibold ${isToday ? "bg-[var(--primary)] text-[var(--on-primary)]" : "text-[var(--ink)]"}`}>
                         {day.getDate()}
                       </span>
-                      <span className="flex flex-wrap gap-0.5">
+                      <span className="flex flex-wrap justify-center gap-0.5">
                         {dayEvents.slice(0, 3).map((event) => (
                           <i
                             key={event.id}
@@ -297,7 +297,7 @@ export function CalendarPage() {
               </div>
 
               <div className="mt-4 border-t border-[var(--line)] pt-4">
-                <h2 className="font-display text-[15px] font-bold text-[var(--ink)]">
+                <h2 className="font-display text-[16px] font-bold text-[var(--ink)]">
                   {anchor.toLocaleDateString("en-IN", { weekday: "long", month: "long", day: "numeric" })}
                 </h2>
                 {(eventsByDate.get(anchorISO) ?? []).length ? (
@@ -319,21 +319,21 @@ export function CalendarPage() {
           )}
 
           {view === "week" && (
-            <div className="grid grid-cols-1 gap-3 overflow-x-auto sm:grid-cols-7">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-7">
               {weekDays.map((day) => {
                 const key = iso(day);
                 const dayEvents = eventsByDate.get(key) ?? [];
                 const isToday = key === TODAY_ISO;
                 return (
                   <div key={key} className="min-w-[140px]">
-                    <div className={`mb-2 flex items-baseline justify-between rounded-[8px] px-2 py-1 text-[12.5px] font-semibold ${isToday ? "bg-[var(--primary-faint)] text-[var(--primary)]" : "text-[var(--muted)]"}`}>
+                    <div className={`mb-2 flex items-baseline justify-between rounded-[8px] px-2 py-1 text-[13px] font-semibold ${isToday ? "bg-[var(--primary-faint)] text-[var(--primary)]" : "text-[var(--muted)]"}`}>
                       <span>{day.toLocaleDateString("en-IN", { weekday: "short" })}</span>
                       <span>{day.getDate()}</span>
                     </div>
                     <div className="grid gap-1.5">
                       {dayEvents.length
                         ? dayEvents.map((event) => <EventPill key={event.id} event={event} />)
-                        : <p className="rounded-[10px] border border-dashed border-[var(--line)] p-2.5 text-center text-[12px] text-[var(--faint)]">No events</p>}
+                        : <p className="rounded-[10px] border border-dashed border-[var(--line)] p-2.5 text-center text-[12px] text-[var(--muted)]">No events</p>}
                     </div>
                   </div>
                 );
@@ -361,7 +361,7 @@ export function CalendarPage() {
               <div className="grid gap-5">
                 {orderedDateKeys.map((key) => (
                   <div key={key}>
-                    <h3 className="text-[12.5px] font-semibold uppercase tracking-wide text-[var(--muted)]">
+                    <h3 className="text-[12px] font-semibold uppercase tracking-wide text-[var(--muted)]">
                       {fromISO(key).toLocaleDateString("en-IN", { weekday: "long", month: "long", day: "numeric" })}
                     </h3>
                     <div className="mt-2 grid gap-1.5 sm:grid-cols-2">

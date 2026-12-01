@@ -14,7 +14,9 @@ const curriculum = [
 ].map(({ grade, names }) => ({ grade, chapters: names.map(([title, topics], chapterIndex) => ({ id: `g${grade}-c${chapterIndex + 1}`, title: title as string, topics: (topics as string[]).map((name, index) => topic(grade, chapterIndex * 4 + index + 1, name, 24 + ((grade * 11 + index * 17 + chapterIndex * 13) % 70))) })) }));
 
 const currentTopic = curriculum[2]!.chapters[1]!.topics[0]!;
-const exam: Exam = { examId: "exam-annual", title: "School annual mathematics exam", board: "CBSE", gradeLevel: 7, examDate: "2026-03-14", origin: "parent", createdByUserId: "parent-1", ownerStudentId: "student-1", includeSkillIds: [], excludeSkillIds: [] };
+/** The mock "today" shared by Home and Calendar so the two never disagree about what is upcoming. */
+export const FIXTURE_TODAY = "2026-09-01";
+const exam: Exam = { examId: "exam-annual", title: "School maths exam", board: "CBSE", gradeLevel: 7, examDate: "2026-09-24", origin: "parent", createdByUserId: "parent-1", ownerStudentId: "student-1", includeSkillIds: [], excludeSkillIds: [] };
 
 const questions: Question[] = [
   {

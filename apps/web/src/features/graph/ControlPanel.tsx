@@ -39,7 +39,7 @@ export function ControlPanel({
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Find a skill…"
             className={cx(
-              "h-9 w-full rounded-full border border-[var(--line)] bg-[var(--surface)] pl-8 text-[13px]",
+              "h-11 w-full rounded-full border border-[var(--line)] bg-[var(--surface)] pl-8 text-[13px]",
               "text-[var(--ink)] placeholder:text-[var(--faint)]",
               "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--primary)]",
               query ? "pr-8" : "pr-3",
@@ -49,35 +49,20 @@ export function ControlPanel({
             <button
               onClick={() => setQuery("")}
               aria-label="Clear search"
-              className="absolute right-2 top-1/2 grid size-5 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-[var(--surface-strong)] text-[var(--muted)] hover:text-[var(--ink)]"
+              className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-[var(--surface-strong)] text-[var(--muted)] hover:text-[var(--ink)]"
             >
               <X size={11} />
             </button>
           )}
         </div>
 
-        <button
-          onClick={() => setFrozen(!frozen)}
-          aria-pressed={frozen}
-          className={cx(
-            "inline-flex h-9 flex-shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-semibold",
-            "transition-colors motion-reduce:transition-none",
-            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]",
-            frozen
-              ? "border-[var(--primary)] bg-[var(--primary-faint)] text-[var(--primary-strong)]"
-              : "border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--ink)]",
-          )}
-        >
-          <Snowflake size={13} aria-hidden />
-          {frozen ? "Frozen" : "Freeze"}
-        </button>
       </div>
 
       <details className="group rounded-[12px] border border-[var(--line)] bg-[var(--surface)] px-3 py-2.5">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-[12.5px] font-semibold text-[var(--muted)] marker:content-none [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between gap-2 text-[13px] font-semibold text-[var(--muted)] marker:content-none [&::-webkit-details-marker]:hidden">
           <span className="inline-flex items-center gap-1.5">
             <SlidersHorizontal size={13} aria-hidden />
-            Layout forces
+            Graph settings
           </span>
           <ChevronDown
             size={14}
@@ -87,9 +72,25 @@ export function ControlPanel({
         </summary>
 
         <div className="mt-3 grid gap-4">
+        <button
+          onClick={() => setFrozen(!frozen)}
+          aria-pressed={frozen}
+          className={cx(
+            "inline-flex min-h-11 w-fit flex-shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold",
+            "transition-colors motion-reduce:transition-none",
+            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]",
+            frozen
+              ? "border-[var(--primary)] bg-[var(--primary-faint)] text-[var(--primary-strong)]"
+              : "border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--ink)]",
+          )}
+        >
+          <Snowflake size={13} aria-hidden />
+          {frozen ? "Resume movement" : "Pause movement"}
+        </button>
+
           {SLIDERS.map((slider) => (
             <label key={slider.key} className="grid gap-1.5">
-              <span className="flex items-baseline justify-between text-[11.5px] text-[var(--muted)]">
+              <span className="flex items-baseline justify-between text-[12px] text-[var(--muted)]">
                 <span>{slider.label}</span>
                 <span className="font-semibold tabular-nums text-[var(--ink-soft)]">
                   {formatValue(forces[slider.key])}
@@ -113,7 +114,7 @@ export function ControlPanel({
 
       <ul className="flex flex-wrap gap-x-4 gap-y-1.5 border-t border-[var(--line)] pt-3.5" aria-label="Mastery band legend">
         {BAND_ORDER.map((band) => (
-          <li key={band} className="inline-flex items-center gap-1.5 text-[11.5px] text-[var(--muted)]">
+          <li key={band} className="inline-flex items-center gap-1.5 text-[12px] text-[var(--muted)]">
             <i aria-hidden className="block size-2 rounded-full" style={{ background: BAND_COLORS[band] }} />
             {BAND_LABELS[band]}
           </li>

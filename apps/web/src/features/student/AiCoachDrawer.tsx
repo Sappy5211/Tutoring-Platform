@@ -1,4 +1,4 @@
-import { ArrowRight, Bot, BookOpen, Copy, RotateCcw, Send, UsersRound, X } from "lucide-react";
+import { ArrowRight, Bot, BookOpen, Copy, RotateCcw, Send, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button, Chip, IconButton, Toast, revealOnHover } from "@vidya/ui";
@@ -121,8 +121,8 @@ export function AiCoachDrawer({ open, onClose }: { open: boolean; onClose: () =>
       <div className="flex items-center gap-2 border-b border-[var(--line)] bg-[var(--surface-soft)] px-4 py-2.5">
         <BookOpen size={15} className="shrink-0 text-[var(--muted)]" aria-hidden />
         <div className="min-w-0 leading-tight">
-          <span className="block text-[10.5px] text-[var(--muted)]">Using this page</span>
-          <strong className="block truncate text-[12.5px] font-semibold text-[var(--ink)]">{context}</strong>
+          <span className="block text-[12px] text-[var(--muted)]">Using this page</span>
+          <strong className="block truncate text-[13px] font-semibold text-[var(--ink)]">{context}</strong>
         </div>
       </div>
 
@@ -131,7 +131,7 @@ export function AiCoachDrawer({ open, onClose }: { open: boolean; onClose: () =>
           <div key={message.id} className={cx("group flex gap-2", message.from === "student" && "flex-row-reverse")}>
             <span
               className={cx(
-                "grid size-6 shrink-0 place-items-center rounded-full text-[10px] font-bold",
+                "grid size-7 shrink-0 place-items-center rounded-full text-[12px] font-bold",
                 message.from === "coach" ? "bg-[var(--primary-faint)] text-[var(--primary)]" : "bg-[var(--surface-strong)] text-[var(--ink-soft)]",
               )}
               aria-hidden
@@ -142,7 +142,7 @@ export function AiCoachDrawer({ open, onClose }: { open: boolean; onClose: () =>
               <div
                 className={cx(
                   "rounded-[14px] px-3 py-2 text-[13px] leading-relaxed",
-                  message.from === "coach" ? "bg-[var(--surface-soft)] text-[var(--ink)]" : "bg-[var(--primary)] text-white",
+                  message.from === "coach" ? "bg-[var(--surface-soft)] text-[var(--ink)]" : "bg-[var(--primary)] text-[var(--bg)]",
                 )}
               >
                 {message.text || <i className="text-[var(--faint)]">Thinking through a different approach&hellip;</i>}
@@ -150,7 +150,7 @@ export function AiCoachDrawer({ open, onClose }: { open: boolean; onClose: () =>
               {message.citation && (
                 <a
                   href={`/app/notes#${message.citation.blockId}`}
-                  className="inline-flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--muted)] hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+                  className="inline-flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface)] px-2 py-0.5 text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
                 >
                   <BookOpen size={10} aria-hidden />
                   {message.citation.value}
@@ -159,10 +159,10 @@ export function AiCoachDrawer({ open, onClose }: { open: boolean; onClose: () =>
               {message.text && (
                 <IconButton
                   label="Copy message"
-                  className={cx("size-5", revealOnHover)}
+                  className={cx("size-9", revealOnHover)}
                   onClick={() => copyMessage(message.text)}
                 >
-                  <Copy size={11} aria-hidden />
+                  <Copy size={14} aria-hidden />
                 </IconButton>
               )}
             </div>
@@ -172,7 +172,7 @@ export function AiCoachDrawer({ open, onClose }: { open: boolean; onClose: () =>
       </div>
 
       {messages.length > 1 && !streaming && (
-        <div className="flex items-center justify-between gap-2 border-t border-[var(--line)] px-4 py-2.5 text-[12.5px]">
+        <div className="flex items-center justify-between gap-2 border-t border-[var(--line)] px-4 py-2.5 text-[13px]">
           <span className="text-[var(--muted)]">Did that explanation help?</span>
           <button
             onClick={stillStuck}
@@ -186,18 +186,18 @@ export function AiCoachDrawer({ open, onClose }: { open: boolean; onClose: () =>
 
       {stuckCount >= 2 && (
         <div className="mx-4 mb-3 flex gap-3 rounded-[12px] border border-[var(--line)] bg-[var(--surface-soft)] p-3.5">
-          <UsersRound size={18} className="mt-0.5 shrink-0 text-[var(--muted)]" aria-hidden />
+          <BookOpen size={18} className="mt-0.5 shrink-0 text-[var(--muted)]" aria-hidden />
           <div>
-            <strong className="block text-[13px] font-bold text-[var(--ink)]">A teacher may be the best next step.</strong>
-            <p className="mt-1 text-[12px] leading-relaxed text-[var(--muted)]">
-              You&rsquo;ve tried a few approaches. With your permission, a teacher can receive this conversation and the related question.
+            <strong className="block text-[13px] font-bold text-[var(--ink)]">Try coming at it from the notes.</strong>
+            <p className="mt-1 text-[13px] leading-relaxed text-[var(--muted)]">
+              You&rsquo;ve tried a few approaches. Rereading the worked examples often unlocks it &mdash; or skip this one and come back later.
             </p>
             <Link
-              to="/app/teachers"
+              to="/app/learn"
               onClick={onClose}
-              className="mt-2 inline-flex items-center gap-1 text-[12.5px] font-semibold text-[var(--primary)] hover:text-[var(--primary-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+              className="mt-2 inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--primary)] hover:text-[var(--primary-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
             >
-              See available teachers
+              Open the notes
               <ArrowRight size={13} aria-hidden />
             </Link>
           </div>
@@ -228,7 +228,7 @@ export function AiCoachDrawer({ open, onClose }: { open: boolean; onClose: () =>
           <Send size={15} aria-hidden />
         </Button>
       </form>
-      <footer className="border-t border-[var(--line)] px-4 py-2.5 text-[11px] leading-relaxed text-[var(--faint)]">
+      <footer className="border-t border-[var(--line)] px-4 py-2.5 text-[12px] leading-relaxed text-[var(--muted)]">
         VIDYA tries hints, examples, and smaller steps before suggesting live help.
       </footer>
 

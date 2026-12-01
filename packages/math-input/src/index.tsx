@@ -1,10 +1,11 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import katex from "katex";
 import { GRAMMAR_VERSION, insertAt, sourceToLatex, validateMathSource } from "./grammar";
 export { GRAMMAR_VERSION, insertAt, sourceToLatex, validateMathSource } from "./grammar";
 
 const layers = {
-  Main: ["7", "8", "9", "4", "5", "6", "1", "2", "3", "−", "0", ".", "+", "=", "fraction", "⌫"],
+  // 4 columns: digits in the left three, operators and delete in the right column.
+  Main: ["7", "8", "9", "⌫", "4", "5", "6", "−", "1", "2", "3", "+", "0", ".", "fraction", "="],
   ABC: ["x", "y", "(", ")", "−", "+", "=", ":", "%", "space"],
   Functions: ["square", "sqrt", "fraction", "(", ")", "×"],
   Symbols: ["π", "°", "∠", "cm", "m", "km", "g", "kg", "l", "ml"]
@@ -21,7 +22,9 @@ function insertionFor(key: string) {
   return key;
 }
 
-export function MathInput({ value, onChange, staticPrefix, disabled = false }: { value: string; onChange: (value: string) => void; staticPrefix?: string; disabled?: boolean }) {
+/** `actions` renders inside the docked keypad panel, above the keys, so the primary
+ *  action (Check) can never be covered by the keypad. `hideKeyboard` collapses the keys. */
+export function MathInput({ value, onChange, staticPrefix, disabled = false, actions, hideKeyboard = false }: { value: string; onChange: (value: string) => void; staticPrefix?: string; disabled?: boolean; actions?: ReactNode; hideKeyboard?: boolean }) {
   const [layer, setLayer] = useState<Layer>("Main");
   const inputRef = useRef<HTMLInputElement>(null);
   const result = validateMathSource(value);
@@ -46,13 +49,16 @@ export function MathInput({ value, onChange, staticPrefix, disabled = false }: {
   return <div className="math-input" data-grammar={GRAMMAR_VERSION}>
     <div className={`math-input__field ${result.valid ? "" : "is-invalid"}`}>
       {staticPrefix && <span className="math-input__prefix" dangerouslySetInnerHTML={{ __html: katex.renderToString(staticPrefix, { throwOnError: false }) }} />}
-      <input ref={inputRef} value={value} onChange={(event) => onChange(event.target.value)} disabled={disabled} aria-label="Your mathematical answer" autoComplete="off" spellCheck={false} inputMode="text" />
+      <input ref={inputRef} value={value} onChange={(event) => onChange(event.target.value)} disabled={disabled} aria-label="Your mathematical answer" autoComplete="off" spellCheck={false} inputMode="none" enterKeyHint="done" />
       <div className="math-input__preview" aria-live="polite" dangerouslySetInnerHTML={{ __html: html }} />
     </div>
     {!result.valid && <p className="math-input__error" role="alert">{result.message}</p>}
-    <div className="math-keyboard" aria-label="Maths keyboard">
-      <div className="math-keyboard__tabs" role="tablist">{(Object.keys(layers) as Layer[]).map((name) => <button role="tab" aria-selected={layer === name} key={name} onClick={() => setLayer(name)}>{name}</button>)}</div>
-      <div className="math-keyboard__keys">{layers[layer].map((key) => <button type="button" key={key} onClick={() => press(key)} aria-label={key === "fraction" ? "Insert fraction" : key === "square" ? "Square" : key === "sqrt" ? "Square root" : key === "⌫" ? "Delete" : key}>{key === "fraction" ? "a⁄b" : key === "square" ? "x²" : key === "sqrt" ? "√" : key}</button>)}</div>
+    <div className="math-input__dock">
+      {actions}
+      {!hideKeyboard && <div className="math-keyboard" aria-label="Maths keyboard">
+        <div className="math-keyboard__tabs" role="tablist">{(Object.keys(layers) as Layer[]).map((name) => <button type="button" role="tab" aria-selected={layer === name} key={name} onClick={() => setLayer(name)}>{name}</button>)}</div>
+        <div className={`math-keyboard__keys ${layer === "Main" ? "is-main" : ""}`}>{layers[layer].map((key) => <button type="button" disabled={disabled} key={key} data-op={["⌫", "−", "+", "="].includes(key) || undefined} onClick={() => press(key)} aria-label={key === "fraction" ? "Insert fraction" : key === "square" ? "Square" : key === "sqrt" ? "Square root" : key === "⌫" ? "Delete" : key}>{key === "fraction" ? "a⁄b" : key === "square" ? "x²" : key === "sqrt" ? "√" : key}</button>)}</div>
+      </div>}
     </div>
   </div>;
 }

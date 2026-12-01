@@ -1,6 +1,6 @@
 import { Maximize2, ZoomIn, ZoomOut } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BAND_COLORS, LABEL_ZOOM_THRESHOLD, bandFor, type GraphForces } from "./constants";
+import { BAND_COLORS, bandFor, type GraphForces } from "./constants";
 
 export interface SkillNode {
   id: string; label: string; mastery: number; unlocked: boolean;
@@ -77,8 +77,8 @@ export function BrainGraph({
       for (const n of next) {
         if (n.pinned) { n.vx = 0; n.vy = 0; continue; }
         n.vx *= 0.86; n.vy *= 0.86;
-        n.x = Math.min(95, Math.max(5, n.x + n.vx));
-        n.y = Math.min(90, Math.max(6, n.y + n.vy));
+        n.x = Math.min(86, Math.max(14, n.x + n.vx));
+        n.y = Math.min(84, Math.max(8, n.y + n.vy));
       }
       return next;
     });
@@ -111,7 +111,6 @@ export function BrainGraph({
   const matches = (n: SkillNode) =>
     searchQuery.length > 0 && n.label.toLowerCase().includes(searchQuery.toLowerCase());
   const dimmed = (id: string) => Boolean(neighbourhood && !neighbourhood.ids.has(id));
-  const showLabels = zoom >= LABEL_ZOOM_THRESHOLD;
 
   const zoomTo = (node: SkillNode) => {
     setZoom(2.2);
@@ -121,7 +120,7 @@ export function BrainGraph({
   return (
     <div className="bg-wrap">
       <svg ref={svgRef} viewBox="0 0 100 94" role="application"
-        aria-label="Knowledge map. Hover a skill to light up what it connects to; click to inspect.">
+        aria-label="Knowledge map. Tap a skill to see what it connects to.">
         <g transform={`translate(50 46) scale(${zoom}) translate(${-50 + pan.x} ${-46 + pan.y})`}>
           {edges.map((edge) => {
             const a = byId.get(edge.from); const b = byId.get(edge.to);
@@ -151,9 +150,7 @@ export function BrainGraph({
                 {selected && <circle className="bg-halo" r={r * 2.1} />}
                 <circle r={r} fill={BAND_COLORS[bandFor(node.mastery, node.unlocked)]}
                   stroke={matches(node) || selected ? "var(--ink)" : "none"} strokeWidth={0.5 / zoom} />
-                {(showLabels || node.id === focusId) && (
-                  <text y={r + 3.4 / zoom} fontSize={3.2 / zoom}>{node.label}</text>
-                )}
+                <text y={r + 3.6 / zoom} fontSize={3.2 / zoom}>{node.label}</text>
               </g>
             );
           })}

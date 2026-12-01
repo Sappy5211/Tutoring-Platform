@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import type { UserRole } from "@vidya/contracts";
-import { Button, IconButton, Menu, MenuItem } from "@vidya/ui";
+import { IconButton, Menu, MenuItem } from "@vidya/ui";
 import { useAppStore } from "../lib/store";
 import { AiCoachDrawer } from "../features/student/AiCoachDrawer";
 import { SubjectSwitcher } from "./SubjectSwitcher";
@@ -26,9 +26,8 @@ const nav: Record<UserRole, Array<{ to: string; label: string; icon: typeof Home
     { to: "/app/learn", label: "Learn", icon: LibraryBig },
     { to: "/app/progress", label: "Progress", icon: BrainCircuit },
     { to: "/app/calendar", label: "Schedule", icon: CalendarDays },
-    { to: "/app/teachers", label: "Teachers", icon: UsersRound },
   ],
-  parent: [{ to: "/parent/overview", label: "Overview", icon: Home }, { to: "/parent/goals", label: "Exam goals", icon: CalendarDays }, { to: "/parent/bookings", label: "Bookings", icon: UsersRound }, { to: "/parent/plan", label: "Plan", icon: Sparkles }],
+  parent: [{ to: "/parent/overview", label: "Overview", icon: Home }, { to: "/parent/goals", label: "Exam goals", icon: CalendarDays }, { to: "/parent/plan", label: "Plan", icon: Sparkles }],
   teacher: [{ to: "/teacher/dashboard", label: "Dashboard", icon: Home }, { to: "/teacher/classes", label: "Classes", icon: UsersRound }, { to: "/teacher/assignments", label: "Assignments", icon: FilePenLine }, { to: "/teacher/availability", label: "Calls & availability", icon: CalendarDays }, { to: "/teacher/reports", label: "Reports", icon: BrainCircuit }],
   author: [{ to: "/author/library", label: "Library", icon: LibraryBig }, { to: "/author/editor", label: "Editor", icon: FilePenLine }, { to: "/author/questions", label: "Questions", icon: GraduationCap }, { to: "/author/review", label: "Review queue", icon: Sparkles }, { to: "/author/ingest", label: "Upload & ingest", icon: BookOpen }],
   admin: [{ to: "/author/library", label: "Platform", icon: Home }]
@@ -45,6 +44,9 @@ const STUDENT_QUICK_PAGES: Array<{ to: string; label: string; icon: typeof Home 
   { to: "/app/flashcards", label: "Flashcards", icon: BookOpen },
   { to: "/app/settings", label: "Settings", icon: Settings },
 ];
+
+// Routes that hide header, sidebar, bottom nav and the Ask FAB (focus-mode contract with the practice page).
+const FOCUS_PREFIXES = ["/app/practice", "/app/flashcards", "/app/assessment", "/app/diagnostic"];
 
 type PaletteItem = { id: string; label: string; hint: string; icon: typeof Home; onSelect: () => void; index: number };
 type PaletteGroup = { title: string; items: PaletteItem[] };
@@ -97,10 +99,9 @@ export function Shell() {
 
   const chooseRole = (next: UserRole) => { setRole(next); navigate(startFor[next]); };
 
-  // Mobile bottom bar: same five student destinations as the sidebar, reordered so Learn takes
-  // the raised centre slot Practice used to hold — it is now where the work happens.
+  // Mobile bottom bar: the same destinations as the sidebar (student: Home, Learn, Progress, Schedule).
   const bottomNavItems = role === "student"
-    ? [nav.student[0]!, nav.student[2]!, nav.student[1]!, nav.student[3]!, nav.student[4]!]
+    ? [nav.student[0]!, nav.student[1]!, nav.student[2]!, nav.student[3]!]
     : nav[role].slice(0, 5);
 
   const openPalette = () => { lastFocusedRef.current = document.activeElement as HTMLElement; setPalette(true); };
@@ -160,7 +161,10 @@ export function Shell() {
     if (event.key === "Enter") { event.preventDefault(); runPaletteItem(activeItem); }
   };
 
-  return <div className={`app-shell ${sidebarCollapsed ? "is-sidebar-collapsed" : ""} ${peek ? "is-peeking" : ""}`}>
+  // Study-session routes get a chrome-free shell (SYNTHESIS D6): the page draws its own session bar.
+  const isFocus = FOCUS_PREFIXES.some((prefix) => location.pathname.startsWith(prefix));
+
+  return <div className={cx("app-shell", sidebarCollapsed && "is-sidebar-collapsed", peek && "is-peeking", isFocus && "is-focus")}>
     <a
       className="fixed z-[1000] -translate-y-24 rounded-[10px] bg-[var(--ink)] px-4 py-2.5 text-[13px] font-semibold text-[var(--bg)] transition-transform focus:left-4 focus:top-4 focus:translate-y-0 motion-reduce:transition-none"
       href="#main-content"
@@ -190,14 +194,14 @@ export function Shell() {
         <span className="sidebar-tip" role="tooltip">{sidebarCollapsed ? "Lock sidebar open" : "Collapse sidebar"} · <kbd>⌥</kbd><kbd>S</kbd></span>
       </span>
 
-      <NavLink to={startFor[role]} className="flex shrink-0 items-center gap-2" aria-label="VIDYA home">
-        <span aria-hidden className="grid size-7 place-items-center rounded-[10px] bg-[var(--primary)] font-display text-[13px] font-extrabold text-white">V</span>
-        <span className="font-display text-[17px] font-bold tracking-tight text-[var(--ink)]">VIDYA</span>
+      <NavLink to={startFor[role]} className="topbar__brand flex shrink-0 items-center gap-2" aria-label="VIDYA home">
+        <span aria-hidden className="grid size-7 place-items-center rounded-[10px] bg-[var(--ink)] font-display text-[13px] font-extrabold text-[var(--bg)]">V</span>
+        <span className="font-display text-[18px] font-bold tracking-tight text-[var(--ink)]">VIDYA</span>
       </NavLink>
 
       {role === "student" && <SubjectSwitcher />}
 
-      <div className="flex flex-1 justify-center px-1">
+      <div className="flex flex-1 justify-center px-1 max-md:hidden">
         <button
           type="button"
           onClick={openPalette}
@@ -205,20 +209,16 @@ export function Shell() {
         >
           <Search size={16} aria-hidden />
           <span className="flex-1 truncate">Search anything</span>
-          <kbd className="rounded-[6px] border border-[var(--line-strong)] bg-[var(--surface)] px-1.5 py-0.5 text-[10.5px] font-medium text-[var(--muted)]">⌘K</kbd>
+          <kbd className="rounded-[6px] border border-[var(--line-strong)] bg-[var(--surface)] px-1.5 py-0.5 text-[12px] font-medium text-[var(--muted)]">⌘K</kbd>
         </button>
       </div>
 
-      <div className="flex shrink-0 items-center gap-1.5">
+      <div className="topbar__actions flex shrink-0 items-center gap-1.5 max-md:ml-auto">
         <IconButton className="md:hidden" label="Search pages and actions" onClick={openPalette}>
           <Search size={19} />
         </IconButton>
-        {role === "student" && (
-          <Button variant="secondary" size="sm" className="hidden md:inline-flex" onClick={() => setAiOpen(true)}>
-            <Bot size={16} aria-hidden /> Ask VIDYA
-          </Button>
-        )}
         <IconButton
+          className="max-md:hidden"
           label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
           onClick={() => setTheme(theme === "light" ? "dark" : "light")}
         >
@@ -246,7 +246,7 @@ export function Shell() {
                 <div role="separator" className="my-1 h-px bg-[var(--line)]" />
               </>
             )}
-            <p className="px-2.5 pb-1 pt-1 text-[10.5px] font-bold uppercase tracking-wider text-[var(--faint)]">Preview as</p>
+            <p className="px-2.5 pb-1 pt-1 text-[12px] font-semibold tracking-wide text-[var(--muted)]">Preview as</p>
             {PREVIEW_ROLES.map((r) => (
               <MenuItem key={r} onClick={() => chooseRole(r)} aria-current={r === role ? "true" : undefined}>
                 <CircleUserRound size={15} aria-hidden />
@@ -265,14 +265,14 @@ export function Shell() {
       onPointerLeave={() => setPeek(false)}
     >
       <div className="mb-3 flex items-center gap-2.5 border-b border-[var(--line)] px-2 pb-4 pt-1">
-        <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-[var(--primary-soft)] text-[13px] font-bold text-[var(--primary-strong)]">
+        <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-[var(--surface-soft)] text-[13px] font-bold text-[var(--ink)]">
           {role === "student" ? "AS" : role === "parent" ? "PS" : role === "teacher" ? "MI" : "AU"}
         </span>
         <div className="grid min-w-0 gap-0.5">
           <strong className="truncate text-[13px] font-semibold text-[var(--ink)]">
             {role === "student" ? "Aarav Sharma" : role === "parent" ? "Priya Sharma" : role === "teacher" ? "Meera Iyer" : "Content team"}
           </strong>
-          <span className="truncate text-[11px] text-[var(--muted)]">
+          <span className="truncate text-[12px] text-[var(--muted)]">
             {role === "student" ? `CBSE · Class ${gradeLevel}` : `${role[0]!.toUpperCase()}${role.slice(1)} workspace`}
           </span>
         </div>
@@ -291,17 +291,31 @@ export function Shell() {
           </NavLink>
         ))}
       </nav>
-      <div className="mt-auto flex items-center gap-2 border-t border-[var(--line)] px-2 pb-0.5 pt-4 text-[11px] text-[var(--muted)]">
-        <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-[var(--secure)]" />
-        Mock workspace · all systems safe
+      {/* Phone only: the header carries just menu/logo/subject/search (D4), so theme and persona live here. */}
+      <div className="sidebar__account mt-auto grid gap-1 border-t border-[var(--line)] pt-3 md:hidden">
+        <button type="button" className="sidebar__action" onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
+          {theme === "light" ? <Moon size={18} aria-hidden /> : <Sun size={18} aria-hidden />}
+          <span>Switch to {theme === "light" ? "dark" : "light"} theme</span>
+        </button>
+        {role === "student" && (
+          <button type="button" className="sidebar__action" onClick={() => navigate("/app/settings")}>
+            <Settings size={18} aria-hidden /> <span>Settings</span>
+          </button>
+        )}
+        <p className="px-3 pb-0.5 pt-2 text-[12px] font-semibold tracking-wide text-[var(--muted)]">Preview as</p>
+        {PREVIEW_ROLES.filter((r) => r !== role).map((r) => (
+          <button key={r} type="button" className="sidebar__action" onClick={() => chooseRole(r)}>
+            <CircleUserRound size={18} aria-hidden /> <span>{r[0]!.toUpperCase()}{r.slice(1)}</span>
+          </button>
+        ))}
       </div>
     </aside>
 
     <main id="main-content" className="main-content" tabIndex={-1}><Outlet /></main>
 
     <nav className="bottom-nav" aria-label="Mobile navigation">
-      {bottomNavItems.map(({ to, label, icon: Icon }, index) => (
-        <NavLink key={to} to={to} className={index === 2 ? "bottom-nav__primary" : ""}>
+      {bottomNavItems.map(({ to, label, icon: Icon }) => (
+        <NavLink key={to} to={to}>
           <Icon size={21} aria-hidden />
           <span>{label}</span>
         </NavLink>
@@ -309,7 +323,11 @@ export function Shell() {
     </nav>
 
     {role === "student" && <>
-      <button className="ai-fab" onClick={() => setAiOpen(true)} aria-label="Open VIDYA AI coach"><Bot aria-hidden /><span>Ask VIDYA</span></button>
+      {!isFocus && (
+        <button type="button" className="ai-fab" onClick={() => setAiOpen(true)} aria-label="Ask VIDYA">
+          <Bot size={20} aria-hidden /><span>Ask VIDYA</span>
+        </button>
+      )}
       {aiOpen && <AiCoachDrawer open onClose={() => setAiOpen(false)} />}
     </>}
 
@@ -338,9 +356,9 @@ export function Shell() {
               aria-expanded
               aria-controls="command-palette-listbox"
               aria-activedescendant={activeItem ? `palette-option-${activeItem.id}` : undefined}
-              className="flex-1 border-0 bg-transparent text-[15px] text-[var(--ink)] outline-none placeholder:text-[var(--faint)]"
+              className="flex-1 border-0 bg-transparent text-[16px] text-[var(--ink)] outline-none placeholder:text-[var(--muted)]"
             />
-            <kbd className="rounded-[6px] border border-[var(--line-strong)] px-1.5 py-0.5 text-[10.5px] text-[var(--muted)]">esc</kbd>
+            <kbd className="rounded-[6px] border border-[var(--line-strong)] px-1.5 py-0.5 text-[12px] text-[var(--muted)]">esc</kbd>
           </div>
 
           <div id="command-palette-listbox" role="listbox" aria-label="Results" className="max-h-[60vh] overflow-y-auto p-2">
@@ -349,7 +367,7 @@ export function Shell() {
             ) : (
               paletteGroups.map((group) => (
                 <div key={group.title} className="mb-1 last:mb-0">
-                  <p className="px-3 pb-1 pt-2 text-[10.5px] font-bold uppercase tracking-wider text-[var(--faint)]">{group.title}</p>
+                  <p className="px-3 pb-1 pt-2 text-[12px] font-semibold tracking-wide text-[var(--muted)]">{group.title}</p>
                   {group.items.map((item) => {
                     const Icon = item.icon;
                     const selected = item.index === activeIndexSafe;
@@ -364,13 +382,13 @@ export function Shell() {
                         onMouseEnter={() => setActiveIndex(item.index)}
                         onClick={() => runPaletteItem(item)}
                         className={cx(
-                          "flex w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 py-2.5 text-left text-[13.5px]",
+                          "flex w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 py-2.5 text-left text-[14px]",
                           selected ? "bg-[var(--surface-soft)] text-[var(--ink)]" : "text-[var(--ink-soft)]",
                         )}
                       >
                         <Icon size={17} aria-hidden className="shrink-0 text-[var(--muted)]" />
                         <span className="flex-1 truncate">{item.label}</span>
-                        <span className="shrink-0 text-[11px] text-[var(--faint)]">{item.hint}</span>
+                        <span className="shrink-0 text-[12px] text-[var(--muted)]">{item.hint}</span>
                       </button>
                     );
                   })}
@@ -379,7 +397,7 @@ export function Shell() {
             )}
           </div>
 
-          <div className="flex items-center gap-4 border-t border-[var(--line)] px-4 py-2 text-[11px] text-[var(--muted)]">
+          <div className="flex items-center gap-4 border-t border-[var(--line)] px-4 py-2 text-[12px] text-[var(--muted)]">
             <span className="flex items-center gap-1"><kbd className="rounded border border-[var(--line)] px-1">↑</kbd><kbd className="rounded border border-[var(--line)] px-1">↓</kbd> navigate</span>
             <span className="flex items-center gap-1"><kbd className="rounded border border-[var(--line)] px-1">↵</kbd> select</span>
             <span className="flex items-center gap-1"><kbd className="rounded border border-[var(--line)] px-1">esc</kbd> close</span>

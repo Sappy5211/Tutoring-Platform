@@ -75,7 +75,7 @@ function ChooserCard({
       <div className="flex items-start justify-between gap-2">
         <span className={cx(
           "grid size-9 shrink-0 place-items-center rounded-[8px]",
-          selected ? "bg-[var(--primary)] text-white" : "bg-[var(--surface-strong)] text-[var(--ink-soft)]",
+          selected ? "bg-[var(--primary)] text-[var(--on-primary)]" : "bg-[var(--surface-strong)] text-[var(--ink-soft)]",
         )}>
           {icon}
         </span>

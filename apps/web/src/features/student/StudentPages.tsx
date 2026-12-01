@@ -369,162 +369,63 @@ export function SyllabusPage() {
 export function TopicPage() {
   const topic = useLoaderData() as TopicSummary;
   const navigate = useNavigate();
-  const [toast, setToast] = useState<string | null>(null);
   const band = bandFor(topic.mastery);
-  const subject = topic.skill.subject.charAt(0).toUpperCase() + topic.skill.subject.slice(1);
-
-  const copyLink = () => {
-    void navigator.clipboard.writeText(window.location.href);
-    setToast("Link copied");
-  };
+  const grade = topic.skill.id.match(/^g(\d)/)?.[1];
+  const tabClass =
+    "inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-[9px] px-4 text-[14px] font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]";
 
   return (
-    <div className="mx-auto grid max-w-[1040px] gap-7 pb-16">
-      <header className="flex flex-col gap-6 rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
-        <div className="grid gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              to="/app/syllabus"
-              className="text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
-            >
-              &larr; Syllabus
-            </Link>
-            <Chip>{subject}</Chip>
-            <Chip band={band}>{BAND_LABEL[band]}</Chip>
-          </div>
-          <h1 className="text-balance font-display text-[28px] font-bold leading-[1.08] tracking-[-0.02em] text-[var(--ink)] sm:text-[34px]">
-            {topic.skill.title}
-          </h1>
-          <p className="max-w-[58ch] text-sm leading-relaxed text-[var(--muted)]">
-            {topic.skill.description}
-          </p>
-          <div className="flex flex-wrap items-center gap-3">
-            <Button onClick={() => navigate("/app/practice")}>
-              <Play size={16} aria-hidden />
-              Practise now
-            </Button>
-            <Button variant="secondary" onClick={() => navigate("/app/tutor")}>
-              <Bot size={16} aria-hidden />
-              Ask VIDYA
-            </Button>
-            <Menu label="More actions" align="end" trigger={(open) => (
-              <span className={cx(
-                "grid size-9 place-items-center rounded-[10px] border border-[var(--line-strong)] text-[var(--muted)] transition-colors",
-                open ? "bg-[var(--surface-soft)] text-[var(--ink)]" : "hover:bg-[var(--surface-soft)] hover:text-[var(--ink)]",
-              )}>
-                &hellip;
-              </span>
-            )}>
-              <MenuItem onClick={copyLink}>
-                <Link2 size={15} aria-hidden />
-                Copy link to this topic
-              </MenuItem>
-              <MenuItem onClick={() => navigate("/app/flashcards")}>
-                <Layers3 size={15} aria-hidden />
-                Review flashcards
-              </MenuItem>
-            </Menu>
-          </div>
-        </div>
-        <ProgressRing value={topic.mastery} size={116} label={`${topic.mastery}% mastery`} />
+    <div className="mx-auto grid max-w-[900px] gap-6 pb-24 lg:pb-16">
+      <header className="grid gap-3">
+        <Link
+          to="/app/learn"
+          className="inline-flex min-h-11 w-fit items-center text-[14px] font-medium text-[var(--muted)] hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+        >
+          &larr; Learn
+        </Link>
+        <h1 className="text-balance font-display text-[28px] font-bold leading-[1.08] tracking-[-0.02em] text-[var(--ink)] sm:text-[36px]">
+          {topic.skill.title}
+        </h1>
+        <p className="text-[14px] text-[var(--muted)]">
+          {grade ? `Class ${grade} \u00b7 ` : ""}
+          {BAND_LABEL[band]} &middot; {topic.mastery}%
+          {topic.dueCards > 0 ? ` \u00b7 ${topic.dueCards} cards due` : ""}
+        </p>
+        <Button className="w-full sm:w-fit" onClick={() => navigate("/app/practice")}>
+          Practise
+        </Button>
       </header>
 
-      <nav role="tablist" aria-label="Topic sections" className="inline-flex w-fit gap-1 overflow-x-auto rounded-[12px] border border-[var(--line)] bg-[var(--surface-soft)] p-1">
-        <span
-          role="tab"
-          aria-selected="true"
-          className="inline-flex items-center gap-2 whitespace-nowrap rounded-[9px] bg-[var(--surface)] px-3.5 py-1.5 text-[13px] font-semibold text-[var(--ink)]"
-        >
+      <nav
+        role="tablist"
+        aria-label="Topic sections"
+        className="flex w-full gap-1 overflow-x-auto rounded-[12px] border border-[var(--line)] bg-[var(--surface-soft)] p-1 sm:w-fit"
+      >
+        <span role="tab" aria-selected="true" className={cx(tabClass, "bg-[var(--surface)] text-[var(--ink)]")}>
           <BookOpen size={15} aria-hidden />
           Notes
         </span>
-        <Link
-          to="/app/practice"
-          role="tab"
-          aria-selected="false"
-          className="inline-flex items-center gap-2 whitespace-nowrap rounded-[9px] px-3.5 py-1.5 text-[13px] font-semibold text-[var(--muted)] transition-colors hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
-        >
+        <Link to="/app/practice" role="tab" aria-selected="false" className={cx(tabClass, "text-[var(--muted)] hover:text-[var(--ink)]")}>
           <Target size={15} aria-hidden />
           Practice
         </Link>
-        <Link
-          to="/app/flashcards"
-          role="tab"
-          aria-selected="false"
-          className="inline-flex items-center gap-2 whitespace-nowrap rounded-[9px] px-3.5 py-1.5 text-[13px] font-semibold text-[var(--muted)] transition-colors hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
-        >
+        <Link to="/app/flashcards" role="tab" aria-selected="false" className={cx(tabClass, "text-[var(--muted)] hover:text-[var(--ink)]")}>
           <Layers3 size={15} aria-hidden />
-          Flashcards
-        </Link>
-        <Link
-          to="/app/tutor"
-          role="tab"
-          aria-selected="false"
-          className="inline-flex items-center gap-2 whitespace-nowrap rounded-[9px] px-3.5 py-1.5 text-[13px] font-semibold text-[var(--muted)] transition-colors hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
-        >
-          <Bot size={15} aria-hidden />
-          Ask AI
+          Cards
         </Link>
       </nav>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <Card className="p-6 sm:p-7">
-          <span className="text-[12px] font-semibold uppercase tracking-wide text-[var(--muted)]">
-            Lesson path
-          </span>
-          <h2 className="mt-1 mb-5 text-[19px] font-bold tracking-[-0.01em] text-[var(--ink)]">
-            Three ideas, one connected method
-          </h2>
-          <ol className="grid gap-5">
-            <li className="grid grid-cols-[28px_1fr_20px] items-start gap-3">
-              <span className="grid size-7 place-items-center rounded-full bg-[var(--surface-strong)] text-[12px] font-bold text-[var(--ink)]">1</span>
-              <div>
-                <strong className="block text-sm font-semibold text-[var(--ink)]">Recognise the relationship</strong>
-                <p className="mt-1 text-[13px] leading-relaxed text-[var(--muted)]">
-                  Start with what the diagram or equation is already telling you.
-                </p>
-              </div>
-              <CheckCircle2 size={19} className="mt-0.5 text-[var(--secure)]" aria-hidden />
-            </li>
-            <li className="grid grid-cols-[28px_1fr_20px] items-start gap-3">
-              <span className="grid size-7 place-items-center rounded-full bg-[var(--surface-strong)] text-[12px] font-bold text-[var(--ink)]">2</span>
-              <div>
-                <strong className="block text-sm font-semibold text-[var(--ink)]">Choose the matching rule</strong>
-                <p className="mt-1 text-[13px] leading-relaxed text-[var(--muted)]">
-                  Connect the question to the property that unlocks it.
-                </p>
-              </div>
-              <Play size={17} className="mt-0.5 text-[var(--muted)]" aria-hidden />
-            </li>
-            <li className="grid grid-cols-[28px_1fr_20px] items-start gap-3">
-              <span className="grid size-7 place-items-center rounded-full bg-[var(--surface-strong)] text-[12px] font-bold text-[var(--ink)]">3</span>
-              <div>
-                <strong className="block text-sm font-semibold text-[var(--ink)]">Explain the conclusion</strong>
-                <p className="mt-1 text-[13px] leading-relaxed text-[var(--muted)]">
-                  State the final relationship using precise mathematical language.
-                </p>
-              </div>
-              <BookOpen size={17} className="mt-0.5 text-[var(--faint)]" aria-hidden />
-            </li>
-          </ol>
-        </Card>
-        <Card className="grid content-start gap-3 p-6">
-          <MessageCircleQuestion size={20} className="text-[var(--primary)]" aria-hidden />
-          <h2 className="text-[16px] font-bold text-[var(--ink)]">Stuck on one step?</h2>
-          <p className="text-[13px] leading-relaxed text-[var(--muted)]">
-            The tutor will use this exact topic and cite the notes it draws from.
-          </p>
-          <Link
-            to="/app/tutor"
-            className="inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--primary)] hover:text-[var(--primary-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
-          >
-            Open focused tutor
-            <ArrowRight size={14} aria-hidden />
-          </Link>
-        </Card>
-      </div>
-
-      {toast && <Toast message={toast} onClose={() => setToast(null)} />}
+      <Card className="grid gap-3 p-6">
+        <h2 className="text-[18px] font-bold text-[var(--ink)]">Notes</h2>
+        <p className="text-sm leading-relaxed text-[var(--muted)]">{topic.skill.description}</p>
+        <Link
+          to="/app/notes"
+          className="inline-flex min-h-11 w-fit items-center gap-1 text-[14px] font-semibold text-[var(--primary-strong)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+        >
+          Open the note
+          <ArrowRight size={14} aria-hidden />
+        </Link>
+      </Card>
     </div>
   );
 }
@@ -766,7 +667,7 @@ export function TutorPage() {
                       "rounded-[14px] px-3.5 py-2.5 text-[13.5px] leading-relaxed",
                       message.from === "tutor"
                         ? "bg-[var(--surface-soft)] text-[var(--ink)]"
-                        : "bg-[var(--primary)] text-white",
+                        : "bg-[var(--primary)] text-[var(--on-primary)]",
                     )}
                   >
                     {message.text || <i className="text-[var(--faint)]">Thinking&hellip;</i>}
@@ -846,20 +747,6 @@ export function TutorPage() {
                 ))}
               </div>
             )}
-          </Card>
-          <Card className="grid gap-2 p-5">
-            <UsersRound size={19} className="text-[var(--muted)]" aria-hidden />
-            <h2 className="text-[15px] font-bold text-[var(--ink)]">Need a person?</h2>
-            <p className="text-[13px] leading-relaxed text-[var(--muted)]">
-              A teacher can see this conversation and the attempts that led here.
-            </p>
-            <Link
-              to="/app/teachers"
-              className="inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--primary)] hover:text-[var(--primary-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
-            >
-              Find a teacher
-              <ArrowRight size={14} aria-hidden />
-            </Link>
           </Card>
         </aside>
       </div>
