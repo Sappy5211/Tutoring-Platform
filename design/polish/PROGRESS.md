@@ -37,7 +37,15 @@ Gates: `corepack pnpm check` (typecheck, unit tests, build, initial-JS budget �
 - Final sweep: 19 routes x 360/1280 x light/dark = 76 shots, overflow 0, axe 0, console errors 0.
 - Proof in `qa/i1/`. Gates: `pnpm check` green, initial JS 178.4KB/200KB, e2e 30/30 (24 + league + flashcard flip/rate).
 
+## Change log (newest first)
+- 2026-12-01 — Planned (not built): collapsible-by-default sidebar rail + notebook tree, neater file tree,
+  stacking outline cards in narrow columns, and a glass layer for chrome. See `PLAN_LAYOUT_GLASS.md`.
+- 2026-12-01 — Waves 4–6 shipped: Home dashboard, saved deck + 3D flip, glass folders in Learn/Cards, notes
+  slash menu and `>>` cards, league/quests/rewards, tutor beside notes; final sweep clean (commit b328354).
+- 2026-12-01 — Pass 1 polish shipped (tokens, focus-mode practice, Teachers cut, Learn hub, working settings).
+
 ## Next (not started)
+- **First:** build `PLAN_LAYOUT_GLASS.md` (one Sonnet agent, order G1 → G3 → G2 → G4).
 - Content pass: topic notes are stubs, only 3 practice questions, Class 5 lesson shown to Class 7.
 - Cloze cards (needs a contracts change). Real billing and a real tutor model need a backend.
 - Initial JS headroom is tight — watch it every wave.
