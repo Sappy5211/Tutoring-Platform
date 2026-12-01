@@ -158,3 +158,59 @@ focus the input on open, keep the conversation for the session when closed/reope
 current route/topic instead of hard-coded "Lines and angles", hide the FAB on `/app/tutor`. NotesPage: Export PDF
 uses `window.print()` with a print stylesheet scoped to the note, or is removed; Bookmark persists (D17).
 Graph on phone: search/legend collapse so the graph starts within the first screen.
+
+---
+# Wave 4 — the blend (D18–D22). Read SYNTHESIS "Pass 2" and `research/R5_blend.md` first.
+Earlier ownership is void; this wave's ownership below is the only one. Shared contracts:
+- **Deck API (C1 creates FIRST, within your first few steps):** `apps/web/src/features/flashcards/deck.ts`
+  exporting `useDeck()` (zustand, persisted `vidya:cards:v1`), `listDecks(): {id, label, kind:"topic"|"note"|"sample",
+  skillId?, docId?, cardCount, dueCount, preview: string[]}[]`, `dueCount(filter?: {skillId?, docId?, deckId?})`,
+  and `reviewHref(filter)`. Others import it read-only. Until it exists, code against these names.
+- **Study log (H1 creates FIRST):** `apps/web/src/lib/studyLog.ts` exporting `logStudy(minutes: number, kind:
+  "practice"|"cards"|"focus")`, `useStudyLog()` → minutes per ISO day for the last 7 days, persisted
+  `vidya:study-log:v1`. C1 calls `logStudy(..., "cards")` when a review session ends; H1 adds the one call in
+  practice completion.
+- Keep `apps/web/e2e/personas.spec.ts` passing (read it; coordinator owns it). Typecheck + unit tests green.
+  No new dependencies. Prove behaviour in Playwright (reload persistence included), screenshots under
+  `design/polish/qa/<packet>/`, look at them before reporting.
+
+## H1 — Home dashboard · Sonnet · skill: `.claude/skills/study-dashboard` (read SKILL.md + dashboard-kit.tsx)
+Owns: `features/home/*`, new `lib/studyLog.ts`, the one logging call in `features/practice/PracticePage.tsx`.
+Build D18 with the CSS-only port (no motion/react). Map the skill's slots exactly as its table says. Focus timer:
+start/pause/stop, survives reload while running (persist start time), stop logs minutes and the bar animates up.
+Weekly bars = real minutes vs daily goal (store's daily goal; future days hatched). Data from fixtures/stores the
+rest of the app uses (exam from the same source Calendar uses; due from deck API `dueCount()`; mastery from the
+progress fixture). Keep the heading text pattern "Good morning/afternoon/evening, Aarav." (e2e). 360/768/1280,
+light+dark, axe clean.
+
+## C1 — Cards engine + review experience · Sonnet
+Owns: `features/flashcards/*` (incl. new `deck.ts`, `useSwipe.ts`), `.review*`/`.flip*` selectors in styles.css.
+Do R5 build items #1 (persisted deck wired to notebook cards — read `features/notebook/notebookStore.ts` and
+`outlineOps.ts`, don't edit them; sample cards only when the user has none, labelled "Sample cards"), the review
+half of #2 (`?skill=` `?doc=` `?deck=` scoping + honest "Nothing due for …" state), #3 flip + transitions per R5 §4,
+#4 undo + guarded swipe, and the flashcard part of #8 (tool row → "…" menu, Restart removed). Call
+`logStudy(minutes, "cards")` at session end. Add unit tests for deck.ts.
+
+## G1 — Learn, glass folders, Cards page, Topic, routing · Sonnet · skill: `.claude/skills/glass-folder`
+Owns: new `apps/web/src/components/GlassFolder.tsx` (copy the skill file verbatim), `features/learn/*`
+(LearnHub, LearnTabs, new Cards page), `features/student/StudentPages.tsx` **except the NotesPage function
+(N1 edits that one; if an Edit fails because the file changed, re-read and retry)**, `router.tsx`, `app/Shell.tsx`.
+Do: D20 — Learn chapters as glass folders (files = topics, onFileSelect → topic; "…" menu: Open chapter,
+Practise chapter) with a persisted Folders | List toggle (List = current accordion); LearnTabs gains "Cards"
+→ new `/app/cards` page: decks from `listDecks()` as glass folders (files = card previews; menu: Review now,
+Browse) + an honest empty state. Topic page per R5 §3: Notes tab renders the topic note inline, Cards tab shows
+"n due · Review" in-page (→ `reviewHref({skillId})`), drop the link-only Practice tab. Router: `/app/cards`,
+`/app/syllabus` → `/app/learn`, `/app/tutor` → `/app/learn` and open the Ask drawer (dispatch `vidya:open-ai`).
+Shell: role preview out of the palette, single sidebar-collapse control. D19: add `React.lazy` + Suspense
+(quiet skeleton) for heavy routes (notebook, flashcards, calendar, graph, materials, role pages) and report the
+before/after initial JS from `corepack pnpm --filter @vidya/web build`.
+
+## N1 — Notes blend (Notion × RemNote) · Sonnet
+Owns: `features/notebook/*`, `features/materials/MaterialPage.tsx`, the `NotesPage` function inside
+`features/student/StudentPages.tsx` (only that function), new `features/notebook/SlashMenu.tsx`,
+new `features/notebook/MakeCardSheet.tsx`.
+Do R5 #5 slash menu (only items that really work), the note half of #2 (header chip "N cards · M due" →
+`reviewHref({docId})`, hidden at 0), #7 card-from-selection in lesson notes/materials (cards land in the
+notebook store so C1's deck picks them up), and the notebook part of #8/D22 (remove Tags facet and toolbar
+"Add bullet", NewNoteChooser → two buttons: Notes / Handwritten). Typing `>>` or `::` in an outline row makes it a
+card (front before, back after) if not already supported — check outlineOps first.

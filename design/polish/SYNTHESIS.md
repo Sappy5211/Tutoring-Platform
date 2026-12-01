@@ -73,5 +73,25 @@ predictable and one tap away. Calm like Linear and Notion; feedback like Duoling
   progress, theme) persists to `localStorage` under `vidya:*` keys and survives reload. Show a quiet
   "Saved on this device" status — never claim cloud sync.
 
+## Pass 2 — the blend (operator, 1 Dec 2026)
+- **D18 Home is the dashboard.** Built from `.claude/skills/study-dashboard` (operator's chosen design): hero
+  "Due today", stat row, weekly minutes bars, Next up, Continue, Focus timer (swirl card), Needs attention,
+  mastery gauge. This is the ONE expressive screen; study surfaces stay calm. Accent = `--primary`.
+  Every number from real app state; the focus timer and finished sessions log real minutes.
+- **D19 No motion/react.** Initial JS is 183/200KB. Use the skill's CSS-only port recipe. Route-level
+  `React.lazy` code-splitting is allowed to reclaim budget.
+- **D20 Glass folders** (`.claude/skills/glass-folder`) for collection tops only: Learn chapters (chapter →
+  topics) and Cards decks (deck → cards). A persisted "Folders | List" toggle keeps the dense list.
+  One folder per row on phones (width ≤ 328); low-end devices get `art="none"`.
+- **D21 One loop: notes → cards → practice.** Cards made anywhere (outline `>>`/`::`/Make flashcard,
+  selection in lesson notes) land in one persisted deck (`vidya:cards:v1`) that review reads; review can be
+  scoped by topic (`?skill=`), note (`?doc=`) or deck (`?deck=`). Flashcards are secondary in India: no nav
+  item — reached from Home "Due today", Learn's Cards tab and topic/note chips — but the flip must be premium
+  (R5 §4: 420ms rotateY, perspective 1200px, backface hidden, reduced-motion 120ms fade).
+- **D22 Cuts (R5 §3, minus its Home cuts which D18 overrides):** `/app/syllabus` and `/app/tutor` redirect;
+  topic tabs render in-page content (no link-tabs); flashcard tool row → one "…" menu, Restart removed;
+  notebook Tags facet and toolbar "Add bullet" removed; NewNoteChooser → two buttons; role preview leaves the
+  palette (stays in account menu). Cloze cards deferred (needs a contracts change).
+
 ## Out of scope this pass
 Content quality (next pass), new dependencies (MathLive etc.), offline packs, backend, monetisation changes.
