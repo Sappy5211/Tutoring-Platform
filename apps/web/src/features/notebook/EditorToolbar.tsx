@@ -1,4 +1,4 @@
-import { ChevronDown, ListPlus, MoreHorizontal, Redo2, Sparkles, Undo2 } from "lucide-react";
+import { ChevronDown, MoreHorizontal, Redo2, Sparkles, Undo2 } from "lucide-react";
 import { Menu, MenuItem } from "@vidya/ui";
 import type { CardKind } from "./outlineOps";
 
@@ -16,16 +16,13 @@ const TOOLBAR_BTN = "inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap
   "text-[var(--muted)] hover:bg-[var(--surface-soft)] hover:text-[var(--ink)] transition-colors motion-reduce:transition-none cursor-pointer " +
   "disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-[var(--muted)]";
 
-export function EditorToolbar({ onAddBullet, onMakeCard, onUndo, onRedo, canUndo, canRedo }: {
-  onAddBullet: () => void; onMakeCard: (kind: CardKind) => void;
+export function EditorToolbar({ onMakeCard, onUndo, onRedo, canUndo, canRedo }: {
+  onMakeCard: (kind: CardKind) => void;
   onUndo: () => void; onRedo: () => void; canUndo: boolean; canRedo: boolean;
 }) {
   return (
     <div role="toolbar" aria-label="Edit note" className="mt-3 flex flex-wrap items-center gap-1 rounded-[12px] border border-[var(--line)] bg-[var(--surface)] p-1.5">
-      <button className={TOOLBAR_BTN} onClick={onAddBullet}>
-        <ListPlus size={16} aria-hidden /> Add bullet
-      </button>
-      <Menu label="Make flashcard" trigger={(open) => (
+      <div className="max-sm:hidden"><Menu label="Make flashcard" trigger={(open) => (
         <span className={cx(TOOLBAR_BTN, open && "bg-[var(--surface-soft)] text-[var(--ink)]")}>
           <Sparkles size={16} aria-hidden /> Make flashcard
           <ChevronDown size={11} aria-hidden className={cx("transition-transform motion-reduce:transition-none", open && "rotate-180")} />
@@ -40,7 +37,7 @@ export function EditorToolbar({ onAddBullet, onMakeCard, onUndo, onRedo, canUndo
             </span>
           </MenuItem>
         ))}
-      </Menu>
+      </Menu></div>
       <span className="ml-auto flex items-center gap-1">
         <button className={TOOLBAR_BTN} onClick={onUndo} disabled={!canUndo} aria-label="Undo"><Undo2 size={16} aria-hidden /> <span className="hidden sm:inline">Undo</span></button>
         <button className={TOOLBAR_BTN} onClick={onRedo} disabled={!canRedo} aria-label="Redo"><Redo2 size={16} aria-hidden /> <span className="hidden sm:inline">Redo</span></button>

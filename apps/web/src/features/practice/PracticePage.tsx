@@ -9,6 +9,7 @@ import { MathInput, sourceToLatex } from "@vidya/math-input";
 import type { AttemptEvent, Question } from "@vidya/contracts";
 import { Button, IconButton } from "@vidya/ui";
 import { services } from "../../lib/services";
+import { logStudy } from "../../lib/studyLog";
 import {
   filterBySkill, formatDuration, initialPracticeState, maxAttemptsFor, parseMode, practiceReducer, reasonFor,
   recordResult, summarise, weakestSkill, type QuestionResult,
@@ -93,6 +94,7 @@ export function PracticePage() {
   const next = () => {
     if (state.index + 1 >= questions.length) {
       saveFinished({ mode, skillId: filtered ? skillParam : null, finishedAt: new Date().toISOString(), results });
+      logStudy(results.reduce((t, r) => t + r.timeMs, 0) / 60000, "practice", { questions: results.length });
       clearActive();
       navigate(mode === "assessment" ? "/app/assessment/review" : `/app/practice/complete?mode=${mode}`);
     } else { setComment(""); setCommentState("idle"); setStepsOpen(false); dispatch({ type: "NEXT" }); }

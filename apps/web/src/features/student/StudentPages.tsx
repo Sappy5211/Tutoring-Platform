@@ -27,6 +27,7 @@ import {
   useSearchParams,
 } from "react-router-dom";
 import katex from "katex";
+import { MakeCardTool } from "../notebook/MakeCardSheet";
 import type {
   DashboardData,
   NoteDocument,
@@ -438,6 +439,7 @@ function writeBookmarks(ids: string[]) {
 
 export function NotesPage() {
   const note = useLoaderData() as NoteDocument;
+  const articleRef = useRef<HTMLElement>(null);
   const location = useLocation();
   const [bookmarked, setBookmarked] = useState(() => readBookmarks().includes(note.noteId));
   const [toast, setToast] = useState<string | null>(null);
@@ -502,7 +504,7 @@ export function NotesPage() {
           ))}
         </aside>
 
-        <article className="print-note rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-10">
+        <article ref={articleRef} className="print-note rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-10">
           <div className="grid gap-5">
             {note.content.map((block) => {
               const targeted = block.attrs.blockId === targetId;
@@ -573,6 +575,7 @@ export function NotesPage() {
       </div>
 
       {toast && <Toast message={toast} onClose={() => setToast(null)} />}
+      <MakeCardTool scopeRef={articleRef} source="note" title={note.title} docId={note.noteId} />
     </div>
   );
 }

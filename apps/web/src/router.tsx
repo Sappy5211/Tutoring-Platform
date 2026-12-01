@@ -1,37 +1,45 @@
+import { lazy, useEffect } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import type { UserRole } from "@vidya/contracts";
 import { Shell } from "./app/Shell";
 import { services } from "./lib/services";
 import { SurfacePage } from "./features/SurfacePage";
-import { GraphPage } from "./features/student/GraphPage";
 import { SignInPage } from "./features/auth/SignInPage";
-import { FlashcardReview } from "./features/flashcards/FlashcardReview";
-import { FolderPage } from "./features/notebook/FolderPage";
-import { HandwrittenPage } from "./features/notebook/HandwrittenPage";
-import { NotebookIndex } from "./features/notebook/NotebookIndex";
-import { NotebookPage } from "./features/notebook/NotebookPage";
-import { MaterialPage } from "./features/materials/MaterialPage";
 import { HomeDashboard } from "./features/home/HomeDashboard";
 import { LearnHub } from "./features/learn/LearnHub";
-import {
-  HomePage,
-  NotesPage,
-  SyllabusPage,
-  TopicPage,
-  TutorPage,
-} from "./features/student/StudentPages";
+import { NotesPage } from "./features/student/StudentPages";
+import { CardsPage } from "./features/learn/CardsPage";
+import { TopicPage } from "./features/learn/TopicPage";
 import {
   PracticeComplete,
   PracticePage,
 } from "./features/practice/PracticePage";
 import { NotFound, RouteError } from "./features/system/NotFound";
-import { CalendarPage } from "./features/calendar/CalendarPage";
-import {
-  AuthorEditorPage,
-  OnboardingPage,
-  ParentGoalPage,
-  TeacherDashboard,
-} from "./features/role/RolePages";
+
+// Heavy routes load on demand (D19) so the initial bundle stays small; <Suspense> lives in the Shell.
+const lazyNamed = <M extends Record<string, unknown>, K extends keyof M>(load: () => Promise<M>, name: K) =>
+  lazy(async () => ({ default: (await load())[name] as React.ComponentType }));
+const GraphPage = lazyNamed(() => import("./features/student/GraphPage"), "GraphPage");
+const FlashcardReview = lazyNamed(() => import("./features/flashcards/FlashcardReview"), "FlashcardReview");
+const FolderPage = lazyNamed(() => import("./features/notebook/FolderPage"), "FolderPage");
+const HandwrittenPage = lazyNamed(() => import("./features/notebook/HandwrittenPage"), "HandwrittenPage");
+const NotebookIndex = lazyNamed(() => import("./features/notebook/NotebookIndex"), "NotebookIndex");
+const NotebookPage = lazyNamed(() => import("./features/notebook/NotebookPage"), "NotebookPage");
+const MaterialPage = lazyNamed(() => import("./features/materials/MaterialPage"), "MaterialPage");
+const CalendarPage = lazyNamed(() => import("./features/calendar/CalendarPage"), "CalendarPage");
+const OnboardingPage = lazyNamed(() => import("./features/role/RolePages"), "OnboardingPage");
+const ParentGoalPage = lazyNamed(() => import("./features/role/RolePages"), "ParentGoalPage");
+const TeacherDashboard = lazyNamed(() => import("./features/role/RolePages"), "TeacherDashboard");
+const AuthorEditorPage = lazyNamed(() => import("./features/role/RolePages"), "AuthorEditorPage");
+
+/** `/app/tutor` is gone: one Ask surface (D5). Land on Learn and open the Ask drawer. */
+function OpenAsk() {
+  useEffect(() => {
+    const id = window.setTimeout(() => window.dispatchEvent(new Event("vidya:open-ai")), 0);
+    return () => window.clearTimeout(id);
+  }, []);
+  return <Navigate to="/app/learn" replace />;
+}
 
 const surface = (id: string, role: UserRole) => async () =>
   services.repository.getSurface(id, role);
@@ -56,11 +64,8 @@ export const router = createBrowserRouter([
       // it rather than from the nav (design/IA_RESTRUCTURE.md). The old routes
       // stay resolvable so nothing that links to them breaks.
       { path: "/app/learn", element: <LearnHub /> },
-      {
-        path: "/app/syllabus",
-        element: <SyllabusPage />,
-        loader: () => services.repository.getCurriculum(),
-      },
+      { path: "/app/cards", element: <CardsPage /> },
+      { path: "/app/syllabus", element: <Navigate to="/app/learn" replace /> },
       {
         path: "/app/topic/:skillId",
         element: <TopicPage />,
@@ -106,7 +111,7 @@ export const router = createBrowserRouter([
         loader: surface("diagnostic", "student"),
       },
       { path: "/app/flashcards", element: <FlashcardReview /> },
-      { path: "/app/tutor", element: <TutorPage /> },
+      { path: "/app/tutor", element: <OpenAsk /> },
       { path: "/app/graph", element: <GraphPage /> },
       {
         path: "/app/progress",

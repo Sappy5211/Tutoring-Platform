@@ -2,11 +2,12 @@ import { Link } from "react-router-dom";
 
 const ITEMS = [
   { key: "syllabus", label: "Syllabus", to: "/app/learn" },
+  { key: "cards", label: "Cards", to: "/app/cards" },
   { key: "notes", label: "My notes", to: "/app/notebook" },
 ] as const;
 
-/** Header switch shared by Learn (Syllabus) and the notebook index (My notes). */
-export function LearnTabs({ active }: { active: "syllabus" | "notes" }) {
+/** Header switch shared by Learn (Syllabus), Cards and the notebook index (My notes). */
+export function LearnTabs({ active }: { active: "syllabus" | "cards" | "notes" }) {
   return (
     <nav
       aria-label="Learn sections"

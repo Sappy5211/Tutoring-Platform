@@ -10,6 +10,9 @@ const KEY = "vidya:notebook:v1";
 export const COURSE_DOC_ID = "d-fractions";
 export const COURSE_DOC_TITLE = "Equivalent fractions";
 
+/** Cards made from selected lesson text live in this one note of the student's own. */
+export const LESSONS_DOC_ID = "own-from-lessons";
+
 export interface OwnNote {
   docId: string;
   title: string;
@@ -54,6 +57,8 @@ interface NotebookState extends Persisted {
   deleteNote: (docId: string) => void;
   restoreTrash: () => void;
   clearTrash: () => void;
+  /** Saves a card made from lesson text into the "From lessons" note, creating it on first use. */
+  addLessonCard: (front: string, back: string) => string;
   adoptLegacy: (legacy: { noteId: string; title: string; createdAt: string; cards: { front: string; back: string }[] }[]) => void;
 }
 
@@ -96,6 +101,23 @@ export const useNotebookStore = create<NotebookState>((set, get) => {
       set({ trash: null });
     },
     clearTrash: () => set({ trash: null }),
+    addLessonCard: (front, back) => {
+      const now = new Date().toISOString();
+      const existing = get().notes.find((n) => n.docId === LESSONS_DOC_ID);
+      const base = existing?.nodes ?? [];
+      const card: OutlineNode = {
+        ...blankNode(LESSONS_DOC_ID, null, base.filter((n) => n.parentId === null).length),
+        text: front.trim(), answer: back.trim(), cardTrigger: "forward",
+      };
+      // The note starts as one blank row; the first card replaces it.
+      const kept = base.filter((n) => n.text !== "" || n.cardTrigger !== null);
+      const nodes = [...kept, { ...card, order: kept.filter((n) => n.parentId === null).length }];
+      const note: OwnNote = existing
+        ? { ...existing, nodes, updatedAt: now }
+        : { docId: LESSONS_DOC_ID, title: "From lessons", createdAt: now, updatedAt: now, nodes };
+      persist({ notes: existing ? get().notes.map((n) => (n.docId === LESSONS_DOC_ID ? note : n)) : [note, ...get().notes] });
+      return card.nodeId;
+    },
     adoptLegacy: (legacy) => {
       const known = new Set(get().notes.map((n) => n.docId));
       const fresh = legacy.filter((l) => !known.has(l.noteId));

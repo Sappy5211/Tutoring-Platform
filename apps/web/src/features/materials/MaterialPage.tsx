@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import { useCallback, useEffect, useRef } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import { MakeCardTool } from "../notebook/MakeCardSheet";
 import { STITCH_MATERIALS } from "./data";
 
 export function MaterialPage() {
@@ -158,6 +159,7 @@ export function MaterialPage() {
         src={material.source}
         title={`${material.title} — original Google Stitch lesson`}
       />
+      <MakeCardTool source="lesson" title={material.title} docId={material.id} getDoc={() => frameRef.current?.contentDocument ?? null} getFrame={() => frameRef.current} />
     </div>
   );
 }

@@ -15,6 +15,7 @@ import {
   COURSE_DOC_ID, COURSE_DOC_TITLE, courseNodesFor, listHandwritten, useNotebookStore,
 } from "./notebookStore";
 import { addAfter, makeCard, type CardKind } from "./outlineOps";
+import { cardCount, dueCount, reviewHref, useDeck } from "../flashcards/deck";
 import { Outliner, type FocusReq } from "./Outliner";
 import { ActionToast, ConfirmDialog, Sheet } from "./Sheet";
 import { useOutlineHistory } from "./useOutlineHistory";
@@ -180,11 +181,10 @@ function Editor({ docId, nodes, title, isOwn }: { docId: string; nodes: OutlineN
   const askFocus = (id: string, field: "q" | "a" = "q") => setFocus({ id, field, seq: Date.now() });
   const currentId = activeId && nodes.some((n) => n.nodeId === activeId) ? activeId : null;
 
-  const addBullet = () => {
-    const { nodes: next, id } = addAfter(nodes, currentId, docId);
-    commit(next);
-    askFocus(id);
-  };
+  // Subscribing to the deck re-renders the chip when cards are rated or added.
+  useDeck();
+  const deckCards = cardCount({ docId });
+  const due = deckCards > 0 ? dueCount({ docId }) : 0;
   const makeCardNow = (kind: CardKind) => {
     let base = nodes;
     let id = currentId;
@@ -202,13 +202,13 @@ function Editor({ docId, nodes, title, isOwn }: { docId: string; nodes: OutlineN
   const menuItems: DocMenuItem[] = [
     { id: "undo", label: "Undo", shortcut: "Ctrl Z", disabled: !canUndo },
     { id: "tutor", label: "Ask VIDYA about this page" },
-    { id: "cards", label: "Review flashcards" },
+    ...(cards.length > 0 ? [{ id: "cards", label: "Review flashcards" }] : []),
     ...(isOwn ? [{ id: "delete", label: "Delete note", danger: true }] : []),
   ];
   const onMenu = (id: string) => {
     if (id === "undo") doUndo();
     else if (id === "tutor") window.dispatchEvent(new Event("vidya:open-ai"));
-    else if (id === "cards") navigate("/app/flashcards");
+    else if (id === "cards") navigate(reviewHref({ docId }));
     else if (id === "delete") setConfirmDelete(true);
   };
 
@@ -267,7 +267,17 @@ function Editor({ docId, nodes, title, isOwn }: { docId: string; nodes: OutlineN
             )}
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <Chip tone="primary">{cards.length} {cards.length === 1 ? "card" : "cards"}</Chip>
+            {deckCards > 0 && (
+              <Link
+                to={reviewHref({ docId })}
+                aria-label={`${deckCards} ${deckCards === 1 ? "card" : "cards"}, ${due} due. Review this note's cards`}
+                className="inline-flex min-h-11 items-center rounded-[10px] px-1 sm:min-h-8 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--primary)]"
+              >
+                <span className="rounded-full bg-[var(--surface-soft)] px-2.5 py-1 text-[12px] font-semibold tabular-nums text-[var(--ink-soft)] hover:bg-[var(--surface-strong)]">
+                  {deckCards} {deckCards === 1 ? "card" : "cards"} · {due} due
+                </span>
+              </Link>
+            )}
             {aiPending > 0 && (
               <Chip tone="neutral"><Sparkles size={11} aria-hidden /> {aiPending} AI draft{aiPending === 1 ? "" : "s"} to review</Chip>
             )}
@@ -294,7 +304,7 @@ function Editor({ docId, nodes, title, isOwn }: { docId: string; nodes: OutlineN
             {!hintGone && cards.length === 0 && (
               <p className="mt-4 flex items-start gap-2 rounded-[10px] bg-[var(--surface-soft)] px-3 py-2 text-[13px] text-[var(--ink-soft)]">
                 <span className="min-w-0 flex-1">
-                  Tip: type <kbd className="rounded-[4px] border border-[var(--line-strong)] bg-[var(--surface)] px-1 text-[12px] font-semibold">--</kbd> at the end of a line to turn it into a flashcard.
+                  Tip: type <kbd className="rounded-[4px] border border-[var(--line-strong)] bg-[var(--surface)] px-1 text-[12px] font-semibold">/</kbd> for options, or end a line with <kbd className="rounded-[4px] border border-[var(--line-strong)] bg-[var(--surface)] px-1 text-[12px] font-semibold">&gt;&gt;</kbd> to make it a flashcard.
                 </span>
                 <button onClick={dismissHint} aria-label="Dismiss tip" className="grid size-8 shrink-0 place-items-center rounded-[6px] text-[var(--muted)] hover:bg-[var(--surface-strong)] cursor-pointer">
                   <X size={14} aria-hidden />
@@ -315,11 +325,11 @@ function Editor({ docId, nodes, title, isOwn }: { docId: string; nodes: OutlineN
                 nodes={nodes} onChange={commit} docId={docId}
                 focus={focus} onFocus={setFocus} onActiveRow={setActiveId}
                 onRowDeleted={(n) => setUndoToast(n > 1 ? `Deleted ${n} rows` : "Row deleted")}
-                firstPlaceholder="Start typing, or end a line with -- to make a flashcard"
+                firstPlaceholder="Start typing, / for options, or end a line with >> for a flashcard"
               />
             </Card>
             <EditorToolbar
-              onAddBullet={addBullet} onMakeCard={makeCardNow}
+              onMakeCard={makeCardNow}
               onUndo={doUndo} onRedo={redo} canUndo={canUndo} canRedo={canRedo}
             />
           </>
@@ -329,7 +339,7 @@ function Editor({ docId, nodes, title, isOwn }: { docId: string; nodes: OutlineN
           <Card className="mt-4 grid gap-1 p-3">
             {cards.length === 0 ? (
               <p className="p-3 text-[14px] text-[var(--muted)]">
-                No flashcards on this page yet. End a line with <kbd className="rounded-[4px] border border-[var(--line-strong)] bg-[var(--surface-soft)] px-1 text-[12px] font-semibold">--</kbd> to make one.
+                No flashcards on this page yet. End a line with <kbd className="rounded-[4px] border border-[var(--line-strong)] bg-[var(--surface-soft)] px-1 text-[12px] font-semibold">&gt;&gt;</kbd> to make one.
               </p>
             ) : cards.map((card) => (
               <article key={card.nodeId} className="flex items-start gap-3 rounded-[10px] px-3 py-2.5 hover:bg-[var(--surface-soft)]">
@@ -343,8 +353,8 @@ function Editor({ docId, nodes, title, isOwn }: { docId: string; nodes: OutlineN
                 {card.aiDrafted && <Chip tone="neutral"><Sparkles size={11} aria-hidden /> AI draft</Chip>}
               </article>
             ))}
-            <Link to="/app/flashcards" className="inline-flex min-h-11 items-center justify-self-start px-3 text-[13px] font-semibold text-[var(--primary)] hover:underline">
-              Open flashcards →
+            <Link to={reviewHref({ docId })} className="inline-flex min-h-11 items-center justify-self-start px-3 text-[13px] font-semibold text-[var(--primary)] hover:underline">
+              Review these cards →
             </Link>
           </Card>
         )}

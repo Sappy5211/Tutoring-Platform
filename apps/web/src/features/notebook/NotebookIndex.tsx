@@ -1,6 +1,6 @@
 import {
   ChevronDown, ChevronRight, Clock, FileText, FolderClosed, FolderOpen, Layers, MoreHorizontal,
-  PenLine, Plus, Search, Tag, X,
+  PenLine, Plus, Search, X,
 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -16,7 +16,7 @@ import { LearnTabs } from "../learn/LearnTabs";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 
-type Facet = "all" | "documents" | "folders" | "tags" | "cards";
+type Facet = "all" | "documents" | "folders" | "cards";
 type Sort = "newest" | "oldest" | "az";
 
 const SORT_LABEL: Record<Sort, string> = { newest: "Newest first", oldest: "Oldest first", az: "A–Z" };
@@ -98,7 +98,6 @@ export function NotebookIndex() {
     all: allDocs.length + FOLDERS.length,
     documents: allDocs.length,
     folders: FOLDERS.length,
-    tags: new Set(allDocs.flatMap((d) => d.tags)).size,
     cards: allDocs.reduce((sum, d) => sum + d.cardCount, 0),
   }), [allDocs]);
 
@@ -106,14 +105,12 @@ export function NotebookIndex() {
     { id: "all", label: "All", icon: Layers },
     { id: "documents", label: "Documents", icon: FileText },
     { id: "folders", label: "Folders", icon: FolderClosed },
-    { id: "tags", label: "Tags", icon: Tag },
     { id: "cards", label: "Flashcards", icon: Layers },
   ];
 
   const rows = useMemo(() => {
     let list = allDocs.filter((doc) => {
       if (facet === "folders") return false;
-      if (facet === "tags" && doc.tags.length === 0) return false;
       if (facet === "cards" && doc.cardCount === 0) return false;
       if (query) {
         const q = query.toLowerCase();

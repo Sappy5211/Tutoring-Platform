@@ -1,10 +1,11 @@
 import katex from "katex";
 import { ArrowDown, ArrowLeftRight, ArrowRight, ChevronRight, LineChart, Sparkles, Trash2, Undo2 } from "lucide-react";
-import { forwardRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type TextareaHTMLAttributes } from "react";
+import { forwardRef, useCallback, useId, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type TextareaHTMLAttributes } from "react";
 import type { AnswerLayout, CardTrigger, OutlineNode } from "@vidya/contracts";
 import { Menu, MenuItem, revealOnHover } from "@vidya/ui";
 import { suggestAnswer } from "./data";
 import { addAfter, indentRow, makeCard, normalise, removeRow, removeSubtree, unCard, visibleOrder } from "./outlineOps";
+import { filterSlash, SlashMenu, slashOptionId, type SlashItem } from "./SlashMenu";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 
@@ -13,7 +14,12 @@ const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boo
  *  RemNote's `==`, so a line reading "a -- b" never gets caught mid-arrow. */
 const TRIGGERS: [string, CardTrigger][] = [
   ["<->", "both"], ["<>", "both"], ["--", "forward"], ["->", "forward"], ["<-", "reverse"],
+  // RemNote's own spellings: `>>` is question-then-answer, `::` is a two-way term.
+  [">>", "forward"], ["::", "both"],
 ];
+
+/** `/` plus up to 20 letters or spaces, and nothing else on the row. */
+const SLASH_RE = /^\/([a-z0-9 ]{0,20})$/i;
 
 const ARROW: Record<CardTrigger, typeof ArrowRight> = {
   forward: ArrowRight, reverse: ArrowRight, both: ArrowLeftRight,
@@ -100,6 +106,11 @@ export function Outliner({ nodes, onChange, docId, focus, onFocus, onActiveRow, 
   firstPlaceholder?: string;
 }) {
   const [suggestion, setSuggestion] = useState<{ nodeId: string; text: string } | null>(null);
+  const [slashIndex, setSlashIndex] = useState(0);
+  /** The row text Esc was pressed on: the menu stays shut until that text changes. */
+  const [slashDismissed, setSlashDismissed] = useState<{ nodeId: string; text: string } | null>(null);
+  const [slashRowId, setSlashRowId] = useState<string | null>(null);
+  const slashListId = useId();
   const qRefs = useRef<Record<string, HTMLTextAreaElement | null>>({});
   const aRefs = useRef<Record<string, HTMLTextAreaElement | null>>({});
   const seq = useRef(1000);
@@ -126,6 +137,13 @@ export function Outliner({ nodes, onChange, docId, focus, onFocus, onActiveRow, 
     return map;
   }, [nodes]);
 
+  const slashNode = slashRowId ? nodes.find((n) => n.nodeId === slashRowId) ?? null : null;
+  const slashMatch = slashNode && !slashNode.cardTrigger ? SLASH_RE.exec(slashNode.text) : null;
+  const slashItems = slashMatch ? filterSlash(slashMatch[1] ?? "") : [];
+  const slashOpen = Boolean(slashNode && slashMatch && slashItems.length > 0
+    && !(slashDismissed && slashDismissed.nodeId === slashNode.nodeId && slashDismissed.text === slashNode.text));
+  const slashActive = Math.min(slashIndex, Math.max(slashItems.length - 1, 0));
+
   const emit = useCallback((next: OutlineNode[]) => onChange(normalise(next)), [onChange]);
 
   const patch = useCallback((nodeId: string, changes: Partial<OutlineNode>) => {
@@ -147,8 +165,28 @@ export function Outliner({ nodes, onChange, docId, focus, onFocus, onActiveRow, 
         return;
       }
     }
+    setSlashRowId(node.cardTrigger ? null : node.nodeId);
+    setSlashDismissed(null);
+    setSlashIndex(0);
     patch(node.nodeId, { text: value.replace(/\n/g, " ") });
   }, [patch, ask]);
+
+  /** Inserts the chosen item: one onChange, so Ctrl+Z undoes it in one step. */
+  const pickSlash = (node: OutlineNode, item: SlashItem) => {
+    setSlashRowId(null);
+    const cleared = nodes.map((n) => (n.nodeId === node.nodeId ? { ...n, text: "" } : n));
+    if (item.id === "heading") {
+      let next = cleared;
+      for (let guard = 0; guard < 8 && next.find((n) => n.nodeId === node.nodeId)?.parentId; guard++) {
+        next = indentRow(next, node.nodeId, -1);
+      }
+      onChange(next);
+      ask(node.nodeId);
+      return;
+    }
+    onChange(makeCard(cleared, node.nodeId, item.id));
+    ask(node.nodeId, "q");
+  };
 
   const addSibling = useCallback((node: OutlineNode) => {
     const { nodes: next, id } = addAfter(nodes, node.nodeId, docId);
@@ -173,6 +211,26 @@ export function Outliner({ nodes, onChange, docId, focus, onFocus, onActiveRow, 
 
   const onQuestionKey = (node: OutlineNode, e: KeyboardEvent<HTMLTextAreaElement>) => {
     const isCard = node.cardTrigger !== null;
+    if (slashOpen && slashNode?.nodeId === node.nodeId) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        const n = slashItems.length;
+        setSlashIndex((slashActive + (e.key === "ArrowDown" ? 1 : n - 1)) % n);
+        return;
+      }
+      if (e.key === "Enter" || e.key === "Tab") {
+        e.preventDefault();
+        const item = slashItems[slashActive];
+        if (item) pickSlash(node, item);
+        return;
+      }
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        setSlashDismissed({ nodeId: node.nodeId, text: node.text });
+        return;
+      }
+    }
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       if (node.text === "" && !isCard) {
@@ -232,11 +290,16 @@ export function Outliner({ nodes, onChange, docId, focus, onFocus, onActiveRow, 
               <AutoText
                 ref={(el) => { qRefs.current[node.nodeId] = el; }}
                 value={node.text}
-                placeholder={isFirst && firstPlaceholder ? firstPlaceholder : depth === 0 ? "Heading or idea…" : "Type a point, or end with -- to make a flashcard"}
+                placeholder={isFirst && firstPlaceholder ? firstPlaceholder : depth === 0 ? "Heading or idea…" : "Type a point, / for options, or end with >> for a flashcard"}
                 onChange={(e) => handleText(node, e.target.value)}
                 onFocus={() => onActiveRow(node.nodeId)}
+                onBlur={() => setSlashRowId((id) => (id === node.nodeId ? null : id))}
                 onKeyDown={(e) => onQuestionKey(node, e)}
                 aria-label={isCard ? "Card question" : "Bullet"}
+                {...(slashOpen && slashNode?.nodeId === node.nodeId ? {
+                  role: "combobox", "aria-expanded": true, "aria-controls": slashListId,
+                  "aria-activedescendant": slashItems[slashActive] ? slashOptionId(slashListId, slashItems[slashActive]!.id) : undefined,
+                } : {})}
                 className={cx(
                   "min-h-11 w-full min-w-0 resize-none overflow-hidden bg-transparent px-1.5 py-2.5 text-[15px] leading-5 text-[var(--ink)] placeholder:text-[var(--faint)] sm:min-h-0 sm:py-[7px] sm:text-[14px]",
                   isCard && node.answerLayout === "inline" && "sm:flex-1",
@@ -347,5 +410,15 @@ export function Outliner({ nodes, onChange, docId, focus, onFocus, onActiveRow, 
       );
     });
 
-  return <ul className="grid gap-px">{render(null, 0)}</ul>;
+  return (
+    <>
+      <ul className="grid gap-px">{render(null, 0)}</ul>
+      {slashOpen && slashNode && qRefs.current[slashNode.nodeId] && (
+        <SlashMenu
+          anchor={qRefs.current[slashNode.nodeId]!} items={slashItems} active={slashActive} listId={slashListId}
+          onHover={setSlashIndex} onPick={(item) => pickSlash(slashNode, item)}
+        />
+      )}
+    </>
+  );
 }

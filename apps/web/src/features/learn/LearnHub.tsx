@@ -1,9 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import type { DashboardData, NoteDocument, Question, TopicSummary } from "@vidya/contracts";
 import { BAND_LABEL, Button, EmptyState, Skeleton, bandFor } from "@vidya/ui";
+import GlassFolder from "../../components/GlassFolder";
+import type { FolderFile } from "../../components/GlassFolder";
 import { LearnTabs } from "./LearnTabs";
+import { ViewToggle, folderRecipes, folderWidth, useGlassTone, useLowPower, useViewMode, useWidth } from "./folderKit";
 import { services } from "../../lib/services";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
@@ -46,6 +49,11 @@ export function LearnHub() {
   const [data, setData] = useState<HubData | null>(null);
   const [failed, setFailed] = useState(false);
   const [openChapters, setOpenChapters] = useState<Set<string> | null>(null);
+  const [view, setView] = useViewMode("vidya:view:learn");
+  const tone = useGlassTone();
+  const lowPower = useLowPower();
+  const [gridRef, gridWidth] = useWidth<HTMLDivElement>();
+  const recipes = useMemo(() => folderRecipes(tone), [tone]);
 
   useEffect(() => {
     let alive = true;
@@ -138,9 +146,57 @@ export function LearnHub() {
         </div>
       </section>
 
-      <section aria-label="Syllabus" className="grid gap-2">
+      <section aria-label="Syllabus" className="grid gap-3">
+        {chapters.length > 0 && (
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-[18px] font-bold text-[var(--ink)]">Chapters</h2>
+            <ViewToggle mode={view} onChange={setView} />
+          </div>
+        )}
         {chapters.length === 0 ? (
           <EmptyState title="No chapters yet" body="Chapters appear here once they are added." />
+        ) : view === "folders" ? (
+          <div
+            ref={gridRef}
+            className="grid justify-items-start gap-x-6 gap-y-10 pt-10"
+            style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${folderWidth(gridWidth)}px, 1fr))` }}
+          >
+            {gridWidth > 0 &&
+              chapters.map((chapter, index) => {
+                const files: FolderFile[] = chapter.topics.map((t) => ({
+                  name: t.skill.title,
+                  meta: `${t.mastery}% \u00b7 ${waitingOn(t)}`,
+                }));
+                const avg = chapter.topics.length
+                  ? Math.round(chapter.topics.reduce((sum, t) => sum + t.mastery, 0) / chapter.topics.length)
+                  : 0;
+                const weakest = [...chapter.topics].sort((a, b) => a.mastery - b.mastery)[0];
+                const first = chapter.topics[0];
+                return (
+                  <GlassFolder
+                    key={`${chapter.id}-${tone}`}
+                    label={chapter.title}
+                    meta={`${chapter.topics.length} topics \u00b7 ${avg}%`}
+                    files={files}
+                    action="more"
+                    menu={[
+                      ...(first ? [{ label: "Open first topic", onSelect: () => navigate(`/app/topic/${first.skill.id}`) }] : []),
+                      ...(weakest ? [{ label: "Practise chapter", onSelect: () => navigate(`/app/practice?skill=${weakest.skill.id}`) }] : []),
+                    ]}
+                    onFileSelect={(_, i) => {
+                      const topic = chapter.topics[i];
+                      if (topic) navigate(`/app/topic/${topic.skill.id}`);
+                    }}
+                    width={folderWidth(gridWidth)}
+                    tone={tone}
+                    art={lowPower ? "none" : recipes[index % recipes.length]}
+                    seed={index + 1}
+                    appear
+                    appearDelay={Math.min(index, 5) * 80}
+                  />
+                );
+              })}
+          </div>
         ) : (
           chapters.map((chapter, chapterIndex) => {
             const isOpen = open.has(chapter.id);

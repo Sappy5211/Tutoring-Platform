@@ -1,34 +1,21 @@
 import katex from "katex";
-import { EyeOff, HelpCircle, RotateCcw, Sparkles, X } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import type { CardState, Flashcard, ReviewRating } from "@vidya/contracts";
-import { Button, Card } from "@vidya/ui";
+import { EyeOff, HelpCircle, MoreHorizontal, Sparkles, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import type { CardState, ReviewRating } from "@vidya/contracts";
+import { Button, Menu, MenuItem } from "@vidya/ui";
+import { logStudy } from "../../lib/studyLog";
+import { services } from "../../lib/services";
+import { COURSE_DOC_ID, COURSE_DOC_TITLE, useNotebookStore } from "../notebook/notebookStore";
 import {
-  applyRating, endOfDay, isBuried, isDue, LEECH_THRESHOLD, newCardState, previewIntervals,
-} from "./scheduler";
+  buildQueue, deriveCards, matchesFilter, nextDue, reviewHref, stateOf, useDeck,
+  type DeckCard, type DeckFilter,
+} from "./deck";
+import { applyRating, endOfDay, humanise, LEECH_THRESHOLD, previewIntervals } from "./scheduler";
+import { useSwipe } from "./useSwipe";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 
-/** Mock deck. Real cards arrive from the repository at P3.5; the shapes are the
- *  contract types so swapping the source is a data change, not a rewrite. */
-const DECK: Flashcard[] = [
-  { flashcardId: "travellers-1", type: "basic", deck: "mastery", direction: "forward", enabled: true,
-    front: "What is the new place value that comes just after Thousands?", back: "Ten-Thousands (TTh)", sourceBlockId: "travellers-place-value", skillIds: ["s-large-numbers"], status: "published" },
-  { flashcardId: "travellers-2", type: "basic", deck: "mastery", direction: "forward", enabled: true,
-    front: "How do you read the number 82,045 in words?", back: "Eighty-two thousand, forty-five. (Don't say ‘zero hundred’!)", sourceBlockId: "travellers-reading", skillIds: ["s-large-numbers"], status: "published" },
-  { flashcardId: "travellers-3", type: "concept", deck: "mastery", direction: "forward", enabled: true,
-    front: "Which number is larger: 12,500 or 9,999? Why?", back: "12,500. A number with 5 digits is always larger than a number with 4 digits.", sourceBlockId: "travellers-comparing", skillIds: ["s-comparing-numbers"], status: "published" },
-  { flashcardId: "travellers-4", type: "basic", deck: "mastery", direction: "forward", enabled: true,
-    front: "What is the smallest 5-digit number you can make using 0, 5, 8, 2, 9?", back: "20,589. Watch out for the Zero Trap: you can never put 0 first!", sourceBlockId: "travellers-forming", skillIds: ["s-forming-numbers"], status: "published" },
-  { flashcardId: "travellers-5", type: "basic", deck: "mastery", direction: "forward", enabled: true,
-    front: "Round 14,620 to the nearest thousand.", back: "15,000. The neighbour digit is 6, so round 14 thousand up to 15 thousand.", sourceBlockId: "travellers-rounding", skillIds: ["s-rounding"], status: "published" },
-  { flashcardId: "travellers-6", type: "basic", deck: "mastery", direction: "forward", enabled: true,
-    front: "If 60 people travel in boats that hold 15 people each, how many boats are needed?", back: "Use division: 60 ÷ 15 = 4 boats.", sourceBlockId: "travellers-division", skillIds: ["s-division"], status: "published" },
-];
-
-/** Matches the pattern already used in PracticePage and the notes reader.
- *  KaTeX is loaded for the whole app, so this costs nothing extra here. */
 function MathDisplay({ value }: { value: string }) {
   return <span className="math-render" dangerouslySetInnerHTML={{
     __html: katex.renderToString(value, { throwOnError: false, displayMode: true }),
@@ -38,41 +25,135 @@ function MathDisplay({ value }: { value: string }) {
 /** Rating labels stay ink-coloured: the interval preview and the 1-4 key carry the
  *  meaning, so colour is never the only signal and the screen stays near-monochrome. */
 const RATINGS: { rating: ReviewRating; label: string }[] = [
-  { rating: 1, label: "Again" },
-  { rating: 2, label: "Hard" },
-  { rating: 3, label: "Good" },
-  { rating: 4, label: "Easy" },
+  { rating: 1, label: "Again" }, { rating: 2, label: "Hard" }, { rating: 3, label: "Good" }, { rating: 4, label: "Easy" },
 ];
+const LABEL: Record<ReviewRating, string> = { 1: "Again", 2: "Hard", 3: "Good", 4: "Easy" };
 
-const toolButtonClass = "inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[10px] border border-transparent bg-transparent px-2.5 text-[13px] font-medium text-[var(--muted)] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--surface-soft)] hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]";
+/** Hold the chosen button for a beat (R5 §4) before the card leaves. */
+const CHOSEN_HOLD_MS = 90;
+const GHOST_MS = 200;
+/** Ignore a rating this soon after the reveal: a double-tap or a held Space must not rate by accident. */
+const REVEAL_GUARD_MS = 250;
+const LEARN_AHEAD_MIN = 20;
+const SNACK_MS = 6000;
+
+const inert = (on: boolean) => (on ? { inert: "" } : {});
+
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(() => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  useEffect(() => {
+    if (typeof matchMedia !== "function") return;
+    const mq = matchMedia("(prefers-reduced-motion: reduce)");
+    const on = () => setReduced(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return reduced;
+}
+
+/** The two faces. Both are always in the DOM; the hidden one is `inert` + aria-hidden
+ *  so it is neither focusable nor read out. */
+function Faces({ card, showBack, peeking, onShowAnswer, onShowQuestion }: {
+  card: DeckCard; showBack: boolean; peeking?: boolean; onShowAnswer?: () => void; onShowQuestion?: () => void;
+}) {
+  return (
+    <div className="flip__inner">
+      <div className="flip__face flip__front" aria-hidden={showBack} {...inert(showBack)}>
+        <p className="flip__label">Question</p>
+        <p className="flip__q">{card.front}</p>
+        {peeking && onShowAnswer && (
+          <button type="button" className="flip__peek" onClick={onShowAnswer}>Back to answer <kbd className="ml-1 text-xs">F</kbd></button>
+        )}
+      </div>
+      <div className="flip__face flip__back" aria-hidden={!showBack} {...inert(!showBack)}>
+        <p className="flip__label">Answer</p>
+        {card.back && <p className="flip__a">{card.back}</p>}
+        {card.backLatex && <div className="flip__math"><MathDisplay value={card.backLatex} /></div>}
+        {onShowQuestion && (
+          <button type="button" className="flip__peek" onClick={onShowQuestion}>Show question <kbd className="ml-1 text-xs">F</kbd></button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+interface UndoEntry { patch: Record<string, CardState | undefined>; cardId: string; rating?: ReviewRating }
+interface Leaving { card: DeckCard; dir: 1 | -1; fromX: number; fromR: number; id: number }
+
+type CurriculumLike = Array<{ chapters: Array<{ topics: Array<{ skill: { id: string; title: string } }> }> }>;
 
 export function FlashcardReview() {
-  const [states, setStates] = useState<Record<string, CardState>>(() =>
-    Object.fromEntries(DECK.map((c) => [c.flashcardId, newCardState("student-demo", c.flashcardId)])));
+  const [params] = useSearchParams();
+  const filter: DeckFilter = useMemo(() => ({
+    skillId: params.get("skill") || undefined,
+    docId: params.get("doc") || undefined,
+    deckId: params.get("deck") || undefined,
+  }), [params]);
+  const scopedBy = Boolean(filter.skillId || filter.docId || filter.deckId);
+  const reduced = useReducedMotion();
+
+  const notes = useNotebookStore((s) => s.notes);
+  const courseNodes = useNotebookStore((s) => s.courseNodes);
+  const states = useDeck((s) => s.states);
+  const allCards = useMemo(() => deriveCards({ notes, courseNodes }), [notes, courseNodes]);
+  const scoped = useMemo(() => allCards.filter((c) => matchesFilter(c, filter)), [allCards, filter]);
+
+  // Label for "Nothing due for <topic>": notes and decks are known locally; a topic
+  // title comes from the curriculum.
+  const [skillTitle, setSkillTitle] = useState<string | null>(null);
+  useEffect(() => {
+    setSkillTitle(null);
+    if (!filter.skillId) return;
+    let alive = true;
+    services.repository.getCurriculum().then((curriculum) => {
+      if (!alive) return;
+      for (const g of curriculum as unknown as CurriculumLike) for (const ch of g.chapters) for (const t of ch.topics)
+        if (t.skill.id === filter.skillId) { setSkillTitle(t.skill.title); return; }
+    }).catch(() => { /* the label just stays generic */ });
+    return () => { alive = false; };
+  }, [filter.skillId]);
+  const scopeLabel = useMemo(() => {
+    const docId = filter.docId ?? (filter.deckId?.startsWith("note:") ? filter.deckId.slice(5) : undefined);
+    if (docId) return notes.find((n) => n.docId === docId)?.title ?? (docId === COURSE_DOC_ID ? COURSE_DOC_TITLE : "this note");
+    if (filter.deckId === "sample") return "Sample cards";
+    if (filter.skillId) return skillTitle ?? "this topic";
+    return null;
+  }, [filter, notes, skillTitle]);
+
   const [revealed, setRevealed] = useState(false);
+  const [peek, setPeek] = useState(false);
   const [reviewed, setReviewed] = useState(0);
   const [again, setAgain] = useState(0);
+  const [serial, setSerial] = useState(0);
+  const [flips, setFlips] = useState(0);
+  const [chosen, setChosen] = useState<ReviewRating | null>(null);
+  const [leaving, setLeaving] = useState<Leaving | null>(null);
+  const [pinned, setPinned] = useState<string | null>(null);
+  const [snack, setSnack] = useState<{ text: string; id: number } | null>(null);
+  const undoStack = useRef<UndoEntry[]>([]);
+  const revealedAt = useRef(0);
+  const busy = useRef(false);
+  const reviewedRef = useRef(0);
+  const activeMs = useRef(0);
+  const lastTick = useRef(Date.now());
+  const logged = useRef(false);
+  const goodRef = useRef<HTMLButtonElement>(null);
+  const showRef = useRef<HTMLDivElement>(null);
+  const announce = useRef("");
 
   const now = new Date();
-  /** Sibling burying (P3 section 3): cards generated from the same note block are
-   *  near-duplicates of one idea. Without this a session becomes four versions of
-   *  the same question, which reads as a broken product. */
-  const queue = useMemo(
-    () => DECK.filter((c) => {
-      const s = states[c.flashcardId];
-      if (!s) return false;
-      // Buried/suspended/leech cards leave the queue whatever their phase. A new
-      // card can be buried too - checking phase first would let a buried sibling
-      // straight back in, which silently defeats the burying below.
-      if (s.suspended || s.isLeech || isBuried(s, now)) return false;
-      return s.phase === "new" || isDue(s, now);
-    }),
-    [states],
-  );
+  const queue = useMemo(() => {
+    const q = buildQueue(scoped, states, new Date(), LEARN_AHEAD_MIN);
+    const i = pinned ? q.findIndex((c) => c.flashcardId === pinned) : -1;
+    return i > 0 ? [q[i]!, ...q.slice(0, i), ...q.slice(i + 1)] : q;
+  }, [scoped, states, pinned]);
+  const card = queue[0];
+  const state = card ? stateOf(states, card.flashcardId) : undefined;
+  const previews = useMemo(() => (state ? previewIntervals(state, new Date()) : null), [state]);
   const counts = useMemo(() => {
     let newCards = 0, learning = 0, review = 0;
     for (const c of queue) {
-      const phase = states[c.flashcardId]?.phase;
+      const phase = stateOf(states, c.flashcardId).phase;
       if (phase === "new") newCards += 1;
       else if (phase === "learning" || phase === "relearning") learning += 1;
       else review += 1;
@@ -80,72 +161,192 @@ export function FlashcardReview() {
     return { newCards, learning, review };
   }, [queue, states]);
 
-  // Always the head of the queue. An index would drift: a rated or buried card
-  // leaves the queue, so incrementing an index skips the card that slid into its
-  // place. Found by testing - the count was right and the next card was wrong.
-  const card = queue[0];
-  const state = card ? states[card.flashcardId] : undefined;
-  const previews = useMemo(() => (state ? previewIntervals(state, now) : null), [state]);
+  const showBack = revealed && !peek;
 
-  const advance = useCallback((updater: (s: CardState) => CardState, buriedSiblings: string[] = []) => {
-    if (!card) return;
-    setStates((prev) => {
-      const next = { ...prev };
-      const current = prev[card.flashcardId];
-      if (current) next[card.flashcardId] = updater(current);
-      for (const id of buriedSiblings) {
-        const sib = prev[id];
-        if (sib) next[id] = { ...sib, buriedUntil: endOfDay(now) };
+  /* --------------------------------------------------------------- actions */
+  const reveal = useCallback(() => {
+    if (!card || revealed) return;
+    revealedAt.current = Date.now();
+    setRevealed(true); setPeek(false); setFlips((n) => n + 1);
+  }, [card, revealed]);
+
+  const togglePeek = useCallback(() => {
+    if (!revealed) return;
+    setPeek((p) => !p); setFlips((n) => n + 1);
+  }, [revealed]);
+
+  const pushUndo = (entry: UndoEntry, text: string) => {
+    undoStack.current = [...undoStack.current.slice(-19), entry];
+    setSnack({ text, id: Date.now() });
+  };
+
+  const settle = useCallback((resetFlip = true) => {
+    if (resetFlip) { setRevealed(false); setPeek(false); }
+    setChosen(null);
+  }, []);
+
+  const doRate = useCallback((rating: ReviewRating, via: { dir?: 1 | -1; fromX?: number; fromR?: number } = {}) => {
+    if (!card || !state || !revealed || busy.current) return;
+    if (Date.now() - revealedAt.current < REVEAL_GUARD_MS) return;
+    busy.current = true;
+    const hold = reduced || via.fromX !== undefined ? 0 : CHOSEN_HOLD_MS;
+    setChosen(rating);
+    if (!reduced) navigator.vibrate?.(8);
+    window.setTimeout(() => {
+      const t = Date.now();
+      activeMs.current += Math.min(t - lastTick.current, 60000);
+      lastTick.current = t;
+      const when = new Date();
+      const siblings = allCards.filter((c) => c.sourceBlockId && c.sourceBlockId === card.sourceBlockId && c.flashcardId !== card.flashcardId);
+      const patch: Record<string, CardState | undefined> = { [card.flashcardId]: states[card.flashcardId] };
+      const next: Record<string, CardState | undefined> = { [card.flashcardId]: applyRating(state, rating, when) };
+      for (const sib of siblings) {
+        patch[sib.flashcardId] = states[sib.flashcardId];
+        next[sib.flashcardId] = { ...stateOf(states, sib.flashcardId), buriedUntil: endOfDay(when) };
       }
-      return next;
-    });
-    setRevealed(false);
-  }, [card]);
+      const interval = previews?.[rating] ?? "";
+      useDeck.getState().putMany(next);
+      pushUndo({ patch, cardId: card.flashcardId, rating }, `${LABEL[rating]}${interval ? ` · back in ${interval}` : ""}`);
+      reviewedRef.current += 1;
+      setReviewed((n) => n + 1);
+      if (rating === 1) setAgain((n) => n + 1);
+      setPinned(null);
+      const dir = via.dir ?? (rating <= 2 ? -1 : 1);
+      setLeaving({ card, dir, fromX: via.fromX ?? 0, fromR: via.fromR ?? 0, id: t });
+      window.setTimeout(() => setLeaving((l) => (l && l.id === t ? null : l)), GHOST_MS);
+      setSerial((n) => n + 1);
+      settle();
+      busy.current = false;
+    }, hold);
+  }, [card, state, revealed, reduced, allCards, states, previews, settle]);
 
-  const rate = useCallback((rating: ReviewRating) => {
+  const undo = useCallback(() => {
+    const entry = undoStack.current.pop();
+    if (!entry || busy.current) return;
+    useDeck.getState().putMany(entry.patch);
+    if (entry.rating) {
+      reviewedRef.current = Math.max(0, reviewedRef.current - 1);
+      setReviewed((n) => Math.max(0, n - 1));
+      if (entry.rating === 1) setAgain((n) => Math.max(0, n - 1));
+    }
+    setPinned(entry.cardId);
+    setLeaving(null); setSerial((n) => n + 1); settle();
+    setSnack(null);
+    announce.current = "Undone";
+  }, [settle]);
+
+  /** Bury is a real, undoable change, not a rating. */
+  const bury = () => {
+    if (!card || !state) return;
+    useDeck.getState().put(card.flashcardId, { ...state, buriedUntil: endOfDay(new Date()) });
+    pushUndo({ patch: { [card.flashcardId]: states[card.flashcardId] }, cardId: card.flashcardId }, "Buried until tomorrow");
+    setSerial((n) => n + 1); settle();
+  };
+  const askAbout = () => {
     if (!card) return;
-    const siblings = DECK
-      .filter((c) => c.sourceBlockId && c.sourceBlockId === card.sourceBlockId && c.flashcardId !== card.flashcardId)
-      .map((c) => c.flashcardId);
-    setReviewed((n) => n + 1);
-    if (rating === 1) setAgain((n) => n + 1);
-    advance((s) => applyRating(s, rating, now), siblings);
-  }, [card, advance]);
+    const prompt = `Help me understand this flashcard.\nQuestion: ${card.front}\nAnswer: ${card.back}`;
+    window.dispatchEvent(new CustomEvent("vidya:open-ai", { detail: { prompt } }));
+  };
 
-  // Anki's keys, kept deliberately: 1-4 to rate, Space to reveal then Good.
+  /* -------------------------------------------------------------- keyboard */
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
+      const onControl = Boolean(target?.closest("button, a, [role='menuitem']"));
+      const key = event.key;
+      if (key === "z" || key === "Z") { event.preventDefault(); undo(); return; }
       if (!card) return;
-      if (!revealed && (event.code === "Space" || event.key === "Enter")) { event.preventDefault(); setRevealed(true); return; }
-      if (!revealed) return;
-      if (event.code === "Space" || event.key === "Enter") { event.preventDefault(); rate(3); return; }
-      if (["1", "2", "3", "4"].includes(event.key)) { event.preventDefault(); rate(Number(event.key) as ReviewRating); }
+      const activate = event.code === "Space" || key === "Enter";
+      if (!revealed) {
+        if (activate && !onControl) { event.preventDefault(); reveal(); }
+        return;
+      }
+      if (key === "f" || key === "F") { event.preventDefault(); togglePeek(); return; }
+      if (activate && !onControl) { event.preventDefault(); doRate(3); return; }
+      if (["1", "2", "3", "4"].includes(key)) { event.preventDefault(); doRate(Number(key) as ReviewRating); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [card, revealed, rate]);
+  }, [card, revealed, reveal, togglePeek, doRate, undo]);
+
+  // Focus follows the step: Good after reveal, Show answer after a rating.
+  useEffect(() => {
+    if (revealed && !peek) goodRef.current?.focus({ preventScroll: true });
+  }, [revealed, peek]);
+  useEffect(() => {
+    if (serial > 0 && !revealed && document.activeElement === document.body) showRef.current?.querySelector("button")?.focus({ preventScroll: true });
+  }, [serial, revealed]);
+
+  useEffect(() => {
+    if (!snack) return;
+    const t = window.setTimeout(() => setSnack((s) => (s && s.id === snack.id ? null : s)), SNACK_MS);
+    return () => window.clearTimeout(t);
+  }, [snack]);
+
+  // Study log: minutes of real card time, once, at the end of the session or on leaving.
+  const finish = useCallback(() => {
+    if (logged.current || reviewedRef.current === 0) return;
+    logged.current = true;
+    activeMs.current += Math.min(Date.now() - lastTick.current, 60000);
+    logStudy(Math.max(activeMs.current / 60000, 0.1), "cards");
+  }, []);
+  useEffect(() => { if (!card && reviewed > 0) finish(); }, [card, reviewed, finish]);
+  useEffect(() => () => finish(), [finish]);
+
+  const swipeRef = useSwipe<HTMLDivElement>({
+    enabled: showBack && !leaving,
+    watch: `${card?.flashcardId}:${serial}`,
+    reducedMotion: reduced,
+    onCommit: (direction, fromX, fromR) => doRate(direction === "good" ? 3 : 1, { dir: direction === "good" ? 1 : -1, fromX, fromR }),
+  });
+
+  /* ----------------------------------------------------------------- views */
+  const snackEl = snack && (
+    <div className="review-snack" role="status" key={snack.id}>
+      <span>{snack.text}</span>
+      <button type="button" onClick={undo}>Undo <kbd className="text-xs font-normal no-underline">Z</kbd></button>
+    </div>
+  );
 
   if (!card || !state || !previews) {
     const accuracy = reviewed ? Math.round(((reviewed - again) / reviewed) * 100) : 0;
+    const upcoming = nextDue(scoped, states);
+    const noCards = scoped.length === 0;
+    const where = scopeLabel ?? "now";
+    const title = reviewed > 0 ? "Deck clear for today"
+      : noCards ? (scopeLabel ? `No cards in ${scopeLabel} yet` : "No cards yet")
+        : scopeLabel ? `Nothing due for ${scopeLabel}` : "Nothing due right now";
+    const body = reviewed > 0
+      ? `${reviewed} card${reviewed === 1 ? "" : "s"} reviewed · ${accuracy}% recalled first time.`
+      : noCards ? "Cards you make in a note show up here. Type :: after a line, or use Make flashcard."
+        : upcoming ? `Your next card in ${scopeLabel ?? "your deck"} comes back in ${humanise(upcoming)}.`
+          : `Nothing in ${where === "now" ? "your deck" : where} needs review.`;
     return (
       <div className="mx-auto flex min-h-[65vh] max-w-[560px] items-center justify-center px-4">
-        <Card className="grid justify-items-center gap-3 px-8 py-14 text-center shadow-[var(--shadow-sm)]">
+        <div className="grid justify-items-center gap-3 rounded-[16px] border border-[var(--line)] bg-[var(--surface)] px-8 py-14 text-center shadow-[var(--shadow-sm)]">
           <span className="grid size-14 place-items-center rounded-full bg-[var(--primary-soft)] text-[var(--primary)]">
             <Sparkles size={26} aria-hidden />
           </span>
-          <h1 className="font-display m-0 text-2xl font-bold tracking-tight text-[var(--ink)]">Deck clear for today</h1>
-          {reviewed > 0
-            ? <p className="m-0 max-w-[38ch] text-[14px] text-[var(--muted)]">{reviewed} card{reviewed === 1 ? "" : "s"} reviewed · {accuracy}% recalled first time.</p>
-            : <p className="m-0 max-w-[38ch] text-[14px] text-[var(--muted)]">Nothing is due right now. Cards come back when you're about to forget them.</p>}
-          <Link to="/app/home" className="mt-1"><Button>Back to today</Button></Link>
-        </Card>
+          <h1 className="font-display m-0 text-2xl font-bold tracking-tight text-[var(--ink)]">{title}</h1>
+          <p className="m-0 max-w-[38ch] text-[14px] text-[var(--muted)]">{body}</p>
+          {reviewed > 0 && <p className="m-0 text-[13px] text-[var(--muted)]">Saved on this device</p>}
+          <div className="mt-1 flex flex-wrap justify-center gap-2">
+            {filter.skillId && <Link to={`/app/practice?skill=${filter.skillId}`}><Button>Practise {scopeLabel ?? "this topic"}</Button></Link>}
+            {scopedBy && <Link to={reviewHref()}><Button variant="secondary">Review all cards</Button></Link>}
+            <Link to="/app/home"><Button variant={filter.skillId || scopedBy ? "secondary" : "primary"}>Back to today</Button></Link>
+          </div>
+        </div>
+        {snackEl}
       </div>
     );
   }
 
   const leechWarning = state.lapses >= LEECH_THRESHOLD / 2;
-  const done = DECK.length - queue.length;
-  const pct = Math.round((done / DECK.length) * 100);
+  const pct = Math.round((reviewed / (reviewed + queue.length)) * 100);
+  const pulse = flips > 0 ? `pulse-${flips % 2}` : "";
+  const deckName = card.sample ? "Sample cards" : card.docTitle ?? "Mastery";
 
   return (
     <div className="practice-page">
@@ -159,12 +360,17 @@ export function FlashcardReview() {
             <X size={20} />
           </Link>
           <div
-            role="progressbar" aria-label="Cards done today" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}
+            role="progressbar" aria-label="Cards done this session" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}
             className="h-1 flex-1 overflow-hidden rounded-full bg-[var(--line-strong)]"
           >
             <span className="block h-full rounded-full bg-[var(--primary)] transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${pct}%` }} />
           </div>
-          <span className="w-11 flex-shrink-0" aria-hidden />
+          <Menu label="More actions" align="end" trigger={() => (
+            <span className="grid size-11 place-items-center rounded-[10px] text-[var(--muted)] hover:bg-[var(--surface-soft)] hover:text-[var(--ink)]"><MoreHorizontal size={20} aria-hidden /></span>
+          )}>
+            <MenuItem onClick={bury}><EyeOff size={15} aria-hidden /> Bury until tomorrow</MenuItem>
+            <MenuItem onClick={askAbout}><HelpCircle size={15} aria-hidden /> Ask VIDYA about this card</MenuItem>
+          </Menu>
         </div>
       </header>
 
@@ -173,90 +379,71 @@ export function FlashcardReview() {
           <span>{counts.newCards} new</span><span aria-hidden>·</span>
           <span>{counts.learning} learning</span><span aria-hidden>·</span>
           <span>{counts.review} to review</span>
-          <span className="ml-auto">{card.deck === "exam_rehearsal" ? "Exam practice" : "Mastery"}</span>
+          <span className="ml-auto max-w-[45%] truncate">{deckName}</span>
         </p>
 
         {leechWarning && (
-          // Anki suspends a leech. On a required syllabus that silently removes the content the
-          // student most needs, so we route it to a human instead.
           <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[12px] bg-[var(--developing-soft)] px-4 py-3">
             <HelpCircle size={17} className="flex-shrink-0 text-[var(--ink)]" aria-hidden />
             <p className="m-0 flex-1 text-[14px] text-[var(--ink)]">This one keeps slipping. Try re-reading the note, then come back to it.</p>
           </div>
         )}
 
-        {/* The card is the quietest thing on screen: no chrome besides the 1px border,
-            generous padding, and nothing that moves until the student asks it to. */}
-        <Card className="grid min-h-[240px] flex-1 content-center justify-items-center gap-6 px-6 py-10 text-center sm:flex-none sm:px-12">
-          <p className="m-0 max-w-[46ch] text-[22px] font-semibold leading-snug tracking-tight text-[var(--ink)]">
-            {card.front}
-          </p>
-          {revealed && (
-            <div className="grid w-full max-w-[46ch] gap-3 motion-safe:animate-[review-reveal_.2s_ease-out] motion-reduce:animate-none">
-              <hr aria-hidden className="mx-auto w-14 border-0 border-t-2 border-[var(--line-strong)]" />
-              <p className="m-0 text-[18px] leading-relaxed text-[var(--ink)]">{card.back}</p>
-              {card.backLatex && (
-                <div className="rounded-[10px] bg-[var(--surface-soft)] px-4 py-2.5">
-                  <MathDisplay value={card.backLatex} />
-                </div>
-              )}
+        <div className="flip-stage">
+          {leaving && (
+            <div
+              className="flip flip-ghost is-flipped" aria-hidden {...inert(true)}
+              style={{ "--dir": leaving.dir, "--from-x": `${leaving.fromX}px`, "--from-r": `${leaving.fromR}deg` } as React.CSSProperties}
+            >
+              <Faces card={leaving.card} showBack />
             </div>
           )}
-        </Card>
-
-        <div className="flex flex-wrap items-center gap-x-1 gap-y-1">
-          <button onClick={() => advance((s) => ({ ...s, buriedUntil: endOfDay(now) }))} className={toolButtonClass}>
-            <EyeOff size={15} aria-hidden /> Bury until tomorrow
-          </button>
-          <button onClick={() => advance((s) => ({ ...s, flaggedForHelp: true }))} className={toolButtonClass}>
-            <HelpCircle size={15} aria-hidden /> Ask about this
-          </button>
-          <button
-            onClick={() => {
-              setRevealed(false);
-              setStates(Object.fromEntries(DECK.map((c) => [c.flashcardId, newCardState("student-demo", c.flashcardId)])));
-              setReviewed(0);
-              setAgain(0);
-            }}
-            className={toolButtonClass}
+          <div
+            key={`${card.flashcardId}:${serial}`}
+            ref={swipeRef}
+            data-testid="flip"
+            className={cx("flip", showBack && "is-flipped", showBack ? "is-open" : "is-closed", pulse, serial > 0 && "flip--enter")}
+            onClick={() => { if (!revealed) reveal(); }}
           >
-            <RotateCcw size={15} aria-hidden /> Restart session
-          </button>
+            <Faces
+              card={card} showBack={showBack} peeking={revealed && peek}
+              onShowAnswer={togglePeek} onShowQuestion={showBack ? togglePeek : undefined}
+            />
+            <span className="flip__swipe flip__swipe--again" aria-hidden>Again · {previews[1]}</span>
+            <span className="flip__swipe flip__swipe--good" aria-hidden>Good · {previews[3]}</span>
+          </div>
         </div>
+        <div role="status" aria-live="polite" className="sr-only">{showBack ? `Answer: ${card.back}${card.backLatex ? `. ${card.backLatex}` : ""}` : ""}</div>
       </main>
+      {snackEl}
 
       {/* Docked action area: one thing to do at a time, always under the thumb. */}
       <div className="sticky bottom-0 z-10 border-t border-[var(--line)] bg-[var(--bg)] px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
         <div className="mx-auto w-full max-w-[640px]">
           {revealed ? (
-            <div
-              role="group"
-              aria-label="How well did you recall it? Each button shows when the card returns."
-              className="grid grid-cols-4 gap-2 motion-safe:animate-[review-reveal_.2s_ease-out] motion-reduce:animate-none"
-            >
+            <div role="group" aria-label="How well did you recall it? Each button shows when the card returns." className="rate-grid">
               {RATINGS.map(({ rating, label }) => (
                 <button
                   key={rating}
-                  onClick={() => rate(rating)}
-                  className={cx(
-                    "grid min-h-16 cursor-pointer content-center justify-items-center gap-0.5 rounded-[12px] border bg-[var(--surface)] px-1 py-2 text-[var(--ink)]",
-                    rating === 3 ? "border-[var(--primary)]" : "border-[var(--line-strong)]",
-                    "transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--surface-soft)]",
-                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]",
-                  )}
+                  ref={rating === 3 ? goodRef : undefined}
+                  type="button"
+                  onClick={() => doRate(rating)}
+                  style={{ "--i": rating - 1 } as React.CSSProperties}
+                  className={cx("rate-btn", rating === 3 && "rate-btn--good", chosen === rating && "is-chosen")}
                 >
                   <strong className="text-[14px] font-semibold">{label}</strong>
-                  {/* The interval preview makes rating honest: the cost of "Easy" is visible before you press it. */}
                   <span className="text-[13px] tabular-nums text-[var(--muted)]">{previews[rating]}</span>
                   <kbd className="hidden text-xs text-[var(--muted)] min-[760px]:inline">{rating}</kbd>
                 </button>
               ))}
             </div>
           ) : (
-            <Button onClick={() => setRevealed(true)} className="h-12! w-full gap-2.5 text-base">
-              Show answer
-              <kbd className="hidden rounded border border-white/50 px-1.5 py-0.5 text-xs font-semibold min-[760px]:inline">Space</kbd>
-            </Button>
+            <div ref={showRef}>
+              <Button onClick={reveal} className="h-12! w-full gap-2.5 text-base">
+                Show answer
+                <kbd className="hidden rounded border border-white/50 px-1.5 py-0.5 text-xs font-semibold min-[760px]:inline">Space</kbd>
+              </Button>
+            </div>
           )}
         </div>
       </div>

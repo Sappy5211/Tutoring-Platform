@@ -3,11 +3,11 @@ import {
   FileText, GraduationCap, Home, LibraryBig, Menu as MenuIcon, Moon, NotebookPen, PanelLeftClose, PanelLeftOpen,
   Search, Settings, Sparkles, Sun, Target, UsersRound, X,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import type { TopicSummary, UserRole } from "@vidya/contracts";
-import { IconButton, Menu, MenuItem } from "@vidya/ui";
+import { IconButton, Menu, MenuItem, Skeleton } from "@vidya/ui";
 import { useAppStore } from "../lib/store";
 import { services } from "../lib/services";
 import { DOCS } from "../features/notebook/data";
@@ -39,6 +39,11 @@ const nav: Record<UserRole, Array<{ to: string; label: string; icon: typeof Home
   admin: [{ to: "/author/library", label: "Platform", icon: Home }]
 };
 
+/** Quiet placeholder while a lazy route chunk loads (no spinner, no layout jump). */
+function RouteFallback() {
+  return <div className="mx-auto grid max-w-[900px] gap-4" role="status" aria-label="Loading"><Skeleton className="h-9 w-52" /><Skeleton className="h-40 w-full rounded-[16px]" /></div>;
+}
+
 const startFor: Record<UserRole, string> = { student: "/app/home", parent: "/parent/overview", teacher: "/teacher/dashboard", author: "/author/library", admin: "/author/library" };
 
 // Materials, Practice, Flashcards and Settings are no longer nav destinations for students —
@@ -47,7 +52,7 @@ const startFor: Record<UserRole, string> = { student: "/app/home", parent: "/par
 const STUDENT_QUICK_PAGES: Array<{ to: string; label: string; icon: typeof Home }> = [
   { to: "/app/notebook", label: "Materials", icon: NotebookPen },
   { to: "/app/practice", label: "Practice", icon: Sparkles },
-  { to: "/app/flashcards", label: "Flashcards", icon: BookOpen },
+  { to: "/app/cards", label: "Cards", icon: BookOpen },
   { to: "/app/settings", label: "Settings", icon: Settings },
 ];
 
@@ -165,20 +170,11 @@ export function Shell() {
         hint: "Toggle", icon: theme === "light" ? Moon : Sun,
         onSelect: toggleTheme,
       },
-      {
-        id: "action:sidebar", label: sidebarCollapsed ? "Lock sidebar open" : "Collapse sidebar",
-        hint: "⌥S", icon: sidebarCollapsed ? PanelLeftOpen : PanelLeftClose,
-        onSelect: () => { setSidebarCollapsed((v) => !v); setPeek(false); },
-      },
       ...(role === "student" ? [
         { id: "action:ask-vidya", label: "Ask VIDYA", hint: "Open AI coach", icon: Bot, onSelect: () => { setAiPrefill(""); setAiOpen(true); } },
         { id: "action:practice", label: "Start practice", hint: "Questions", icon: Sparkles, onSelect: () => navigate("/app/practice") },
         { id: "action:cards", label: "Review due cards", hint: "Flashcards", icon: BookOpen, onSelect: () => navigate("/app/flashcards") },
       ] : []),
-      ...PREVIEW_ROLES.filter((r) => r !== role).map((r) => ({
-        id: `action:role:${r}`, label: `Preview as ${r[0]!.toUpperCase()}${r.slice(1)}`,
-        hint: "Switch persona", icon: CircleUserRound, onSelect: () => chooseRole(r),
-      })),
     ].filter((item) => matches(item.label, q));
 
     let cursor = 0;
@@ -190,7 +186,7 @@ export function Shell() {
       { title: "Quick actions", items: withIndex(actions) },
     ].filter((group) => group.items.length > 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, role, theme, sidebarCollapsed, navigate, topics, personalNotes]);
+  }, [query, role, theme, navigate, topics, personalNotes]);
 
   const flatPaletteItems = useMemo(() => paletteGroups.flatMap((group) => group.items), [paletteGroups]);
   const activeIndexSafe = flatPaletteItems.length === 0 ? -1 : Math.min(activeIndex, flatPaletteItems.length - 1);
@@ -364,7 +360,7 @@ export function Shell() {
       </div>
     </aside>
 
-    <main id="main-content" className="main-content" tabIndex={-1}><Outlet /></main>
+    <main id="main-content" className="main-content" tabIndex={-1}><Suspense fallback={<RouteFallback />}><Outlet /></Suspense></main>
 
     <nav className="bottom-nav" aria-label="Mobile navigation">
       {bottomNavItems.map(({ to, label, icon: Icon }) => (
