@@ -47,7 +47,11 @@ export function FocusTimerButton() {
     document.addEventListener("pointerdown", down);
     return () => { document.removeEventListener("keydown", key); document.removeEventListener("pointerdown", down); };
   }, [open]);
-  useEffect(() => { if (!open) focusTimer.clearNotice(); }, [open]);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !open && t.status !== "done") focusTimer.clearNotice();
+    wasOpen.current = open;
+  }, [open, t.status]);
 
   // Spoken updates for start, pause, finish (the visual clock is not announced every second).
   const prev = useRef(t.status);

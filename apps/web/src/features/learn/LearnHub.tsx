@@ -170,7 +170,9 @@ export function LearnHub() {
               chapters.map((chapter, index) => {
                 const recent = getRecents("topic");
                 const rank = (id: string) => { const r = recent.findIndex((x) => x.id === id); return r < 0 ? Infinity : r; };
-                const shown = [...chapter.topics].sort((a, b) => rank(a.skill.id) - rank(b.skill.id)).slice(0, 4);
+                const ranked = [...chapter.topics].sort((a, b) => rank(a.skill.id) - rank(b.skill.id)).slice(0, 4);
+                // the last file sits on top of the fan, so the most recently opened goes last
+                const shown = ranked.some((t) => rank(t.skill.id) < Infinity) ? [...ranked].reverse() : ranked;
                 const files: FolderFile[] = shown.map((t) => ({
                   name: t.skill.title,
                   meta: `${t.mastery}% \u00b7 ${waitingOn(t)}`,
