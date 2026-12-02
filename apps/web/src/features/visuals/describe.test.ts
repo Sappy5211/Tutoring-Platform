@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeVisual, lineTicks, niceAxis, snapToLine } from "./describe";
+import { fmtOnLine, describeVisual, lineTicks, niceAxis, snapToLine } from "./describe";
 
 describe("visual helpers", () => {
   it("describes every kind in words", () => {
@@ -15,6 +15,11 @@ describe("visual helpers", () => {
     expect(lineTicks(0, 1, 0.1)).toHaveLength(11);
     expect(lineTicks(0, 1, 0.1)[3]).toBe(0.3);
     expect(lineTicks(0, 3, 0)).toEqual([0, 1, 2, 3]);
+  });
+  it("labels fraction steps as fractions and decimals cleanly", () => {
+    expect(lineTicks(0, 1, 1 / 6).map((t) => fmtOnLine(t, 1 / 6))).toEqual(["0", "1/6", "1/3", "1/2", "2/3", "5/6", "1"]);
+    expect(fmtOnLine(0.375, 0.125)).toBe("0.375");
+    expect(snapToLine(0.17, 0, 1, 1 / 6)).toBeCloseTo(1 / 6, 8);
   });
   it("snaps and clamps", () => {
     expect(snapToLine(3.4, 0, 10, 1)).toBe(3);

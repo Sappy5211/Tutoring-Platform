@@ -64,7 +64,7 @@ describe("filters and href", () => {
     expect(cards.filter((c) => matchesFilter(c, { docId: "d1" })).map((c) => c.flashcardId)).toEqual(["x:f"]);
     expect(cards.filter((c) => matchesFilter(c, { deckId: "note:d1" }))).toHaveLength(1);
     expect(cards.filter((c) => matchesFilter(c, { skillId: "g7-s1" }))).toHaveLength(0);
-    expect(SAMPLE_CARDS.filter((c) => matchesFilter(c, { skillId: "s-large-numbers" }))).toHaveLength(SAMPLE_CARDS.length);
+    expect(SAMPLE_CARDS.filter((c) => matchesFilter(c, { skillId: "c6-ch1-t1" }))).toHaveLength(6);
   });
   it("builds review links", () => {
     expect(reviewHref()).toBe("/app/flashcards");

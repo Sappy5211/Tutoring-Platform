@@ -1,9 +1,10 @@
 import type { Visual } from "@vidya/contracts";
+import katex from "katex";
 import { describeVisual, fmt, niceAxis } from "./describe";
 
 type Of<K extends Visual["kind"]> = Extract<Visual, { kind: K }>;
-const Frame = ({ visual, vb, children, className = "" }: { visual: Visual; vb: string; children: React.ReactNode; className?: string }) => (
-  <div className={`vz ${className}`}><svg viewBox={vb} className="vz-svg" role="img" aria-label={describeVisual(visual)} focusable="false">{children}</svg></div>
+const Frame = ({ visual, vb, children, className = "", maxWidth }: { visual: Visual; vb: string; children: React.ReactNode; className?: string; maxWidth?: number }) => (
+  <div className={`vz ${className}`} style={maxWidth ? { maxWidth } : undefined}><svg viewBox={vb} className="vz-svg" role="img" aria-label={describeVisual(visual)} focusable="false">{children}</svg></div>
 );
 
 /** Split a long category label over two lines at the nearest space. */
@@ -49,7 +50,7 @@ export function BarChart({ visual, showValues = false }: { visual: Of<"bar_chart
 export function FractionBar({ visual }: { visual: Of<"fraction_bar"> }) {
   const parts = Math.max(1, Math.min(48, Math.round(visual.parts))), W = 600, x0 = 4, w = (W - x0 * 2) / parts;
   return (
-    <Frame visual={visual} vb={`0 0 ${W} ${visual.label ? 84 : 56}`} className="vz-fraction">
+    <Frame visual={visual} vb={`0 0 ${W} ${visual.label ? 84 : 56}`} className="vz-fraction" maxWidth={520}>
       {Array.from({ length: parts }, (_, i) => <rect key={i} x={x0 + i * w} y={4} width={w} height={44} className={i < visual.shaded ? "vz-cell vz-cell--on" : "vz-cell"} />)}
       {visual.label && <text x={W / 2} y={74} textAnchor="middle" className="vz-text vz-text--strong">{visual.label}</text>}
     </Frame>
@@ -57,34 +58,34 @@ export function FractionBar({ visual }: { visual: Of<"fraction_bar"> }) {
 }
 
 function gridGeometry(cols: number, rows: number) {
-  const size = Math.min(40, 560 / Math.max(1, cols), 300 / Math.max(1, rows));
-  const w = cols * size, h = rows * size, x0 = (600 - w) / 2;
-  return { size, w, h, x0 };
+  const size = Math.min(44, 520 / Math.max(1, cols), 300 / Math.max(1, rows));
+  const w = cols * size, h = rows * size, vbW = Math.max(w + 16, 260), x0 = (vbW - w) / 2;
+  return { size, w, h, x0, vbW };
 }
 
 export function AreaGrid({ visual }: { visual: Of<"area_grid"> }) {
-  const { size, w, h, x0 } = gridGeometry(visual.cols, visual.rows);
+  const { size, w, h, x0, vbW } = gridGeometry(visual.cols, visual.rows);
   const on = new Set(visual.cells.map(([c, r]) => `${c},${r}`));
   return (
-    <Frame visual={visual} vb={`0 0 600 ${h + (visual.unit ? 44 : 16)}`} className="vz-grid-fig">
+    <Frame visual={visual} vb={`0 0 ${vbW} ${h + (visual.unit ? 40 : 16)}`} className="vz-grid-fig" maxWidth={vbW * 1.6}>
       {Array.from({ length: visual.rows }, (_, r) => Array.from({ length: visual.cols }, (_, c) => (
         <rect key={`${c}-${r}`} x={x0 + c * size} y={8 + r * size} width={size} height={size} className={on.has(`${c},${r}`) ? "vz-cell vz-cell--on" : "vz-cell"} />
       )))}
-      {visual.unit && <text x={300} y={h + 34} textAnchor="middle" className="vz-text vz-text--muted">Each square = 1 {visual.unit}</text>}
+      {visual.unit && <text x={vbW / 2} y={h + 32} textAnchor="middle" className="vz-text vz-text--muted">Each square = 1 {visual.unit}</text>}
       <rect x={x0} y={8} width={w} height={h} className="vz-outline" />
     </Frame>
   );
 }
 
 export function SymmetryGrid({ visual }: { visual: Of<"symmetry_grid"> }) {
-  const { size, w, h, x0 } = gridGeometry(visual.cols, visual.rows);
+  const { size, w, h, x0, vbW } = gridGeometry(visual.cols, visual.rows);
   const on = new Set(visual.cells.map(([c, r]) => `${c},${r}`));
   const y0 = 8;
   const axis = visual.axis === "vertical" ? [x0 + w / 2, y0 - 6, x0 + w / 2, y0 + h + 6]
     : visual.axis === "horizontal" ? [x0 - 6, y0 + h / 2, x0 + w + 6, y0 + h / 2]
     : [x0 - 4, y0 - 4, x0 + w + 4, y0 + h + 4];
   return (
-    <Frame visual={visual} vb={`0 0 600 ${h + 20}`} className="vz-grid-fig">
+    <Frame visual={visual} vb={`0 0 ${vbW} ${h + 20}`} className="vz-grid-fig" maxWidth={vbW * 1.6}>
       {Array.from({ length: visual.rows }, (_, r) => Array.from({ length: visual.cols }, (_, c) => (
         <rect key={`${c}-${r}`} x={x0 + c * size} y={y0 + r * size} width={size} height={size} className={on.has(`${c},${r}`) ? "vz-cell vz-cell--on" : "vz-cell"} />
       )))}
@@ -95,12 +96,12 @@ export function SymmetryGrid({ visual }: { visual: Of<"symmetry_grid"> }) {
 
 export function Angle({ visual }: { visual: Of<"angle"> }) {
   const deg = Math.max(1, Math.min(359, visual.degrees)), rad = (deg * Math.PI) / 180;
-  const ox = 130, oy = 170, len = 150, r = 40;
+  const ox = 130, oy = 165, len = 150, r = 40;
   const pt = (a: number, d: number) => [ox + d * Math.cos(a), oy - d * Math.sin(a)] as const;
   const [ex, ey] = pt(rad, len), [ax, ay] = pt(rad, r), [mx, my] = pt(rad / 2, r + 20);
   const right = Math.abs(deg - 90) < 0.5;
   return (
-    <Frame visual={visual} vb="0 0 330 200" className="vz-angle">
+    <Frame visual={visual} vb="0 0 330 190" className="vz-angle" maxWidth={340}>
       <line x1={ox} y1={oy} x2={ox + len} y2={oy} className="vz-stroke vz-ray" />
       <line x1={ox} y1={oy} x2={ex} y2={ey} className="vz-stroke vz-ray" />
       {right
@@ -112,12 +113,20 @@ export function Angle({ visual }: { visual: Of<"angle"> }) {
   );
 }
 
+/** Table cells may hold $...$ LaTeX; render those parts through KaTeX, leave the rest as text. */
+function Cell({ text }: { text: string }) {
+  if (!text.includes("$")) return <>{text}</>;
+  return <>{text.split(/(\$[^$]+\$)/g).map((part, i) => part.length > 2 && part.startsWith("$") && part.endsWith("$")
+    ? <span key={i} dangerouslySetInnerHTML={{ __html: katex.renderToString(part.slice(1, -1), { throwOnError: false }) }} />
+    : <span key={i}>{part}</span>)}</>;
+}
+
 export function TableVisual({ visual }: { visual: Of<"table"> }) {
   return (
     <div className="vz vz-table" tabIndex={0} role="region" aria-label={describeVisual(visual)}>
       <table>
-        <thead><tr>{visual.headers.map((h, i) => <th key={i} scope="col">{h}</th>)}</tr></thead>
-        <tbody>{visual.rows.map((row, ri) => <tr key={ri}>{row.map((cell, ci) => (ci === 0 ? <th key={ci} scope="row">{cell}</th> : <td key={ci}>{cell}</td>))}</tr>)}</tbody>
+        <thead><tr>{visual.headers.map((h, i) => <th key={i} scope="col"><Cell text={h} /></th>)}</tr></thead>
+        <tbody>{visual.rows.map((row, ri) => <tr key={ri}>{row.map((cell, ci) => (ci === 0 ? <th key={ci} scope="row"><Cell text={cell} /></th> : <td key={ci}><Cell text={cell} /></td>))}</tr>)}</tbody>
       </table>
     </div>
   );

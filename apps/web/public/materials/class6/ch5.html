@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 5 - Prime Time</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f9f9fc;
+      --surface: #ffffff;
+      --surface-subtle: #f2f4f6;
+      --ink: #181c20;
+      --ink-muted: #525866;
+      --border: #e1e4ea;
+      --accent: #1f6f5c;
+      --accent-soft: #e6f2ef;
+      --accent-ink: #ffffff;
+      --radius: 16px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #111417;
+        --surface: #181c20;
+        --surface-subtle: #20252b;
+        --ink: #eef1f4;
+        --ink-muted: #a4acb9;
+        --border: #2a3038;
+        --accent: #1f6f5c;
+        --accent-soft: #173a32;
+        --accent-ink: #ffffff;
+      }
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111417;
+      --surface: #181c20;
+      --surface-subtle: #20252b;
+      --ink: #eef1f4;
+      --ink-muted: #a4acb9;
+      --border: #2a3038;
+      --accent: #1f6f5c;
+      --accent-soft: #173a32;
+      --accent-ink: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .chapter-label {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(28px, 5vw, 36px);
+      font-weight: 700;
+      line-height: 1.2;
+      margin: 0 0 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .lead {
+      margin: 0 0 28px;
+      color: var(--ink-muted);
+      font-size: 15px;
+    }
+
+    section {
+      margin-bottom: 28px;
+    }
+
+    h2 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin: 0 0 10px;
+    }
+
+    p {
+      margin: 0 0 12px;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-top: 14px;
+    }
+
+    .visual-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin: 16px 0;
+    }
+
+    .visual-caption {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin: 0 0 12px;
+      font-weight: 500;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .worked-example {
+      border-left: 4px solid var(--accent);
+    }
+
+    .worked-label {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .worked-example h2 {
+      font-size: 18px;
+      margin-bottom: 12px;
+    }
+
+    .steps {
+      margin: 0 0 14px;
+      padding-left: 20px;
+    }
+
+    .steps li {
+      margin-bottom: 6px;
+    }
+
+    .answer-box {
+      background-color: var(--accent-soft);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .key-points ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .key-points li {
+      margin-bottom: 6px;
+    }
+
+    .key-points li:last-child {
+      margin-bottom: 0;
+    }
+
+    details {
+      margin-top: 12px;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    details[open] summary::after {
+      content: "−";
+    }
+
+    .details-answer {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="chapter-label">Chapter 5 · Prime Time</span>
+      <h1>Prime Time</h1>
+      <p class="lead"><strong>In this lesson:</strong> Factors, multiples, primes, the Sieve of Eratosthenes, prime factorisation, and divisibility tests.</p>
+    </header>
+
+    <section>
+      <h2>Factors and multiples</h2>
+      <p>A factor of <em>n</em> divides it exactly (<em>n</em> = factor × something). A multiple of <em>n</em> is <em>n</em> times a whole number.</p>
+      <p>Factors of 36 in pairs: 1×36, 2×18, 3×12, 4×9, 6×6, giving 1, 2, 3, 4, 6, 9, 12, 18, 36.</p>
+      <p>Common factors of 15 and 20: 1 and 5. Common multiples of 15 and 20 start 60, 120.</p>
+    </section>
+
+    <section>
+      <h2>Primes, composites, and the Sieve of Eratosthenes</h2>
+      <p>A prime has exactly two factors, 1 and itself. A composite has more. 1 is neither prime nor composite, and neither is 0. 2 is the only even prime. Odd does not mean prime: 49 = 7 × 7.</p>
+      <p>Sieve of Eratosthenes: list numbers from 2, keep the smallest unmarked number and cross out its multiples, repeat. Through 35 the primes are 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31.</p>
+      <p>Co-prime numbers have only 1 as a common factor, e.g. 8 and 15.</p>
+      <p>Perfect number: equals the sum of its factors except itself: 28 = 1+2+4+7+14.</p>
+
+      <div class="visual-card">
+        <p class="visual-caption">Number grid 1 to 35 with primes highlighted</p>
+        <svg viewBox="0 0 350 220" role="img" aria-label="Number grid from 1 to 35 with prime numbers 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31 highlighted in teal">
+          <title>Number grid 1 to 35 with primes highlighted</title>
+          <!-- Row 1: 1-7 -->
+          <rect x="6" y="6" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="27" y="29" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">1</text>
+
+          <rect x="54" y="6" width="42" height="36" rx="8" fill="var(--accent)" />
+          <text x="75" y="29" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent-ink)">2</text>
+
+          <rect x="102" y="6" width="42" height="36" rx="8" fill="var(--accent)" />
+          <text x="123" y="29" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent-ink)">3</text>
+
+          <rect x="150" y="6" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="171" y="29" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">4</text>
+
+          <rect x="198" y="6" width="42" height="36" rx="8" fill="var(--accent)" />
+          <text x="219" y="29" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent-ink)">5</text>
+
+          <rect x="246" y="6" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="267" y="29" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">6</text>
+
+          <rect x="294" y="6" width="42" height="36" rx="8" fill="var(--accent)" />
+          <text x="315" y="29" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent-ink)">7</text>
+
+          <!-- Row 2: 8-14 -->
+          <rect x="6" y="48" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="27" y="71" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">8</text>
+
+          <rect x="54" y="48" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="75" y="71" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">9</text>
+
+          <rect x="102" y="48" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="123" y="71" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">10</text>
+
+          <rect x="150" y="48" width="42" height="36" rx="8" fill="var(--accent)" />
+          <text x="171" y="71" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent-ink)">11</text>
+
+          <rect x="198" y="48" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="219" y="71" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">12</text>
+
+          <rect x="246" y="48" width="42" height="36" rx="8" fill="var(--accent)" />
+          <text x="267" y="71" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent-ink)">13</text>
+
+          <rect x="294" y="48" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="315" y="71" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">14</text>
+
+          <!-- Row 3: 15-21 -->
+          <rect x="6" y="90" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="27" y="113" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">15</text>
+
+          <rect x="54" y="90" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="75" y="113" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">16</text>
+
+          <rect x="102" y="90" width="42" height="36" rx="8" fill="var(--accent)" />
+          <text x="123" y="113" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent-ink)">17</text>
+
+          <rect x="150" y="90" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="171" y="113" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">18</text>
+
+          <rect x="198" y="90" width="42" height="36" rx="8" fill="var(--accent)" />
+          <text x="219" y="113" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent-ink)">19</text>
+
+          <rect x="246" y="90" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="267" y="113" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">20</text>
+
+          <rect x="294" y="90" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="315" y="113" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">21</text>
+
+          <!-- Row 4: 22-28 -->
+          <rect x="6" y="132" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="27" y="155" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">22</text>
+
+          <rect x="54" y="132" width="42" height="36" rx="8" fill="var(--accent)" />
+          <text x="75" y="155" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent-ink)">23</text>
+
+          <rect x="102" y="132" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="123" y="155" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">24</text>
+
+          <rect x="150" y="132" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="171" y="155" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">25</text>
+
+          <rect x="198" y="132" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="219" y="155" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">26</text>
+
+          <rect x="246" y="132" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="267" y="155" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">27</text>
+
+          <rect x="294" y="132" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="315" y="155" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">28</text>
+
+          <!-- Row 5: 29-35 -->
+          <rect x="6" y="174" width="42" height="36" rx="8" fill="var(--accent)" />
+          <text x="27" y="197" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent-ink)">29</text>
+
+          <rect x="54" y="174" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="75" y="197" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">30</text>
+
+          <rect x="102" y="174" width="42" height="36" rx="8" fill="var(--accent)" />
+          <text x="123" y="197" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent-ink)">31</text>
+
+          <rect x="150" y="174" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="171" y="197" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">32</text>
+
+          <rect x="198" y="174" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="219" y="197" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">33</text>
+
+          <rect x="246" y="174" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="267" y="197" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">34</text>
+
+          <rect x="294" y="174" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="315" y="197" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">35</text>
+        </svg>
+      </div>
+    </section>
+
+    <section>
+      <h2>Factor tree for 84</h2>
+      <div class="visual-card">
+        <p class="visual-caption">Factor tree for 84 with prime leaves 2, 2, 3, 7 highlighted</p>
+        <svg viewBox="0 0 320 220" role="img" aria-label="Factor tree for 84: 84 splits into 7 and 12, 12 splits into 3 and 4, 4 splits into 2 and 2, with prime leaves 7, 3, 2, 2 highlighted">
+          <title>Factor tree for 84</title>
+          <!-- Branches -->
+          <line x1="140" y1="42" x2="80" y2="76" stroke="var(--border)" stroke-width="2" />
+          <line x1="140" y1="42" x2="200" y2="76" stroke="var(--border)" stroke-width="2" />
+          <line x1="200" y1="108" x2="150" y2="142" stroke="var(--border)" stroke-width="2" />
+          <line x1="200" y1="108" x2="250" y2="142" stroke="var(--border)" stroke-width="2" />
+          <line x1="250" y1="174" x2="220" y2="196" stroke="var(--border)" stroke-width="2" />
+          <line x1="250" y1="174" x2="280" y2="196" stroke="var(--border)" stroke-width="2" />
+
+          <!-- 84 -->
+          <circle cx="140" cy="28" r="20" fill="var(--surface-subtle)" stroke="var(--border)" stroke-width="1.5" />
+          <text x="140" y="33" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">84</text>
+
+          <!-- 7 (leaf) & 12 -->
+          <circle cx="80" cy="92" r="18" fill="var(--accent)" />
+          <text x="80" y="97" text-anchor="middle" font-size="15" font-weight="700" fill="var(--accent-ink)">7</text>
+
+          <circle cx="200" cy="92" r="18" fill="var(--surface-subtle)" stroke="var(--border)" stroke-width="1.5" />
+          <text x="200" y="97" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">12</text>
+
+          <!-- 3 (leaf) & 4 -->
+          <circle cx="150" cy="158" r="18" fill="var(--accent)" />
+          <text x="150" y="163" text-anchor="middle" font-size="15" font-weight="700" fill="var(--accent-ink)">3</text>
+
+          <circle cx="250" cy="158" r="18" fill="var(--surface-subtle)" stroke="var(--border)" stroke-width="1.5" />
+          <text x="250" y="163" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">4</text>
+
+          <!-- 2 (leaf) & 2 (leaf) -->
+          <circle cx="220" cy="202" r="16" fill="var(--accent)" />
+          <text x="220" y="207" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent-ink)">2</text>
+
+          <circle cx="280" cy="202" r="16" fill="var(--accent)" />
+          <text x="280" y="207" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent-ink)">2</text>
+        </svg>
+      </div>
+    </section>
+
+    <section>
+      <h2>Divisibility tests</h2>
+      <p>Divisibility tests: by 2 if the last digit is 0, 2, 4, 6 or 8; by 5 if it ends in 0 or 5; by 10 if it ends in 0; by 4 if the last two digits are divisible by 4; by 8 if the last three digits are divisible by 8.</p>
+      <p>For 6,124: 24 is divisible by 4, so yes; 124 leaves remainder 4 when divided by 8, so not divisible by 8.</p>
+    </section>
+
+    <section class="card worked-example">
+      <div class="worked-label">Worked example</div>
+      <h2>Write 84 as a product of primes</h2>
+      <ol class="steps">
+        <li>84 = 7 × 12.</li>
+        <li>12 = 3 × 4 and 4 = 2 × 2.</li>
+        <li>Leaves are 2, 2, 3, 7.</li>
+        <li>Check: 2 × 2 × 3 × 7 = 84.</li>
+      </ol>
+      <div class="answer-box">Answer: 84 = 2 × 2 × 3 × 7.</div>
+    </section>
+
+    <section class="card key-points">
+      <h2>Key points</h2>
+      <ul>
+        <li>Keep repeated prime factors.</li>
+        <li>The prime factorisation is the same whichever way you split.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Check yourself</h2>
+      <p>Is 49 prime?</p>
+      <details>
+        <summary>Show answer</summary>
+        <div class="details-answer">No, 49 = 7 × 7, so it has three factors 1, 7, 49.</div>
+      </details>
+    </section>
+  </main>
+<script>
+/* Follow the app theme: same-origin parent sets data-theme on <html>. */
+(function(){try{var r=document.documentElement,p=window.parent&&window.parent!==window?window.parent.document.documentElement:null;
+function s(){var t=p&&p.getAttribute("data-theme");if(t==="dark"||t==="light")r.setAttribute("data-theme",t);else r.removeAttribute("data-theme");}
+s();if(p)new MutationObserver(s).observe(p,{attributes:true,attributeFilter:["data-theme"]});}catch(e){}})();
+</script>
+</body>
+</html>

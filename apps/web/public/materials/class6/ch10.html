@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 10 - The Other Side of Zero</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f9f9fc;
+      --surface: #ffffff;
+      --surface-subtle: #f2f4f6;
+      --ink: #181c20;
+      --ink-muted: #525866;
+      --border: #e2e5ea;
+      --accent: #1f6f5c;
+      --accent-soft: #e8f3f0;
+      --accent-ink: #165244;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #111417;
+        --surface: #181c20;
+        --surface-subtle: #20252b;
+        --ink: #eef1f4;
+        --ink-muted: #a6aeb8;
+        --border: #2b313a;
+        --accent: #389e85;
+        --accent-soft: #172d27;
+        --accent-ink: #8ce0ca;
+      }
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111417;
+      --surface: #181c20;
+      --surface-subtle: #20252b;
+      --ink: #eef1f4;
+      --ink-muted: #a6aeb8;
+      --border: #2b313a;
+      --accent: #389e85;
+      --accent-soft: #172d27;
+      --accent-ink: #8ce0ca;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px 16px 56px;
+    }
+
+    @media (min-width: 600px) {
+      .page {
+        padding: 40px 24px 72px;
+      }
+    }
+
+    .chapter-label {
+      display: inline-block;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-ink);
+      background-color: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1, h2, h3 {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      color: var(--ink);
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    @media (min-width: 600px) {
+      h1 {
+        font-size: 34px;
+      }
+    }
+
+    .in-this-lesson {
+      margin: 0 0 28px;
+      color: var(--ink-muted);
+      font-size: 15px;
+    }
+
+    section {
+      margin-bottom: 28px;
+    }
+
+    h2 {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    p {
+      margin: 0 0 12px;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 600px) {
+      .card {
+        padding: 22px;
+      }
+    }
+
+    .visual-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+
+    .visual-card svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 14px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    th {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--ink-muted);
+      background-color: var(--surface-subtle);
+    }
+
+    .worked-example {
+      border-left: 3px solid var(--accent);
+    }
+
+    .worked-label {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .worked-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    ol.steps {
+      margin: 0 0 14px;
+      padding-left: 20px;
+    }
+
+    ol.steps li {
+      margin-bottom: 6px;
+    }
+
+    .answer-box {
+      background-color: var(--accent-soft);
+      color: var(--accent-ink);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    ul.key-points {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    ul.key-points li {
+      margin-bottom: 6px;
+    }
+
+    ul.key-points li:last-child {
+      margin-bottom: 0;
+    }
+
+    details.check-yourself {
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+
+    details.check-yourself summary {
+      cursor: pointer;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--accent);
+      list-style: none;
+    }
+
+    details.check-yourself summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.check-yourself summary::after {
+      content: " +";
+      float: right;
+    }
+
+    details.check-yourself[open] summary::after {
+      content: " −";
+    }
+
+    .check-answer {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <span class="chapter-label">Chapter 10</span>
+    <h1>The Other Side of Zero</h1>
+    <p class="in-this-lesson">In this lesson: Integers, opposites, adding and subtracting on a number line, tokens, and real-world contexts.</p>
+
+    <section>
+      <h2>Integers and opposites</h2>
+      <p>Integers are ..., -3, -2, -1, 0, 1, 2, 3, ... Zero is neither positive nor negative. Opposites like 4 and -4 are the same distance from zero.</p>
+      <p>On a number line the values increase to the right, so -8 is smaller than -3 even though 8 is a bigger distance from zero. A position of -4 is a place; a move of -4 is a change of 4 downward/leftward.</p>
+    </section>
+
+    <section>
+      <h2>Adding and subtracting</h2>
+      <p>Adding: start at a and move b: -5 + 9: start at -5, move right 9 to reach 4. Subtracting: a - b = a + (-b), and a - (-b) = a + b. So -4 - (-7) = -4 + 7 = 3.</p>
+      <p>The change from a start s to a target t is t - s: from +2 to -5 the change is -7 and the distance is 7.</p>
+
+      <div class="visual-card">
+        <svg viewBox="0 0 640 160" role="img" aria-label="Horizontal number line from -7 to 7 showing a curved arrow hop of 9 from -5 to 4 labelled -5 + 9 = 4">
+          <title>Number line showing -5 + 9 = 4</title>
+          <defs>
+            <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+            </marker>
+          </defs>
+          <!-- Main axis -->
+          <line x1="28" y1="108" x2="612" y2="108" stroke="var(--ink)" stroke-width="2" />
+          <!-- Ticks and labels from -7 to 7 (step = 40px, -7 at 40, 0 at 320, 7 at 600) -->
+          <g stroke="var(--ink)" stroke-width="1.5">
+            <line x1="40" y1="100" x2="40" y2="116" />
+            <line x1="80" y1="100" x2="80" y2="116" />
+            <line x1="120" y1="100" x2="120" y2="116" />
+            <line x1="160" y1="100" x2="160" y2="116" />
+            <line x1="200" y1="100" x2="200" y2="116" />
+            <line x1="240" y1="100" x2="240" y2="116" />
+            <line x1="280" y1="100" x2="280" y2="116" />
+            <line x1="320" y1="96" x2="320" y2="120" stroke-width="2.5" />
+            <line x1="360" y1="100" x2="360" y2="116" />
+            <line x1="400" y1="100" x2="400" y2="116" />
+            <line x1="440" y1="100" x2="440" y2="116" />
+            <line x1="480" y1="100" x2="480" y2="116" />
+            <line x1="520" y1="100" x2="520" y2="116" />
+            <line x1="560" y1="100" x2="560" y2="116" />
+            <line x1="600" y1="100" x2="600" y2="116" />
+          </g>
+          <g fill="var(--ink-muted)" font-family="Inter, sans-serif" font-size="13" text-anchor="middle">
+            <text x="40" y="138">-7</text>
+            <text x="80" y="138">-6</text>
+            <text x="120" y="138" fill="var(--ink)" font-weight="600">-5</text>
+            <text x="160" y="138">-4</text>
+            <text x="200" y="138">-3</text>
+            <text x="240" y="138">-2</text>
+            <text x="280" y="138">-1</text>
+            <text x="320" y="138" fill="var(--ink)" font-weight="700">0</text>
+            <text x="360" y="138">1</text>
+            <text x="400" y="138">2</text>
+            <text x="440" y="138">3</text>
+            <text x="480" y="138" fill="var(--accent)" font-weight="700">4</text>
+            <text x="520" y="138">5</text>
+            <text x="560" y="138">6</text>
+            <text x="600" y="138">7</text>
+          </g>
+          <!-- Start and end points -->
+          <circle cx="120" cy="108" r="5" fill="var(--ink)" />
+          <circle cx="480" cy="108" r="5" fill="var(--accent)" />
+          <!-- Curved hop of 9 from -5 (x=120) to 4 (x=480) -->
+          <path d="M 120 98 Q 300 18 476 95" fill="none" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#arrow-teal)" />
+          <text x="300" y="34" fill="var(--accent)" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle">-5 + 9 = 4</text>
+        </svg>
+      </div>
+    </section>
+
+    <section>
+      <h2>Tokens</h2>
+      <p>A positive token is +1, a negative token is -1; one of each makes a zero pair and can be added or removed freely. 2 - (-3): start with 2 positive tokens, add three zero pairs, take away the three negative tokens, 5 positive tokens remain, so the answer is 5.</p>
+
+      <div class="visual-card">
+        <svg viewBox="0 0 640 190" role="img" aria-label="Token diagram for 2 minus -3 in three steps showing positive tokens, three zero pairs circled, and 5 positive tokens remaining">
+          <title>Token diagram for 2 - (-3) = 5</title>
+          <!-- Step 1 -->
+          <rect x="8" y="10" width="196" height="170" rx="12" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="22" y="34" fill="var(--ink)" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700">1. Start with 2</text>
+          <circle cx="48" cy="86" r="16" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+          <text x="48" y="92" fill="var(--accent)" font-family="Plus Jakarta Sans, sans-serif" font-size="18" font-weight="700" text-anchor="middle">+</text>
+          <circle cx="92" cy="86" r="16" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+          <text x="92" y="92" fill="var(--accent)" font-family="Plus Jakarta Sans, sans-serif" font-size="18" font-weight="700" text-anchor="middle">+</text>
+
+          <!-- Step 2 -->
+          <rect x="222" y="10" width="196" height="170" rx="12" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="236" y="34" fill="var(--ink)" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700">2. Add 3 zero pairs</text>
+          <!-- Original 2 + -->
+          <circle cx="246" cy="70" r="13" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8" />
+          <text x="246" y="75" fill="var(--accent)" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle">+</text>
+          <circle cx="246" cy="108" r="13" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8" />
+          <text x="246" y="113" fill="var(--accent)" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle">+</text>
+          <!-- 3 circled zero pairs -->
+          <rect x="274" y="50" width="38" height="82" rx="19" fill="none" stroke="var(--ink-muted)" stroke-width="1.5" stroke-dasharray="4 3" />
+          <circle cx="293" cy="70" r="13" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8" />
+          <text x="293" y="75" fill="var(--accent)" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle">+</text>
+          <circle cx="293" cy="108" r="13" fill="var(--surface)" stroke="var(--ink-muted)" stroke-width="1.8" />
+          <text x="293" y="113" fill="var(--ink)" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle">−</text>
+
+          <rect x="320" y="50" width="38" height="82" rx="19" fill="none" stroke="var(--ink-muted)" stroke-width="1.5" stroke-dasharray="4 3" />
+          <circle cx="339" cy="70" r="13" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8" />
+          <text x="339" y="75" fill="var(--accent)" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle">+</text>
+          <circle cx="339" cy="108" r="13" fill="var(--surface)" stroke="var(--ink-muted)" stroke-width="1.8" />
+          <text x="339" y="113" fill="var(--ink)" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle">−</text>
+
+          <rect x="366" y="50" width="38" height="82" rx="19" fill="none" stroke="var(--ink-muted)" stroke-width="1.5" stroke-dasharray="4 3" />
+          <circle cx="385" cy="70" r="13" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8" />
+          <text x="385" y="75" fill="var(--accent)" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle">+</text>
+          <circle cx="385" cy="108" r="13" fill="var(--surface)" stroke="var(--ink-muted)" stroke-width="1.8" />
+          <text x="385" y="113" fill="var(--ink)" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle">−</text>
+
+          <!-- Step 3 -->
+          <rect x="436" y="10" width="196" height="170" rx="12" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="450" y="34" fill="var(--ink)" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700">3. Take away three −</text>
+          <circle cx="464" cy="74" r="13" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8" />
+          <text x="464" y="79" fill="var(--accent)" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle">+</text>
+          <circle cx="498" cy="74" r="13" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8" />
+          <text x="498" y="79" fill="var(--accent)" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle">+</text>
+          <circle cx="532" cy="74" r="13" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8" />
+          <text x="532" y="79" fill="var(--accent)" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle">+</text>
+          <circle cx="566" cy="74" r="13" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8" />
+          <text x="566" y="79" fill="var(--accent)" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle">+</text>
+          <circle cx="600" cy="74" r="13" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8" />
+          <text x="600" y="79" fill="var(--accent)" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle">+</text>
+          <text x="450" y="132" fill="var(--accent)" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700">5 remain → 2 - (-3) = 5</text>
+        </svg>
+      </div>
+    </section>
+
+    <section>
+      <h2>Rules</h2>
+      <p>Two positives add; two negatives add and stay negative (-4 + (-9) = -13); unlike signs subtract the smaller size from the larger and keep the sign of the larger (-11 + 6 = -5); opposites sum to 0; 2 - (-7) = 9.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rule</th>
+              <th>Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Two positives add</td>
+              <td>2 + 7 = 9</td>
+            </tr>
+            <tr>
+              <td>Two negatives add and stay negative</td>
+              <td>-4 + (-9) = -13</td>
+            </tr>
+            <tr>
+              <td>Unlike signs: subtract smaller size from larger, keep sign of larger</td>
+              <td>-11 + 6 = -5</td>
+            </tr>
+            <tr>
+              <td>Opposites sum to 0</td>
+              <td>4 + (-4) = 0</td>
+            </tr>
+            <tr>
+              <td>Subtracting a negative</td>
+              <td>2 - (-7) = 9</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Contexts</h2>
+      <p>Define zero and the positive direction first. From -4 °C to 3 °C the temperature rises 7 °C. A debt is negative money. History has no year 0: from the start of 2 BCE to the start of 3 CE is 4 years.</p>
+    </section>
+
+    <section class="card worked-example">
+      <div class="worked-label">Worked example</div>
+      <div class="worked-title">Work out -4 - (-7)</div>
+      <ol class="steps">
+        <li>Subtracting -7 is the same as adding 7.</li>
+        <li>-4 + 7: start at -4 and move right 7.</li>
+        <li>You reach 3.</li>
+      </ol>
+      <div class="answer-box">Answer: 3</div>
+    </section>
+
+    <section class="card">
+      <h2>Key points</h2>
+      <ul class="key-points">
+        <li>Say what zero and the positive direction are.</li>
+        <li>Subtracting a negative moves the other way.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Check yourself</h2>
+      <p>What is -11 + 6?</p>
+      <details class="check-yourself">
+        <summary>Show answer</summary>
+        <div class="check-answer">-5</div>
+      </details>
+    </section>
+  </main>
+<script>
+/* Follow the app theme: same-origin parent sets data-theme on <html>. */
+(function(){try{var r=document.documentElement,p=window.parent&&window.parent!==window?window.parent.document.documentElement:null;
+function s(){var t=p&&p.getAttribute("data-theme");if(t==="dark"||t==="light")r.setAttribute("data-theme",t);else r.removeAttribute("data-theme");}
+s();if(p)new MutationObserver(s).observe(p,{attributes:true,attributeFilter:["data-theme"]});}catch(e){}})();
+</script>
+</body>
+</html>

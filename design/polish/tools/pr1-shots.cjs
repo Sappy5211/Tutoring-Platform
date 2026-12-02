@@ -14,7 +14,7 @@ const axeSrc = (() => { try { return fs.readFileSync(require('path').join(fs.rea
     await go('?gallery'); await pg.screenshot({ path: tag + 'gallery.png', fullPage: true }); await axe('gallery');
     const ovf = () => pg.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     let overflow = await ovf();
-    await go(''); await pg.evaluate(() => { Object.keys(localStorage).filter(k => /practice/i.test(k)).forEach(k => localStorage.removeItem(k)); }); await pg.reload({ waitUntil: 'networkidle' });
+    await go(''); await pg.evaluate(() => { Object.keys(localStorage).filter(k => /practice/i.test(k)).forEach(k => localStorage.removeItem(k)); }); await pg.reload({ waitUntil: 'networkidle' }); await pg.evaluate(t => { document.documentElement.dataset.theme = t; }, theme);
     // Q1 number line
     await pg.screenshot({ path: tag + 'q1-numberline-empty.png' });
     const nl = pg.getByTestId('number-line-input'); await nl.focus();

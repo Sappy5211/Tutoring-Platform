@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 3 - Number Play</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f9f9fc;
+      --surface: #ffffff;
+      --surface-subtle: #f3f3f6;
+      --ink: #1a1c1e;
+      --ink-muted: #525860;
+      --border: #e1e3e8;
+      --accent: #1f6f5c;
+      --accent-soft: #eaf3f0;
+      --accent-ink: #155243;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #111315;
+        --surface: #191c1f;
+        --surface-subtle: #212529;
+        --ink: #eceff2;
+        --ink-muted: #a6aeb8;
+        --border: #2c3137;
+        --accent: #1f6f5c;
+        --accent-soft: #16332c;
+        --accent-ink: #8fd3c2;
+      }
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111315;
+      --surface: #191c1f;
+      --surface-subtle: #212529;
+      --ink: #eceff2;
+      --ink-muted: #a6aeb8;
+      --border: #2c3137;
+      --accent: #1f6f5c;
+      --accent-soft: #16332c;
+      --accent-ink: #8fd3c2;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .chapter-label {
+      display: inline-block;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent-ink);
+      background-color: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      margin-top: 0;
+      line-height: 1.25;
+    }
+
+    h1 {
+      font-size: clamp(26px, 5vw, 34px);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .lead {
+      margin: 0 0 28px;
+      color: var(--ink-muted);
+      font-size: 15px;
+    }
+
+    .lead strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    section {
+      margin-bottom: 24px;
+    }
+
+    h2 {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    p {
+      margin: 0 0 12px;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .visual-card {
+      padding: 16px;
+      overflow-x: auto;
+    }
+
+    .visual-caption {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .worked-example {
+      border-left: 3px solid var(--accent);
+    }
+
+    .worked-label {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent-ink);
+      margin-bottom: 6px;
+    }
+
+    .worked-example h2 {
+      margin-bottom: 12px;
+    }
+
+    .steps {
+      margin: 0 0 14px;
+      padding-left: 20px;
+    }
+
+    .steps li {
+      margin-bottom: 6px;
+    }
+
+    .answer-box {
+      background-color: var(--accent-soft);
+      color: var(--accent-ink);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .key-points ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .key-points li {
+      margin-bottom: 6px;
+    }
+
+    .key-points li:last-child {
+      margin-bottom: 0;
+    }
+
+    details {
+      margin-top: 12px;
+    }
+
+    summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent-ink);
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    details[open] summary::after {
+      content: "−";
+    }
+
+    .check-answer {
+      margin-top: 10px;
+      padding: 10px 14px;
+      background-color: var(--accent-soft);
+      color: var(--accent-ink);
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="chapter-label">Chapter 3 - Number Play</span>
+    <h1>Number Play</h1>
+    <p class="lead"><strong>In this lesson:</strong> Place value, number lines, Kaprekar's routine, palindromes, Collatz, mental maths, and estimation.</p>
+
+    <section class="card">
+      <h2>Place value</h2>
+      <p>5,037 has a digit sum of 5+0+3+7=15, but its value is 5 thousands, 0 hundreds, 3 tens and 7 ones. Rearranging digits changes the number but not the digit sum. To make the largest number from some digits put the larger digits first.</p>
+    </section>
+
+    <section class="card">
+      <h2>Number line</h2>
+      <p>Positions increase to the right and equal differences have equal lengths. On a line from 300 to 900 with six equal intervals each step is (900-300)/6 = 100, so the marks are 300, 400, 500, 600, 700, 800, 900 and the fourth mark after 300 is 700.</p>
+    </section>
+
+    <div class="card visual-card">
+      <div class="visual-caption">Number line from 300 to 900 with interval length 100</div>
+      <svg viewBox="0 0 640 120" role="img" aria-label="Number line from 300 to 900 with 7 labelled ticks at 300, 400, 500, 600, 700, 800, 900 and interval length 100 marked">
+        <title>Number line 300 to 900</title>
+        <!-- Interval bracket between 300 and 400 -->
+        <path d="M 50 36 L 50 28 L 140 28 L 140 36" fill="none" stroke="var(--accent)" stroke-width="2" />
+        <text x="95" y="20" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="var(--accent-ink)">100</text>
+
+        <!-- Main horizontal line -->
+        <line x1="35" y1="64" x2="605" y2="64" stroke="var(--ink)" stroke-width="2" />
+
+        <!-- 7 ticks -->
+        <line x1="50" y1="52" x2="50" y2="76" stroke="var(--ink)" stroke-width="2" />
+        <line x1="140" y1="52" x2="140" y2="76" stroke="var(--ink)" stroke-width="2" />
+        <line x1="230" y1="52" x2="230" y2="76" stroke="var(--ink)" stroke-width="2" />
+        <line x1="320" y1="52" x2="320" y2="76" stroke="var(--ink)" stroke-width="2" />
+        <line x1="410" y1="50" x2="410" y2="78" stroke="var(--accent)" stroke-width="3" />
+        <line x1="500" y1="52" x2="500" y2="76" stroke="var(--ink)" stroke-width="2" />
+        <line x1="590" y1="52" x2="590" y2="76" stroke="var(--ink)" stroke-width="2" />
+
+        <!-- Labels -->
+        <text x="50" y="98" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" fill="var(--ink)">300</text>
+        <text x="140" y="98" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" fill="var(--ink)">400</text>
+        <text x="230" y="98" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" fill="var(--ink)">500</text>
+        <text x="320" y="98" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" fill="var(--ink)">600</text>
+        <text x="410" y="98" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="var(--accent-ink)">700</text>
+        <text x="500" y="98" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" fill="var(--ink)">800</text>
+        <text x="590" y="98" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" fill="var(--ink)">900</text>
+      </svg>
+    </div>
+
+    <section class="card">
+      <h2>Kaprekar's routine</h2>
+      <p>Kaprekar's routine (4 digits, at least two different digits): arrange the digits largest first and smallest first, subtract, repeat. 2100: 2100 - 0012 = 2088; 8820 - 0288 = 8532; 8532 - 2358 = 6174; and 7641 - 1467 = 6174, so it stays at 6174.</p>
+    </section>
+
+    <div class="card visual-card">
+      <div class="visual-caption">Kaprekar chain: 2100 → 2088 → 8532 → 6174</div>
+      <svg viewBox="0 0 640 84" role="img" aria-label="Kaprekar chain flow: 2100 to 2088 to 8532 to 6174">
+        <title>Kaprekar chain 2100 to 6174</title>
+        <!-- Box 1: 2100 -->
+        <rect x="16" y="18" width="110" height="44" rx="10" fill="var(--surface-subtle)" stroke="var(--border)" stroke-width="1.5" />
+        <text x="71" y="45" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="700" fill="var(--ink)">2100</text>
+
+        <!-- Arrow 1 -->
+        <line x1="132" y1="40" x2="168" y2="40" stroke="var(--ink-muted)" stroke-width="2" />
+        <polygon points="168,35 178,40 168,45" fill="var(--ink-muted)" />
+
+        <!-- Box 2: 2088 -->
+        <rect x="184" y="18" width="110" height="44" rx="10" fill="var(--surface-subtle)" stroke="var(--border)" stroke-width="1.5" />
+        <text x="239" y="45" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="700" fill="var(--ink)">2088</text>
+
+        <!-- Arrow 2 -->
+        <line x1="300" y1="40" x2="336" y2="40" stroke="var(--ink-muted)" stroke-width="2" />
+        <polygon points="336,35 346,40 336,45" fill="var(--ink-muted)" />
+
+        <!-- Box 3: 8532 -->
+        <rect x="352" y="18" width="110" height="44" rx="10" fill="var(--surface-subtle)" stroke="var(--border)" stroke-width="1.5" />
+        <text x="407" y="45" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="700" fill="var(--ink)">8532</text>
+
+        <!-- Arrow 3 -->
+        <line x1="468" y1="40" x2="504" y2="40" stroke="var(--accent)" stroke-width="2" />
+        <polygon points="504,35 514,40 504,45" fill="var(--accent)" />
+
+        <!-- Box 4: 6174 -->
+        <rect x="520" y="18" width="104" height="44" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
+        <text x="572" y="45" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="700" fill="var(--accent-ink)">6174</text>
+      </svg>
+    </div>
+
+    <section class="card">
+      <h2>Palindromes</h2>
+      <p>Palindromes read the same both ways, e.g. 7447. Reverse-and-add: 52 + 25 = 77.</p>
+    </section>
+
+    <section class="card">
+      <h2>Collatz</h2>
+      <p>If the number is even halve it, if odd do 3n+1. From 13: 13, 40, 20, 10, 5, 16, 8, 4, 2, 1. Nobody knows whether every starting number reaches 1: it is an open question.</p>
+    </section>
+
+    <section class="card">
+      <h2>Mental maths</h2>
+      <p>297 + 148 = 300 + 145 = 445. In subtraction, changing both numbers by the same amount keeps the difference: 642 - 296 = 646 - 300 = 346.</p>
+    </section>
+
+    <section class="card">
+      <h2>Estimation</h2>
+      <p>497 × 19 ≈ 500 × 20 = 10,000.</p>
+    </section>
+
+    <section class="card worked-example">
+      <div class="worked-label">Worked example</div>
+      <h2>Estimate 497 × 19</h2>
+      <ol class="steps">
+        <li>Round 497 to 500.</li>
+        <li>Round 19 to 20.</li>
+        <li>Multiply 500 × 20 = 10,000.</li>
+      </ol>
+      <div class="answer-box">Answer: about 10,000.</div>
+    </section>
+
+    <section class="card key-points">
+      <h2>Key points</h2>
+      <ul>
+        <li>A supercell is larger than each of its neighbours.</li>
+        <li>An estimate checks if an answer is sensible and is not exact.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Check yourself</h2>
+      <p>What is 297 + 148 using 300?</p>
+      <details>
+        <summary>Show answer</summary>
+        <div class="check-answer">300 + 145 = 445.</div>
+      </details>
+    </section>
+  </main>
+<script>
+/* Follow the app theme: same-origin parent sets data-theme on <html>. */
+(function(){try{var r=document.documentElement,p=window.parent&&window.parent!==window?window.parent.document.documentElement:null;
+function s(){var t=p&&p.getAttribute("data-theme");if(t==="dark"||t==="light")r.setAttribute("data-theme",t);else r.removeAttribute("data-theme");}
+s();if(p)new MutationObserver(s).observe(p,{attributes:true,attributeFilter:["data-theme"]});}catch(e){}})();
+</script>
+</body>
+</html>

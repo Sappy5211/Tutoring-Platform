@@ -1,6 +1,6 @@
 import { useRef, type KeyboardEvent, type PointerEvent } from "react";
 import type { Visual } from "@vidya/contracts";
-import { describeVisual, fmt, lineTicks, snapToLine } from "./describe";
+import { describeVisual, fmtOnLine, lineTicks, snapToLine } from "./describe";
 
 export type NumberLineVisual = Extract<Visual, { kind: "number_line" }>;
 const W = 600, PAD = 28, Y = 56;
@@ -44,7 +44,7 @@ export function NumberLine({ visual, value, onChange, disabled, state }: {
       {ticks.map((t, i) => (
         <g key={t}>
           <line x1={x(t)} x2={x(t)} y1={Y - 8} y2={Y + 8} className="vz-stroke" />
-          {i % labelEvery === 0 && <text x={x(t)} y={Y + 28} textAnchor="middle" className="vz-text">{fmt(t)}</text>}
+          {i % labelEvery === 0 && <text x={x(t)} y={Y + 28} textAnchor="middle" className="vz-text">{fmtOnLine(t, step)}</text>}
         </g>
       ))}
       {visual.marks?.map((m) => (
@@ -56,7 +56,7 @@ export function NumberLine({ visual, value, onChange, disabled, state }: {
       {hasValue && (
         <g>
           <circle cx={x(value as number)} cy={Y} r={11} className={`vz-thumb${state ? ` vz-thumb--${state}` : ""}`} />
-          <text x={x(value as number)} y={Y - 20} textAnchor="middle" className="vz-text vz-text--strong">{fmt(value as number)}</text>
+          <text x={x(value as number)} y={Y - 20} textAnchor="middle" className="vz-text vz-text--strong">{fmtOnLine(value as number, step)}</text>
         </g>
       )}
     </svg>
@@ -69,9 +69,9 @@ export function NumberLine({ visual, value, onChange, disabled, state }: {
         ref={ref}
         role="slider"
         tabIndex={disabled ? -1 : 0}
-        aria-label={`Number line from ${fmt(min)} to ${fmt(max)}. Use arrow keys to place your point.`}
+        aria-label={`Number line from ${fmtOnLine(min, step)} to ${fmtOnLine(max, step)}. Use arrow keys to place your point.`}
         aria-valuemin={min} aria-valuemax={max} aria-valuenow={hasValue ? (value as number) : undefined}
-        aria-valuetext={hasValue ? `Point at ${fmt(value as number)}` : "No point placed yet"}
+        aria-valuetext={hasValue ? `Point at ${fmtOnLine(value as number, step)}` : "No point placed yet"}
         aria-disabled={disabled || undefined}
         className="vz-line__hit"
         data-testid="number-line-input"
@@ -81,7 +81,7 @@ export function NumberLine({ visual, value, onChange, disabled, state }: {
       >
         {svg}
       </div>
-      <p className="vz-caption" aria-live="polite">{hasValue ? <>Your point: <strong>{fmt(value as number)}</strong></> : "Tap the line to place your point."}</p>
+      <p className="vz-caption" aria-live="polite">{hasValue ? <>Your point: <strong>{fmtOnLine(value as number, step)}</strong></> : "Tap the line to place your point."}</p>
     </div>
   );
 }

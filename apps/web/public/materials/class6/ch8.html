@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 8 - Playing with Constructions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8f9fc;
+      --surface: #ffffff;
+      --surface-subtle: #f2f4f6;
+      --ink: #181c20;
+      --ink-muted: #525860;
+      --border: #e1e4e8;
+      --accent: #1f6f5c;
+      --accent-soft: #e8f3f0;
+      --accent-ink: #165446;
+      --svg-stroke: #181c20;
+      --svg-muted: #6b7280;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #111417;
+        --surface: #181c20;
+        --surface-subtle: #20252b;
+        --ink: #eef1f4;
+        --ink-muted: #a6aeb8;
+        --border: #2c333a;
+        --accent: #3ea88e;
+        --accent-soft: #172b26;
+        --accent-ink: #8ce0cb;
+        --svg-stroke: #eef1f4;
+        --svg-muted: #9aa3ad;
+      }
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111417;
+      --surface: #181c20;
+      --surface-subtle: #20252b;
+      --ink: #eef1f4;
+      --ink-muted: #a6aeb8;
+      --border: #2c333a;
+      --accent: #3ea88e;
+      --accent-soft: #172b26;
+      --accent-ink: #8ce0cb;
+      --svg-stroke: #eef1f4;
+      --svg-muted: #9aa3ad;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .lesson-container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .chapter-label {
+      display: inline-block;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent-ink);
+      background-color: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      color: var(--ink);
+      margin-top: 0;
+      line-height: 1.25;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .in-this-lesson {
+      color: var(--ink-muted);
+      font-size: 15px;
+      margin: 0 0 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section {
+      margin-bottom: 24px;
+    }
+
+    p {
+      margin: 0 0 12px;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .visual-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin: 16px 0 24px;
+      text-align: center;
+    }
+
+    .visual-card svg {
+      width: 100%;
+      max-width: 420px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .visual-caption {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .worked-example {
+      border-left: 3px solid var(--accent);
+    }
+
+    .worked-label {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .steps {
+      margin: 12px 0;
+      padding-left: 20px;
+    }
+
+    .steps li {
+      margin-bottom: 6px;
+    }
+
+    .answer-box {
+      background-color: var(--accent-soft);
+      color: var(--accent-ink);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: 500;
+      margin-top: 12px;
+    }
+
+    .key-points-list {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    .key-points-list li {
+      margin-bottom: 6px;
+    }
+
+    details {
+      margin-top: 12px;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--accent);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    details[open] summary::after {
+      content: "−";
+    }
+
+    .details-answer {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <main class="lesson-container">
+    <div class="chapter-label">Chapter 8 - Playing with Constructions</div>
+    <h1>Playing with Constructions</h1>
+    <p class="in-this-lesson">
+      <strong>In this lesson:</strong> Circles, rectangles, squares, diagonals, and equal-distance constructions.
+    </p>
+
+    <section class="section">
+      <h2>Circles</h2>
+      <p>
+        A circle is all the points at a fixed distance <em>r</em> (the radius) from a fixed point <em>O</em> (the centre). The diameter is 2<em>r</em>. An arc is a part of the circle.
+      </p>
+      <p>
+        Compass: use the ruler to set the opening to the radius, put the point on the centre and swing.
+      </p>
+
+      <div class="visual-card">
+        <svg viewBox="0 0 320 220" role="img" aria-label="A circle with centre O, a radius r, a diameter, and a highlighted arc">
+          <title>Circle with centre O, radius, diameter, and arc</title>
+          <!-- Main circle -->
+          <circle cx="160" cy="110" r="78" fill="none" stroke="var(--svg-stroke)" stroke-width="2" />
+          <!-- Highlighted arc -->
+          <path d="M 160 32 A 78 78 0 0 1 228 71" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" />
+          <!-- Diameter -->
+          <line x1="82" y1="110" x2="238" y2="110" stroke="var(--svg-muted)" stroke-width="1.75" stroke-dasharray="5 4" />
+          <!-- Radius -->
+          <line x1="160" y1="110" x2="215" y2="165" stroke="var(--accent)" stroke-width="2" />
+          <!-- Centre O -->
+          <circle cx="160" cy="110" r="3.5" fill="var(--svg-stroke)" />
+          <text x="150" y="102" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="var(--svg-stroke)">O</text>
+          <!-- Labels -->
+          <text x="219" y="180" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="var(--accent)">radius (r)</text>
+          <text x="88" y="130" font-family="Inter, sans-serif" font-size="12" fill="var(--svg-muted)">diameter (2r)</text>
+          <text x="206" y="42" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="var(--accent)">arc</text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Rectangles and Squares</h2>
+      <p>
+        A rectangle has four right angles; opposite sides are equal and parallel. A square is a rectangle with all sides equal.
+      </p>
+      <p>
+        Name vertices in order around the shape: in rectangle ABCD, AB and CD are opposite sides and AC and BD are diagonals.
+      </p>
+      <p>
+        Rectangle diagonals are equal in length and cut each other in half; a diagonal splits a rectangle into two equal right triangles. A square's diagonals also cross at right angles and split each corner into two 45 degree angles.
+      </p>
+
+      <div class="visual-card">
+        <svg viewBox="0 0 320 200" role="img" aria-label="Rectangle ABCD with both diagonals AC and BD drawn, equal-length marks, and right-angle squares at the corners">
+          <title>Rectangle ABCD with diagonals and right angles</title>
+          <!-- Rectangle -->
+          <rect x="65" y="40" width="190" height="120" fill="none" stroke="var(--svg-stroke)" stroke-width="2" />
+          <!-- Right angle squares -->
+          <polyline points="65,54 79,54 79,40" fill="none" stroke="var(--svg-muted)" stroke-width="1.5" />
+          <polyline points="241,40 241,54 255,54" fill="none" stroke="var(--svg-muted)" stroke-width="1.5" />
+          <polyline points="255,146 241,146 241,160" fill="none" stroke="var(--svg-muted)" stroke-width="1.5" />
+          <polyline points="79,160 79,146 65,146" fill="none" stroke="var(--svg-muted)" stroke-width="1.5" />
+          <!-- Diagonals -->
+          <line x1="65" y1="40" x2="255" y2="160" stroke="var(--accent)" stroke-width="1.75" />
+          <line x1="255" y1="40" x2="65" y2="160" stroke="var(--accent)" stroke-width="1.75" />
+          <!-- Equal-length tick marks on opposite sides -->
+          <line x1="160" y1="35" x2="160" y2="45" stroke="var(--svg-stroke)" stroke-width="1.75" />
+          <line x1="160" y1="155" x2="160" y2="165" stroke="var(--svg-stroke)" stroke-width="1.75" />
+          <line x1="60" y1="97" x2="70" y2="97" stroke="var(--svg-stroke)" stroke-width="1.75" />
+          <line x1="60" y1="103" x2="70" y2="103" stroke="var(--svg-stroke)" stroke-width="1.75" />
+          <line x1="250" y1="97" x2="260" y2="97" stroke="var(--svg-stroke)" stroke-width="1.75" />
+          <line x1="250" y1="103" x2="260" y2="103" stroke="var(--svg-stroke)" stroke-width="1.75" />
+          <!-- Vertex labels -->
+          <text x="50" y="34" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="var(--svg-stroke)">D</text>
+          <text x="262" y="34" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="var(--svg-stroke)">C</text>
+          <text x="262" y="172" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="var(--svg-stroke)">B</text>
+          <text x="50" y="172" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="var(--svg-stroke)">A</text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Constructing a Rectangle</h2>
+      <p>
+        Constructing a rectangle with sides <em>l</em> and <em>w</em>: 1 draw AB = <em>l</em>. 2 At A and B draw perpendicular rays on the same side of AB. 3 Mark D and C at distance <em>w</em> on the rays. 4 Join D to C. 5 Check the four angles and the opposite sides. For a square use <em>w</em> = <em>l</em>.
+      </p>
+      <p>
+        Rectangle from a side AB = <em>s</em> and diagonal AC = <em>d</em> (<em>d</em> must be longer than <em>s</em>): draw AB, draw a perpendicular at B, then an arc of radius <em>d</em> centred at A cuts it at C. If <em>d</em> is shorter than <em>s</em> the arc never meets the perpendicular.
+      </p>
+    </section>
+
+    <section class="section">
+      <h2>Equal Distances</h2>
+      <p>
+        Circles of the same radius <em>r</em> about two points A and B that are <em>d</em> apart meet in two points if <em>r</em> is greater than <em>d</em>/2, in one point (the midpoint) if <em>r</em> = <em>d</em>/2, and not at all if <em>r</em> is less than <em>d</em>/2. With <em>r</em> = <em>d</em> the meeting points make equilateral triangles on AB.
+      </p>
+
+      <div class="visual-card">
+        <svg viewBox="0 0 320 220" role="img" aria-label="Two circles of equal radius about points A and B intersecting at two points above and below the line AB">
+          <title>Two equal-radius circles about A and B intersecting at two points</title>
+          <!-- Circle A -->
+          <circle cx="122" cy="110" r="68" fill="none" stroke="var(--svg-stroke)" stroke-width="1.75" />
+          <!-- Circle B -->
+          <circle cx="198" cy="110" r="68" fill="none" stroke="var(--svg-stroke)" stroke-width="1.75" />
+          <!-- Line AB -->
+          <line x1="122" y1="110" x2="198" y2="110" stroke="var(--svg-muted)" stroke-width="1.75" />
+          <!-- Points A and B -->
+          <circle cx="122" cy="110" r="3.5" fill="var(--svg-stroke)" />
+          <circle cx="198" cy="110" r="3.5" fill="var(--svg-stroke)" />
+          <text x="108" y="114" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="var(--svg-stroke)">A</text>
+          <text x="205" y="114" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="var(--svg-stroke)">B</text>
+          <!-- Intersection points -->
+          <circle cx="160" cy="53.6" r="4.5" fill="var(--accent)" />
+          <circle cx="160" cy="166.4" r="4.5" fill="var(--accent)" />
+        </svg>
+      </div>
+    </section>
+
+    <section class="card worked-example">
+      <div class="worked-label">Worked example</div>
+      <h2>Construct a rectangle 6 cm by 4 cm</h2>
+      <ol class="steps">
+        <li>Draw AB = 6 cm.</li>
+        <li>Draw perpendicular rays at A and B on the same side.</li>
+        <li>Mark D and C 4 cm up each ray.</li>
+        <li>Join D and C and check.</li>
+      </ol>
+      <div class="answer-box">
+        Answer: ABCD is the rectangle.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Key points</h2>
+      <ul class="key-points-list">
+        <li>Use the instrument that enforces each measurement.</li>
+        <li>Check a figure after you draw it.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Check yourself</h2>
+      <p>A circle has radius 5 cm. What is its diameter?</p>
+      <details>
+        <summary>Show answer</summary>
+        <div class="details-answer">10 cm.</div>
+      </details>
+    </section>
+  </main>
+<script>
+/* Follow the app theme: same-origin parent sets data-theme on <html>. */
+(function(){try{var r=document.documentElement,p=window.parent&&window.parent!==window?window.parent.document.documentElement:null;
+function s(){var t=p&&p.getAttribute("data-theme");if(t==="dark"||t==="light")r.setAttribute("data-theme",t);else r.removeAttribute("data-theme");}
+s();if(p)new MutationObserver(s).observe(p,{attributes:true,attributeFilter:["data-theme"]});}catch(e){}})();
+</script>
+</body>
+</html>

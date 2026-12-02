@@ -1,3 +1,5 @@
+import type { ContentQuestion } from "./content";
+
 export type Id = string;
 export type GradeLevel = 5 | 6 | 7 | 8;
 export type UserRole = "student" | "parent" | "teacher" | "author" | "admin";
@@ -299,6 +301,8 @@ export interface Question {
   hints: [string, string];
   workedSolution: SolutionStep[];
   maxAttempts?: number;
+  /** The rich source item (visual, typed answer) when the question comes from the Class 6 content (D31). */
+  content?: ContentQuestion;
 }
 
 export interface AttemptEvent {

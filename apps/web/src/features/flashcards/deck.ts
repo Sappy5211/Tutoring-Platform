@@ -4,6 +4,7 @@ import {
   COURSE_DOC_ID, COURSE_DOC_TITLE, courseNodesFor, useNotebookStore,
   type OwnNote,
 } from "../notebook/notebookStore";
+import { class6Cards } from "@vidya/fixtures";
 import { isBuried, isDue, newCardState } from "./scheduler";
 
 /** One persisted deck for the whole app (D21). Cards are DERIVED from the notebook
@@ -116,19 +117,8 @@ export function nodesToCards(nodes: OutlineNode[], docId: string, docTitle: stri
   return out;
 }
 
-/** Shown only when the student has no cards of their own anywhere. Labelled. */
-export const SAMPLE_CARDS: DeckCard[] = [
-  { flashcardId: "travellers-1", front: "What is the new place value that comes just after Thousands?", back: "Ten-Thousands (TTh)", sourceBlockId: "travellers-place-value" },
-  { flashcardId: "travellers-2", front: "How do you read the number 82,045 in words?", back: "Eighty-two thousand, forty-five. (Don't say ‘zero hundred’!)", sourceBlockId: "travellers-reading" },
-  { flashcardId: "travellers-3", front: "Which number is larger: 12,500 or 9,999? Why?", back: "12,500. A number with 5 digits is always larger than a number with 4 digits.", sourceBlockId: "travellers-comparing" },
-  { flashcardId: "travellers-4", front: "What does the digit 7 stand for in 47,320?", back: "7 thousands, or 7,000.", sourceBlockId: "travellers-digit-value" },
-  { flashcardId: "travellers-5", front: "Round 4,862 to the nearest hundred.", back: "4,900. The tens digit is 6, so round up.", sourceBlockId: "travellers-rounding" },
-  { flashcardId: "travellers-6", front: "Write forty thousand and six in digits.", back: "40,006. Use 0 to hold the empty places.", sourceBlockId: "travellers-writing" },
-].map((c) => ({
-  ...c, type: "basic" as const, deck: "mastery" as const, direction: "forward" as const, enabled: true,
-  skillIds: ["s-large-numbers"], status: "published" as const, sample: true,
-  docTitle: "Sample cards",
-}));
+/** Shown only when the student has no cards of their own anywhere. Labelled. These are the Class 6 content cards (D31). */
+export const SAMPLE_CARDS: DeckCard[] = class6Cards().map((c) => ({ ...c, sample: true, docTitle: "Sample cards" }));
 
 interface NotebookSnap { notes: OwnNote[]; courseNodes: Record<string, OutlineNode[]> }
 

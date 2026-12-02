@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 4 - Data Handling and Presentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #f9f9fc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f2f4f6;
+      --bg-accent-soft: #e8f2ef;
+      --text-ink: #1a1c1e;
+      --text-muted: #4a5056;
+      --border-hairline: #e2e5e9;
+      --accent: #1f6f5c;
+      --accent-ink: #144d3f;
+      --grid-line: #e6e9ed;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg-page: #121417;
+        --bg-card: #1a1d21;
+        --bg-subtle: #22262b;
+        --bg-accent-soft: #172e28;
+        --text-ink: #e8eaed;
+        --text-muted: #a8b0b8;
+        --border-hairline: #2d3238;
+        --accent: #3aa389;
+        --accent-ink: #7cd4bd;
+        --grid-line: #2a2f35;
+      }
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #121417;
+      --bg-card: #1a1d21;
+      --bg-subtle: #22262b;
+      --bg-accent-soft: #172e28;
+      --text-ink: #e8eaed;
+      --text-muted: #a8b0b8;
+      --border-hairline: #2d3238;
+      --accent: #3aa389;
+      --accent-ink: #7cd4bd;
+      --grid-line: #2a2f35;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 28px 18px 48px;
+    }
+
+    .chapter-label {
+      display: inline-block;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-ink);
+      background-color: var(--bg-accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--text-ink);
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .in-this-lesson {
+      font-size: 15px;
+      color: var(--text-muted);
+      margin: 0 0 28px;
+    }
+
+    section {
+      margin-bottom: 28px;
+    }
+
+    h2 {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    p {
+      margin: 0 0 12px;
+      color: var(--text-ink);
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 18px;
+      margin-top: 14px;
+      margin-bottom: 14px;
+    }
+
+    .visual-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin: 0 0 12px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    th {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .num-col {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .worked-example {
+      border-left: 4px solid var(--accent);
+    }
+
+    .worked-label {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-ink);
+      margin-bottom: 6px;
+    }
+
+    .worked-example h3 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .steps {
+      margin: 0 0 14px;
+      padding-left: 20px;
+    }
+
+    .steps li {
+      margin-bottom: 6px;
+    }
+
+    .answer-box {
+      background-color: var(--bg-accent-soft);
+      color: var(--accent-ink);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .key-points-list {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .key-points-list li {
+      margin-bottom: 8px;
+    }
+
+    .key-points-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    details {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-top: 12px;
+    }
+
+    summary {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--accent-ink);
+      cursor: pointer;
+      list-style: none;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details[open] summary {
+      margin-bottom: 8px;
+    }
+
+    .check-answer {
+      margin: 0;
+      font-weight: 600;
+      color: var(--text-ink);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="chapter-label">Chapter 4 - Data Handling and Presentation</span>
+    <h1>Data Handling and Presentation</h1>
+    <p class="in-this-lesson">In this lesson: data, frequency tables, tally marks, pictographs, bar graphs, and reading scales.</p>
+
+    <section>
+      <h2>Data, frequency and tally marks</h2>
+      <p>Data are recorded observations collected to answer a question. Frequency is the count for a category.</p>
+      <p>Tally marks: each observation is one stroke and the fifth stroke crosses a group of four, so two full groups and one stroke is 11.</p>
+      <p>Survey: favourite game of Class 6B. Cricket 16, Kabaddi 12, Chess 8, Football 20. Total pupils = 16+12+8+20 = 56.</p>
+
+      <div class="card">
+        <p class="visual-title">Frequency table: Favourite game of Class 6B</p>
+        <div class="table-wrap">
+          <table aria-label="Frequency table of favourite game of Class 6B">
+            <thead>
+              <tr>
+                <th>Game</th>
+                <th>Tally</th>
+                <th class="num-col">Frequency</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Cricket</td>
+                <td>
+                  <svg viewBox="0 0 140 24" width="140" height="24" role="img" aria-label="16 tally marks: three groups of five and one stroke" style="width:140px;height:24px;">
+                    <title>16 tally marks</title>
+                    <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                      <line x1="6" y1="4" x2="6" y2="20" />
+                      <line x1="12" y1="4" x2="12" y2="20" />
+                      <line x1="18" y1="4" x2="18" y2="20" />
+                      <line x1="24" y1="4" x2="24" y2="20" />
+                      <line x1="3" y1="18" x2="27" y2="6" />
+
+                      <line x1="38" y1="4" x2="38" y2="20" />
+                      <line x1="44" y1="4" x2="44" y2="20" />
+                      <line x1="50" y1="4" x2="50" y2="20" />
+                      <line x1="56" y1="4" x2="56" y2="20" />
+                      <line x1="35" y1="18" x2="59" y2="6" />
+
+                      <line x1="70" y1="4" x2="70" y2="20" />
+                      <line x1="76" y1="4" x2="76" y2="20" />
+                      <line x1="82" y1="4" x2="82" y2="20" />
+                      <line x1="88" y1="4" x2="88" y2="20" />
+                      <line x1="67" y1="18" x2="91" y2="6" />
+
+                      <line x1="102" y1="4" x2="102" y2="20" />
+                    </g>
+                  </svg>
+                </td>
+                <td class="num-col">16</td>
+              </tr>
+              <tr>
+                <td>Kabaddi</td>
+                <td>
+                  <svg viewBox="0 0 140 24" width="140" height="24" role="img" aria-label="12 tally marks: two groups of five and two strokes" style="width:140px;height:24px;">
+                    <title>12 tally marks</title>
+                    <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                      <line x1="6" y1="4" x2="6" y2="20" />
+                      <line x1="12" y1="4" x2="12" y2="20" />
+                      <line x1="18" y1="4" x2="18" y2="20" />
+                      <line x1="24" y1="4" x2="24" y2="20" />
+                      <line x1="3" y1="18" x2="27" y2="6" />
+
+                      <line x1="38" y1="4" x2="38" y2="20" />
+                      <line x1="44" y1="4" x2="44" y2="20" />
+                      <line x1="50" y1="4" x2="50" y2="20" />
+                      <line x1="56" y1="4" x2="56" y2="20" />
+                      <line x1="35" y1="18" x2="59" y2="6" />
+
+                      <line x1="70" y1="4" x2="70" y2="20" />
+                      <line x1="76" y1="4" x2="76" y2="20" />
+                    </g>
+                  </svg>
+                </td>
+                <td class="num-col">12</td>
+              </tr>
+              <tr>
+                <td>Chess</td>
+                <td>
+                  <svg viewBox="0 0 140 24" width="140" height="24" role="img" aria-label="8 tally marks: one group of five and three strokes" style="width:140px;height:24px;">
+                    <title>8 tally marks</title>
+                    <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                      <line x1="6" y1="4" x2="6" y2="20" />
+                      <line x1="12" y1="4" x2="12" y2="20" />
+                      <line x1="18" y1="4" x2="18" y2="20" />
+                      <line x1="24" y1="4" x2="24" y2="20" />
+                      <line x1="3" y1="18" x2="27" y2="6" />
+
+                      <line x1="38" y1="4" x2="38" y2="20" />
+                      <line x1="44" y1="4" x2="44" y2="20" />
+                      <line x1="50" y1="4" x2="50" y2="20" />
+                    </g>
+                  </svg>
+                </td>
+                <td class="num-col">8</td>
+              </tr>
+              <tr>
+                <td>Football</td>
+                <td>
+                  <svg viewBox="0 0 140 24" width="140" height="24" role="img" aria-label="20 tally marks: four groups of five" style="width:140px;height:24px;">
+                    <title>20 tally marks</title>
+                    <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                      <line x1="6" y1="4" x2="6" y2="20" />
+                      <line x1="12" y1="4" x2="12" y2="20" />
+                      <line x1="18" y1="4" x2="18" y2="20" />
+                      <line x1="24" y1="4" x2="24" y2="20" />
+                      <line x1="3" y1="18" x2="27" y2="6" />
+
+                      <line x1="38" y1="4" x2="38" y2="20" />
+                      <line x1="44" y1="4" x2="44" y2="20" />
+                      <line x1="50" y1="4" x2="50" y2="20" />
+                      <line x1="56" y1="4" x2="56" y2="20" />
+                      <line x1="35" y1="18" x2="59" y2="6" />
+
+                      <line x1="70" y1="4" x2="70" y2="20" />
+                      <line x1="76" y1="4" x2="76" y2="20" />
+                      <line x1="82" y1="4" x2="82" y2="20" />
+                      <line x1="88" y1="4" x2="88" y2="20" />
+                      <line x1="67" y1="18" x2="91" y2="6" />
+
+                      <line x1="102" y1="4" x2="102" y2="20" />
+                      <line x1="108" y1="4" x2="108" y2="20" />
+                      <line x1="114" y1="4" x2="114" y2="20" />
+                      <line x1="120" y1="4" x2="120" y2="20" />
+                      <line x1="99" y1="18" x2="123" y2="6" />
+                    </g>
+                  </svg>
+                </td>
+                <td class="num-col">20</td>
+              </tr>
+              <tr>
+                <td><strong>Total pupils</strong></td>
+                <td></td>
+                <td class="num-col">56</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Pictographs</h2>
+      <p>A pictograph uses repeated symbols; a key says what one symbol is worth, and a half symbol is half of that.</p>
+
+      <div class="card">
+        <svg viewBox="0 0 360 190" role="img" aria-label="Pictograph of favourite game of Class 6B. Key: 1 circle = 8 pupils, half circle = 4 pupils. Cricket 2 circles, Kabaddi 1 and a half circles, Chess 1 circle, Football 2 and a half circles.">
+          <title>Pictograph: Favourite game, Class 6B</title>
+          <text x="12" y="20" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="var(--text-ink)">Favourite game, Class 6B</text>
+          <text x="12" y="38" font-family="Inter, sans-serif" font-size="11" fill="var(--text-muted)">Key: 1 circle = 8 pupils (half circle = 4)</text>
+
+          <line x1="12" y1="48" x2="348" y2="48" stroke="var(--border-hairline)" stroke-width="1" />
+
+          <!-- Cricket: 2 circles -->
+          <text x="12" y="74" font-family="Inter, sans-serif" font-size="13" fill="var(--text-ink)">Cricket</text>
+          <circle cx="120" cy="70" r="11" fill="var(--accent)" />
+          <circle cx="152" cy="70" r="11" fill="var(--accent)" />
+
+          <!-- Kabaddi: 1.5 circles -->
+          <text x="12" y="108" font-family="Inter, sans-serif" font-size="13" fill="var(--text-ink)">Kabaddi</text>
+          <circle cx="120" cy="104" r="11" fill="var(--accent)" />
+          <path d="M 152 93 A 11 11 0 0 0 152 115 Z" fill="var(--accent)" />
+
+          <!-- Chess: 1 circle -->
+          <text x="12" y="142" font-family="Inter, sans-serif" font-size="13" fill="var(--text-ink)">Chess</text>
+          <circle cx="120" cy="138" r="11" fill="var(--accent)" />
+
+          <!-- Football: 2.5 circles -->
+          <text x="12" y="176" font-family="Inter, sans-serif" font-size="13" fill="var(--text-ink)">Football</text>
+          <circle cx="120" cy="172" r="11" fill="var(--accent)" />
+          <circle cx="152" cy="172" r="11" fill="var(--accent)" />
+          <path d="M 184 161 A 11 11 0 0 0 184 183 Z" fill="var(--accent)" />
+        </svg>
+      </div>
+    </section>
+
+    <section>
+      <h2>Bar graphs</h2>
+      <p>A bar graph has bars of equal width with gaps, all starting from zero; the value axis has equal steps and a label with units.</p>
+
+      <div class="card">
+        <svg viewBox="0 0 420 260" role="img" aria-label="Vertical bar chart titled Favourite game, Class 6B. Y-axis Number of pupils from 0 to 20 in steps of 4, 1 division = 4 pupils. X-axis Game: Cricket 16, Kabaddi 12, Chess 8, Football 20.">
+          <title>Favourite game, Class 6B</title>
+          <text x="64" y="20" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700" fill="var(--text-ink)">Favourite game, Class 6B</text>
+          <text x="404" y="20" text-anchor="end" font-family="Inter, sans-serif" font-size="11" fill="var(--text-muted)">1 division = 4 pupils</text>
+
+          <!-- Horizontal gridlines (y from 40 to 210, height 170 -> 34px per 4 pupils) -->
+          <g stroke="var(--grid-line)" stroke-width="1">
+            <line x1="64" y1="40" x2="404" y2="40" />
+            <line x1="64" y1="74" x2="404" y2="74" />
+            <line x1="64" y1="108" x2="404" y2="108" />
+            <line x1="64" y1="142" x2="404" y2="142" />
+            <line x1="64" y1="176" x2="404" y2="176" />
+          </g>
+
+          <!-- Axes -->
+          <line x1="64" y1="40" x2="64" y2="210" stroke="var(--text-ink)" stroke-width="1.5" />
+          <line x1="64" y1="210" x2="404" y2="210" stroke="var(--text-ink)" stroke-width="1.5" />
+
+          <!-- Y-axis tick labels -->
+          <g font-family="Inter, sans-serif" font-size="11" fill="var(--text-muted)" text-anchor="end">
+            <text x="56" y="44">20</text>
+            <text x="56" y="78">16</text>
+            <text x="56" y="112">12</text>
+            <text x="56" y="146">8</text>
+            <text x="56" y="180">4</text>
+            <text x="56" y="214">0</text>
+          </g>
+
+          <!-- Y-axis title -->
+          <text x="18" y="125" transform="rotate(-90 18 125)" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="var(--text-muted)">Number of pupils</text>
+
+          <!-- Bars (equal width 42, equal gaps) -->
+          <!-- Cricket: 16 -> height 136, y=74 -->
+          <rect x="92" y="74" width="42" height="136" rx="3" fill="var(--accent)" />
+          <!-- Kabaddi: 12 -> height 102, y=108 -->
+          <rect x="170" y="108" width="42" height="102" rx="3" fill="var(--accent)" />
+          <!-- Chess: 8 -> height 68, y=142 -->
+          <rect x="248" y="142" width="42" height="68" rx="3" fill="var(--accent)" />
+          <!-- Football: 20 -> height 170, y=40 -->
+          <rect x="326" y="40" width="42" height="170" rx="3" fill="var(--accent)" />
+
+          <!-- X-axis category labels -->
+          <g font-family="Inter, sans-serif" font-size="12" fill="var(--text-ink)" text-anchor="middle">
+            <text x="113" y="228">Cricket</text>
+            <text x="191" y="228">Kabaddi</text>
+            <text x="269" y="228">Chess</text>
+            <text x="347" y="228">Football</text>
+          </g>
+
+          <!-- X-axis title -->
+          <text x="234" y="250" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="var(--text-muted)">Game</text>
+        </svg>
+      </div>
+    </section>
+
+    <section>
+      <h2>Reading a graph</h2>
+      <p>Read the title, labels and scale first. Compare with subtraction: Cricket - Chess = 16 - 8 = 8 more pupils.</p>
+      <p>If one symbol is 8, then 2 and a half symbols mean 20. If one division is 4, five divisions are 20.</p>
+      <p>Two graphs can look the same but mean different values if their scales differ; a missing or cut-off scale can mislead. Doubling both the height and width of an icon makes its area four times bigger, which can exaggerate a comparison.</p>
+    </section>
+
+    <section class="card worked-example">
+      <div class="worked-label">Worked example</div>
+      <h3>How many more pupils chose Football than Kabaddi?</h3>
+      <ol class="steps">
+        <li>read Football: 20.</li>
+        <li>read Kabaddi: 12.</li>
+        <li>subtract 20 - 12 = 8.</li>
+      </ol>
+      <div class="answer-box">Answer: 8 more pupils.</div>
+    </section>
+
+    <section class="card">
+      <h2>Key points</h2>
+      <ul class="key-points-list">
+        <li>Frequencies add up to the number of observations.</li>
+        <li>Always read the key and the scale before the bars.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Check yourself</h2>
+      <p>If one symbol is worth 8, what do 2 and a half symbols show?</p>
+      <details>
+        <summary>Show answer</summary>
+        <p class="check-answer">20</p>
+      </details>
+    </section>
+  </main>
+<script>
+/* Follow the app theme: same-origin parent sets data-theme on <html>. */
+(function(){try{var r=document.documentElement,p=window.parent&&window.parent!==window?window.parent.document.documentElement:null;
+function s(){var t=p&&p.getAttribute("data-theme");if(t==="dark"||t==="light")r.setAttribute("data-theme",t);else r.removeAttribute("data-theme");}
+s();if(p)new MutationObserver(s).observe(p,{attributes:true,attributeFilter:["data-theme"]});}catch(e){}})();
+</script>
+</body>
+</html>

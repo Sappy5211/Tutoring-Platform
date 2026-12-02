@@ -5,13 +5,27 @@ export function fmt(n: number): string {
   return String(Math.round(n * 1e6) / 1e6);
 }
 
+/** True when a step is not a short decimal (1/6, 1/3 ...): such lines are labelled with fractions. */
+export const isFractionStep = (step: number) => Math.abs(Math.round(step * 1000) / 1000 - step) > 1e-9;
+
+/** Label a value on a line: a short decimal, or p/q (q up to 12) when the step is a fraction like 1/6. */
+export function fmtOnLine(n: number, step: number): string {
+  if (isFractionStep(step)) {
+    for (let q = 1; q <= 12; q++) {
+      const p = Math.round(n * q);
+      if (Math.abs(n - p / q) < 1e-6) return q === 1 ? String(p) : `${p}/${q}`;
+    }
+  }
+  return String(Math.round(n * 1000) / 1000);
+}
+
 /** Plain-language text alternative for every Visual kind (role="img" aria-label, and a copy for tests). */
 export function describeVisual(v: Visual): string {
   switch (v.kind) {
     case "number_line": {
-      const marks = v.marks?.length ? ` Marked: ${v.marks.map((m) => (m.label ? `${m.label} at ${fmt(m.at)}` : fmt(m.at))).join(", ")}.` : "";
-      const hl = v.highlight ? ` Highlighted from ${fmt(v.highlight[0])} to ${fmt(v.highlight[1])}.` : "";
-      return `Number line from ${fmt(v.min)} to ${fmt(v.max)} in steps of ${fmt(v.step)}.${marks}${hl}`;
+      const marks = v.marks?.length ? ` Marked: ${v.marks.map((m) => (m.label ? `${m.label} at ${fmtOnLine(m.at, v.step)}` : fmtOnLine(m.at, v.step))).join(", ")}.` : "";
+      const hl = v.highlight ? ` Highlighted from ${fmtOnLine(v.highlight[0], v.step)} to ${fmtOnLine(v.highlight[1], v.step)}.` : "";
+      return `Number line from ${fmtOnLine(v.min, v.step)} to ${fmtOnLine(v.max, v.step)} in steps of ${fmtOnLine(v.step, v.step)}.${marks}${hl}`;
     }
     case "bar_chart": {
       const pairs = v.categories.map((c, i) => `${c} ${fmt(v.values[i] ?? 0)}`).join(", ");
@@ -34,14 +48,14 @@ export function describeVisual(v: Visual): string {
 export function lineTicks(min: number, max: number, step: number): number[] {
   const s = step > 0 ? step : 1;
   const count = Math.min(200, Math.floor((max - min) / s + 1e-9));
-  return Array.from({ length: count + 1 }, (_, i) => Math.round((min + i * s) * 1e6) / 1e6);
+  return Array.from({ length: count + 1 }, (_, i) => Math.round((min + i * s) * 1e9) / 1e9);
 }
 
 /** Snap a raw value onto the line: nearest step, clamped to [min, max]. */
 export function snapToLine(raw: number, min: number, max: number, step: number): number {
   const s = step > 0 ? step : 1;
   const snapped = min + Math.round((raw - min) / s) * s;
-  return Math.round(Math.min(max, Math.max(min, snapped)) * 1e6) / 1e6;
+  return Math.round(Math.min(max, Math.max(min, snapped)) * 1e9) / 1e9;
 }
 
 /** "Nice" top for a bar chart axis and its tick step, so gridlines land on round numbers. */

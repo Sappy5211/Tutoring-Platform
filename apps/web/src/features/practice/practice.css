@@ -29,3 +29,6 @@
 .choice[data-state="key"] .choice__tag { color: var(--secure-ink); }
 .choice[data-state="miss"] { border-color: var(--developing); background: var(--developing-soft); }
 @media (prefers-reduced-motion: reduce) { .choice { transition: none; } }
+
+.math-input__preview:empty { display: none; }
+.math-input__field:has(.math-input__preview:empty) { min-height: 56px; }

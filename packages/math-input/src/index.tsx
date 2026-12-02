@@ -29,7 +29,7 @@ export function MathInput({ value, onChange, staticPrefix, disabled = false, act
   const inputRef = useRef<HTMLInputElement>(null);
   const result = validateMathSource(value);
   const html = useMemo(() => {
-    try { return katex.renderToString(sourceToLatex(value || "\\square"), { throwOnError: false, output: "html" }); }
+    try { return value ? katex.renderToString(sourceToLatex(value), { throwOnError: false, output: "html" }) : ""; }
     catch { return ""; }
   }, [value]);
   const press = (key: string) => {
@@ -46,14 +46,20 @@ export function MathInput({ value, onChange, staticPrefix, disabled = false, act
     onChange(inserted.source.replace("□", ""));
     requestAnimationFrame(() => { input?.focus(); input?.setSelectionRange(inserted.caret, inserted.caret); });
   };
-  return <div className="math-input" data-grammar={GRAMMAR_VERSION}>
+  // While answering, the field travels inside the docked panel so it is always visible with Check and the keys
+  // (a tall question or chart can never push it under the keypad). Once resolved it returns to the page flow.
+  const fieldBlock = <>
     <div className={`math-input__field ${result.valid ? "" : "is-invalid"}`}>
       {staticPrefix && <span className="math-input__prefix" dangerouslySetInnerHTML={{ __html: katex.renderToString(staticPrefix, { throwOnError: false }) }} />}
       <input ref={inputRef} value={value} onChange={(event) => onChange(event.target.value)} disabled={disabled} aria-label="Your mathematical answer" autoComplete="off" spellCheck={false} inputMode="none" enterKeyHint="done" />
       <div className="math-input__preview" aria-live="polite" dangerouslySetInnerHTML={{ __html: html }} />
     </div>
     {!result.valid && <p className="math-input__error" role="alert">{result.message}</p>}
+  </>;
+  return <div className="math-input" data-grammar={GRAMMAR_VERSION}>
+    {hideKeyboard && fieldBlock}
     <div className="math-input__dock">
+      {!hideKeyboard && fieldBlock}
       {actions}
       {!hideKeyboard && <div className="math-keyboard" aria-label="Maths keyboard">
         <div className="math-keyboard__tabs" role="tablist">{(Object.keys(layers) as Layer[]).map((name) => <button type="button" role="tab" aria-selected={layer === name} key={name} onClick={() => setLayer(name)}>{name}</button>)}</div>

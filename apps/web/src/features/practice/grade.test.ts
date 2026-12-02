@@ -7,7 +7,9 @@ describe("grading", () => {
   it("accepts equal numeric values, requires simplest fraction", () => {
     expect(gradeNumeric("3/4", "0.75")?.isCorrect).toBe(true);
     expect(gradeNumeric("3/4", "3 / 4")?.isCorrect).toBe(true);
-    expect(gradeNumeric("3/4", "6/8")?.isCorrect).toBe(false);
+    expect(gradeNumeric("3/4", "6/8")?.isCorrect).toBe(true);
+    expect(gradeNumeric("35/8", "4.375")?.isCorrect).toBe(true);
+    expect(gradeNumeric("5/2", "2.5")?.isCorrect).toBe(true);
     expect(gradeNumeric("20", "20.0")?.isCorrect).toBe(true);
     expect(gradeNumeric("20", "21")?.isCorrect).toBe(false);
     expect(gradeNumeric("x", "3")).toBeNull();

@@ -1,3 +1,4 @@
+import { CLASS6, class6Chapters, class6Questions, findClass6Topic, topicNoteBlocks } from "./class6";
 import type { AppRepository, AttemptEvent, Booking, DashboardData, Exam, GradeResult, GradingService, LearningCalendarEvent, NoteDocument, Question, QuestionComment, ServiceRegistry, SurfaceData, Teacher, TopicSummary, TutorChunk, UserRole } from "@vidya/contracts";
 
 const band = (mastery: number): TopicSummary["band"] => mastery >= 85 ? "mastered" : mastery >= 65 ? "secure" : mastery >= 35 ? "developing" : "starting";
@@ -13,6 +14,10 @@ const curriculum = [
   { grade: 8 as const, names: [["Algebra and Numbers", ["Rational Numbers", "Linear Equations", "Squares and Square Roots", "Comparing Quantities"]], ["Geometry and Data", ["Understanding Quadrilaterals", "Mensuration", "Data Handling", "Graphs"]]] }
 ].map(({ grade, names }) => ({ grade, chapters: names.map(([title, topics], chapterIndex) => ({ id: `g${grade}-c${chapterIndex + 1}`, title: title as string, topics: (topics as string[]).map((name, index) => topic(grade, chapterIndex * 4 + index + 1, name, 24 + ((grade * 11 + index * 17 + chapterIndex * 13) % 70))) })) }));
 
+/** Class 6 is the real NCERT content (D31); the other grades keep their placeholder topics for now. */
+const grade6 = curriculum.find((g) => g.grade === 6);
+if (grade6) grade6.chapters = class6Chapters();
+
 const currentTopic = curriculum[2]!.chapters[1]!.topics[0]!;
 /** The mock "today" shared by Home and Calendar so the two never disagree about what is upcoming. */
 export const FIXTURE_TODAY = "2026-09-01";
@@ -26,7 +31,7 @@ const questions: Question[] = [
       { stepId: "s2", reason: "The variable is now isolated, so write the final answer clearly.", afterLatex: "x=9y+5" }
     ]
   },
-  { questionId: "q-fraction-1", type: "numeric_entry", skillId: "g6-s4", skillCode: "6N.12", skillTitle: "Add fractions", prompt: "Write the answer in its simplest form.", promptLatex: "\\frac{1}{4}+\\frac{2}{4}", answerExpression: "3/4", acceptanceRule: { method: "numeric_tolerance" }, hints: ["The denominators are already the same.", "Add the numerators and keep the common denominator."], maxAttempts: 3, workedSolution: [{ stepId: "s1", reason: "Add the numerators because the parts are the same size.", afterLatex: "\\frac{1+2}{4}=\\frac{3}{4}" }] },
+  { questionId: "q-fraction-1", type: "numeric_entry", skillId: "c6-ch7-t4", skillCode: "6.7", skillTitle: "Add fractions", prompt: "Write the answer in its simplest form.", promptLatex: "\\frac{1}{4}+\\frac{2}{4}", answerExpression: "3/4", acceptanceRule: { method: "numeric_tolerance" }, hints: ["The denominators are already the same.", "Add the numerators and keep the common denominator."], maxAttempts: 3, workedSolution: [{ stepId: "s1", reason: "Add the numerators because the parts are the same size.", afterLatex: "\\frac{1+2}{4}=\\frac{3}{4}" }] },
   { questionId: "q-percent-1", type: "numeric_entry", skillId: "g7-s4", skillCode: "7P.03", skillTitle: "Find a percentage", prompt: "What is 25% of 80?", answerExpression: "20", acceptanceRule: { method: "numeric_tolerance" }, hints: ["25% is one quarter.", "Divide 80 into four equal parts."], maxAttempts: 3, workedSolution: [{ stepId: "s1", reason: "Rewrite 25% as one quarter.", afterLatex: "25\\%=\\frac14" }, { stepId: "s2", reason: "Find one quarter of 80.", afterLatex: "80\\div4=20" }] }
 ];
 
@@ -76,8 +81,13 @@ export class FixtureRepository implements AppRepository {
   async getDashboard(): Promise<DashboardData> { return { studentName: "Aarav", gradeLevel: 7, dailyGoalMinutes: 25, completedMinutes: 10, streakDays: 6, averageMastery: 68, dueCards: 12, exam, continueTopic: currentTopic, recommendations: [curriculum[2]!.chapters[0]!.topics[3]!, curriculum[2]!.chapters[1]!.topics[1]!] }; }
   async getCurriculum() { return curriculum; }
   async getTopic(skillId: string) { return curriculum.flatMap((g) => g.chapters).flatMap((c) => c.topics).find((t) => t.skill.id === skillId) ?? currentTopic; }
-  async getNote() { return note; }
-  async getPracticeQuestions() { return questions; }
+  /** A Class 6 topic id returns that topic's lesson. "note-lines" is the published sample note plus every Class 6 lesson block (each tagged with its topic id). */
+  async getNote(noteId?: string) {
+    const topic = noteId ? findClass6Topic(noteId) : undefined;
+    if (topic) return { noteId: topic.id, schemaVersion: 1 as const, type: "doc" as const, title: topic.title, status: "published" as const, content: [{ type: "heading" as const, attrs: { blockId: `${topic.id}-title`, skillTags: [topic.id], level: 1 }, text: topic.title }, ...topicNoteBlocks(topic)] };
+    return { ...note, content: [...note.content, ...CLASS6.flatMap((c) => c.topics.flatMap((t) => topicNoteBlocks(t)))] };
+  }
+  async getPracticeQuestions() { return [...questions, ...class6Questions()]; }
   async getSurface(surfaceId: string, role: UserRole) { return surfaces[surfaceId] ?? { eyebrow: role === "teacher" ? "Teacher workspace" : role === "author" ? "Content studio" : "VIDYA", title: surfaceId.split("-").map((part) => part[0]?.toUpperCase() + part.slice(1)).join(" "), description: "Nothing to show here yet.", primaryAction: "Continue", metrics: [], items: [] }; }
   async getTeachers() { return teachers; }
   async getBookings() { return bookings; }
@@ -112,3 +122,5 @@ export const services: ServiceRegistry = {
   booking: { async hold() { return { holdId: "hold-mock", expiresAt: new Date(Date.now() + 300000).toISOString() }; } },
   payment: { async createCheckout() { return { checkoutId: "checkout-mock", status: "mock" }; } }
 };
+
+export { CLASS6, CLASS6_TOPICS, class6Cards, class6Chapters, class6Questions, contentToQuestion, findClass6Topic, topicNoteBlocks } from "./class6";
