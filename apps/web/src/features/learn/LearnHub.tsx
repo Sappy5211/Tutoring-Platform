@@ -7,6 +7,9 @@ import GlassFolder from "../../components/GlassFolder";
 import type { FolderFile } from "../../components/GlassFolder";
 import { LearnTabs } from "./LearnTabs";
 import { ViewToggle, folderRecipes, folderWidth, fanPad, useGlassTone, useLowPower, useViewMode, useWidth } from "./folderKit";
+import { FolderTree } from "./FolderTree";
+import type { TreeNode } from "./FolderTree";
+import { getRecents, useRecents } from "../../lib/recents";
 import { services } from "../../lib/services";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
@@ -50,6 +53,8 @@ export function LearnHub() {
   const [failed, setFailed] = useState(false);
   const [openChapters, setOpenChapters] = useState<Set<string> | null>(null);
   const [view, setView] = useViewMode("vidya:view:learn");
+  const [treeChapter, setTreeChapter] = useState<string | null>(null);
+  useRecents();
   const tone = useGlassTone();
   const lowPower = useLowPower();
   const [gridRef, gridWidth] = useWidth<HTMLDivElement>();
@@ -163,7 +168,10 @@ export function LearnHub() {
           >
             {gridWidth > 0 &&
               chapters.map((chapter, index) => {
-                const files: FolderFile[] = chapter.topics.map((t) => ({
+                const recent = getRecents("topic");
+                const rank = (id: string) => { const r = recent.findIndex((x) => x.id === id); return r < 0 ? Infinity : r; };
+                const shown = [...chapter.topics].sort((a, b) => rank(a.skill.id) - rank(b.skill.id)).slice(0, 4);
+                const files: FolderFile[] = shown.map((t) => ({
                   name: t.skill.title,
                   meta: `${t.mastery}% \u00b7 ${waitingOn(t)}`,
                 }));
@@ -180,11 +188,14 @@ export function LearnHub() {
                     files={files}
                     action="more"
                     menu={[
+                      { label: "Browse chapter", onSelect: () => setTreeChapter(chapter.id) },
                       ...(first ? [{ label: "Open first topic", onSelect: () => navigate(`/app/topic/${first.skill.id}`) }] : []),
                       ...(weakest ? [{ label: "Practise chapter", onSelect: () => navigate(`/app/practice?skill=${weakest.skill.id}`) }] : []),
                     ]}
+                    open={false}
+                    onOpenChange={(next) => next && setTreeChapter(chapter.id)}
                     onFileSelect={(_, i) => {
-                      const topic = chapter.topics[i];
+                      const topic = shown[i];
                       if (topic) navigate(`/app/topic/${topic.skill.id}`);
                     }}
                     width={folderWidth(gridWidth)}
@@ -257,6 +268,32 @@ export function LearnHub() {
           })
         )}
       </section>
+      {treeChapter && (
+        <FolderTree
+          title={`Class ${dashboard.gradeLevel} Maths`}
+          nodes={treeNodes(chapters)}
+          initialOpen={[treeChapter]}
+          onClose={() => setTreeChapter(null)}
+        />
+      )}
     </div>
   );
+}
+
+function treeNodes(chapters: Curriculum[number]["chapters"]): TreeNode[] {
+  return chapters.map((c) => ({
+    id: c.id,
+    label: c.title,
+    meta: `${c.topics.length} topic${c.topics.length === 1 ? "" : "s"}`,
+    children: c.topics.map((t) => ({
+      id: t.skill.id,
+      label: t.skill.title,
+      meta: `${t.mastery}% \u00b7 ${waitingOn(t)}`,
+      children: [
+        { id: `${t.skill.id}:read`, label: "Lesson notes", href: `/app/topic/${t.skill.id}` },
+        { id: `${t.skill.id}:practise`, label: "Practise", href: `/app/practice?skill=${t.skill.id}` },
+        { id: `${t.skill.id}:cards`, label: "Flashcards", href: `/app/topic/${t.skill.id}?tab=cards` },
+      ],
+    })),
+  }));
 }

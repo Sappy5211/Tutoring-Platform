@@ -16,6 +16,7 @@ import { applyInitialTheme, readThemeMode, resolveTheme, writeThemeMode } from "
 import { AiCoachDrawer } from "../features/student/AiCoachDrawer";
 import { recordCheckIn } from "../lib/points";
 import { SubjectSwitcher } from "./SubjectSwitcher";
+import { FocusTimerButton } from "../features/focus/FocusTimerButton";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 
@@ -286,6 +287,7 @@ export function Shell() {
       </div>
 
       <div className="topbar__actions flex shrink-0 items-center gap-1.5 max-md:ml-auto">
+        {role === "student" && <FocusTimerButton />}
         <IconButton className="md:hidden" label="Search topics, notes and pages" onClick={openPalette}>
           <Search size={19} />
         </IconButton>

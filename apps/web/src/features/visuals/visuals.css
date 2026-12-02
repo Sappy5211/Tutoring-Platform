@@ -1,0 +1,32 @@
+/* Visuals use only theme tokens, so light and dark both work. */
+.vz { width: 100%; max-width: 560px; margin-inline: auto; color: var(--ink); }
+.vz-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.vz-text { font: 500 13px var(--font-sans, sans-serif); fill: var(--ink-soft); }
+.vz-text--strong { font-weight: 700; fill: var(--ink); font-size: 15px; }
+.vz-text--muted { fill: var(--muted); font-size: 12px; }
+.vz-stroke { stroke: var(--ink-soft); stroke-width: 2; stroke-linecap: round; }
+.vz-axis { stroke: var(--ink); stroke-width: 2.5; }
+.vz-grid { stroke: var(--line-strong); stroke-width: 1; }
+.vz-bar { fill: var(--primary); }
+.vz-fill-soft { fill: var(--primary-soft); stroke: var(--primary); stroke-width: 1.5; }
+.vz-dot { fill: var(--ink); }
+.vz-cell { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.5; }
+.vz-cell--on { fill: var(--primary-soft); stroke: var(--primary); }
+.vz-outline { fill: none; stroke: var(--ink-soft); stroke-width: 2; }
+.vz-axis-dash { stroke: var(--needswork-ink, var(--ink)); stroke-width: 2.5; stroke-dasharray: 7 5; }
+.vz-ray { stroke: var(--ink); stroke-width: 3; }
+.vz-arc { fill: none; stroke: var(--primary); stroke-width: 2.5; }
+.vz-thumb { fill: var(--primary); stroke: var(--surface); stroke-width: 3; }
+.vz-thumb--correct { fill: var(--secure-ink); }
+.vz-thumb--wrong { fill: var(--needswork-ink); }
+.vz-caption { margin: 4px 0 0; text-align: center; font-size: 13px; color: var(--muted); }
+.vz-line--active .vz-line__hit { min-height: 64px; border-radius: 12px; cursor: pointer; touch-action: none; padding: 4px 0; }
+.vz-line__hit:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.vz-line__hit[aria-disabled="true"] { cursor: default; }
+.vz-table { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.vz-table:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.vz-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.vz-table th, .vz-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); color: var(--ink); }
+.vz-table thead th { font-weight: 600; background: var(--surface-soft); white-space: nowrap; }
+.vz-table tbody th { font-weight: 600; }
+.vz-table tbody tr:last-child > * { border-bottom: 0; }

@@ -75,3 +75,19 @@ Flagged explicitly rather than assumed safe — both need a spike before Phase 1
   MathLive + `motion`). `MASTER_PLAN.md` Phase 0, packet `P0.1b`.
 - The knowledge-graph node ceiling (~800, `react-force-graph-2d`) on a mid-tier Android device is an
   inference from generic benchmarks, not a measurement against this product's actual per-node rendering.
+
+## Environment variables
+
+The tutor (`apps/web/api/tutor.ts`, a Vercel function; served by the Vite dev server locally) reads these on the
+server only. They are never bundled, logged or sent to the browser. Locally put them in `apps/web/.env.local`
+(git-ignored); on Vercel set them under Project Settings > Environment Variables (Production and Preview), then redeploy.
+
+| Name | Required | Purpose |
+|---|---|---|
+| `COHERE_API_KEY` | yes | Primary model (Cohere v2 chat) |
+| `COHERE_MODEL` | no | Defaults to `command-r-plus-08-2024` |
+| `OPENROUTER_API_KEY` | no | Fallback model if Cohere fails |
+| `OPENROUTER_MODEL` | no | Defaults to `meta-llama/llama-3.3-70b-instruct` |
+
+If neither provider answers, the app falls back to the local engine that answers from the student's own notes.
+`STITCH_API_KEY` is design-time only and is not set on Vercel.

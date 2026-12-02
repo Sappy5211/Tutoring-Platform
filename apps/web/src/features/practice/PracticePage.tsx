@@ -6,13 +6,17 @@ import {
 } from "lucide-react";
 import katex from "katex";
 import { MathInput, sourceToLatex } from "@vidya/math-input";
-import type { AttemptEvent, Question } from "@vidya/contracts";
+import type { AttemptEvent } from "@vidya/contracts";
 import { Button, IconButton } from "@vidya/ui";
 import { services } from "../../lib/services";
 import { FIXTURE_TODAY } from "@vidya/fixtures";
 import { logStudy, isoDay } from "../../lib/studyLog";
 import { awardOnTime } from "../../lib/points";
 import { askVidya } from "../ai/askVidya";
+import { NumberLine, VisualView } from "../visuals";
+import { answerText, type PracticeQuestion } from "./content";
+import { gradeQuestion } from "./grade";
+import "./practice.css";
 import {
   filterBySkill, formatDuration, initialPracticeState, maxAttemptsFor, parseMode, practiceReducer, reasonFor,
   recordResult, summarise, weakestSkill, type QuestionResult,
@@ -32,8 +36,39 @@ function MathDisplay({ value }: { value: string }) {
   );
 }
 
+function ChoiceList({ question, value, onChange, locked, resolved }: { question: PracticeQuestion; value: string; onChange: (v: string) => void; locked: boolean; resolved: boolean }) {
+  const options = question.options ?? [];
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const selected = options.findIndex((o) => o.optionId === value);
+  const move = (e: React.KeyboardEvent, to: number) => { e.preventDefault(); const i = (to + options.length) % options.length; onChange(options[i]!.optionId); refs.current[i]?.focus(); };
+  return (
+    <div role="radiogroup" aria-label="Choose one answer" className="choice-list">
+      {options.map((o, i) => {
+        const checked = o.optionId === value;
+        const isKey = resolved && o.optionId === question.answerExpression;
+        const isMiss = resolved && checked && !isKey;
+        return (
+          <button
+            key={o.optionId} ref={(el) => { refs.current[i] = el; }} type="button" role="radio" aria-checked={checked} disabled={locked}
+            tabIndex={checked || (selected < 0 && i === 0) ? 0 : -1}
+            data-state={isKey ? "key" : isMiss ? "miss" : checked ? "picked" : "idle"}
+            onClick={() => onChange(o.optionId)}
+            onKeyDown={(e) => { if (e.key === "ArrowDown" || e.key === "ArrowRight") move(e, i + 1); else if (e.key === "ArrowUp" || e.key === "ArrowLeft") move(e, i - 1); }}
+            className="choice"
+          >
+            <span className="choice__letter" aria-hidden>{String.fromCharCode(65 + i)}</span>
+            <span className="choice__label">{o.label}</span>
+            {isKey && <span className="choice__tag"><Check size={14} aria-hidden /> Correct answer</span>}
+            {isMiss && <span className="choice__tag">Your answer</span>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export function PracticePage() {
-  const allQuestions = useLoaderData() as Question[];
+  const allQuestions = useLoaderData() as PracticeQuestion[];
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const mode = parseMode(params.get("mode"));
@@ -48,7 +83,7 @@ export function PracticePage() {
   const hintsAllowed = mode === "practice";
   const [comment, setComment] = useState("");
   const [commentState, setCommentState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
-  const question = questions[state.index % questions.length]!;
+  const question = questions[state.index % questions.length]! as PracticeQuestion;
   const maxAttempts = maxAttemptsFor(question, mode);
   const isChecking = state.status === "submitting" || state.status === "grading_delayed";
   const resolved = state.status === "resolved";
@@ -61,7 +96,7 @@ export function PracticePage() {
     const delayed = window.setTimeout(() => dispatch({ type: "DELAYED" }), 1500);
     const timeout = window.setTimeout(() => dispatch({ type: "FAIL" }), 8000);
     let active = true;
-    services.grading.grade(question, state.answer).then(async (result) => {
+    gradeQuestion(question, state.answer).then(async (result) => {
       if (!active) return;
       window.clearTimeout(delayed); window.clearTimeout(timeout);
       const isFirst = state.attemptNumber === 1;
@@ -109,8 +144,9 @@ export function PracticePage() {
     } else { setComment(""); setCommentState("idle"); setStepsOpen(false); dispatch({ type: "NEXT" }); }
   };
 
+  const pickedType = question.type === "mcq" ? "choice" : question.type === "graph_interaction" ? "point" : "typed";
   const answerLatex = useMemo(() => (question.staticPrefixLatex ?? "") + sourceToLatex(question.answerExpression), [question]);
-  const answerHtml = useMemo(() => katex.renderToString(answerLatex, { throwOnError: false }), [answerLatex]);
+  const answerHtml = useMemo(() => (pickedType === "typed" ? katex.renderToString(answerLatex, { throwOnError: false }) : ""), [answerLatex, pickedType]);
 
   const hasProgress = state.index > 0 || results.length > 0 || Boolean(state.answer.trim()) || state.attemptNumber > 1;
   const exitTo = mode === "practice" ? "/app/learn" : `/app/${mode}`;
@@ -129,9 +165,10 @@ export function PracticePage() {
           </IconButton>
           <ol className="session-progress" aria-label={`Question ${state.index + 1} of ${questions.length}`}>
             {questions.map((item, index) => (
-              <li key={item.questionId} data-state={sessionDone(index) ? "done" : index === state.index ? "current" : "todo"} />
+              <li key={item.questionId} data-state={sessionDone(index) ? "done" : index === state.index ? "current" : "todo"}><span aria-hidden>{index + 1}</span></li>
             ))}
           </ol>
+          <span className="session-count" aria-hidden>{state.index + 1} / {questions.length}</span>
           <Button variant="ghost" size="sm" className="h-11! flex-shrink-0 text-[var(--muted)]" onClick={requestExit}>
             Later
           </Button>
@@ -154,7 +191,7 @@ export function PracticePage() {
         )}
         <div className="flex items-center justify-between gap-3">
           <p className="m-0 min-w-0 truncate text-[13px] text-[var(--muted)]">
-            {question.skillTitle}{state.attemptNumber > 1 && !resolved ? ` · Attempt ${Math.min(state.attemptNumber, maxAttempts)} of ${maxAttempts}` : ""}
+            {question.skillCode ? <span className="skill-code">{question.skillCode}</span> : null}{question.skillTitle}{state.attemptNumber > 1 && !resolved ? ` · Attempt ${Math.min(state.attemptNumber, maxAttempts)} of ${maxAttempts}` : ""}
           </p>
           {hintsAllowed && (
             <button type="button" onClick={() => navigate(`/app/topic/${question.skillId}`)} className={textLink}>
@@ -167,6 +204,7 @@ export function PracticePage() {
           <p>{question.prompt}</p>
           {question.promptLatex && <div className="mt-3"><MathDisplay value={question.promptLatex} /></div>}
         </div>
+        {question.visual && <VisualView visual={question.visual} />}
 
         {!resolved && hintsAllowed && (
           <button type="button" onClick={() => askVidya({
@@ -177,13 +215,10 @@ export function PracticePage() {
           </button>
         )}
 
-        <MathInput
-          value={state.answer}
-          onChange={(value) => dispatch({ type: "ANSWER", value })}
-          staticPrefix={question.staticPrefixLatex}
-          disabled={isChecking || resolved || state.status === "pending_review"}
-          hideKeyboard={resolved || state.status === "pending_review"}
-          actions={!resolved && state.status !== "pending_review" ? (
+        {(() => {
+          const locked = isChecking || resolved || state.status === "pending_review";
+          const checkActions = !resolved && state.status !== "pending_review" ? (
+
             <div className="grid gap-2">
               {state.status === "grading_delayed" && (
                 <p role="status" className="m-0 flex items-center gap-2 text-[13px] text-[var(--muted)]">
@@ -213,8 +248,37 @@ export function PracticePage() {
                 {state.status === "grading_delayed" ? "Still checking…" : "Check answer"}
               </Button>
             </div>
-          ) : undefined}
-        />
+          ) : undefined;
+          if (pickedType === "choice") return (
+            <div className="grid gap-3">
+              <ChoiceList question={question} value={state.answer} onChange={(value) => dispatch({ type: "ANSWER", value })} locked={locked} resolved={resolved} />
+              {checkActions && <div className="math-input__dock">{checkActions}</div>}
+            </div>
+          );
+          if (pickedType === "point" && question.line) {
+            const num = state.answer.trim() === "" ? null : Number(state.answer);
+            return (
+              <div className="grid gap-3">
+                <NumberLine
+                  visual={question.line} value={num} disabled={locked}
+                  onChange={(v) => dispatch({ type: "ANSWER", value: String(v) })}
+                  state={resolved ? (state.outcome === "correct" ? "correct" : "wrong") : null}
+                />
+                {checkActions && <div className="math-input__dock">{checkActions}</div>}
+              </div>
+            );
+          }
+          return (
+            <MathInput
+              value={state.answer}
+              onChange={(value) => dispatch({ type: "ANSWER", value })}
+              staticPrefix={question.staticPrefixLatex}
+              disabled={locked}
+              hideKeyboard={resolved || state.status === "pending_review"}
+              actions={checkActions}
+            />
+          );
+        })()}
 
         {state.status === "pending_review" && (
           <p role="status" className="m-0 flex items-center gap-2 text-[14px] text-[var(--muted)]">
@@ -294,7 +358,7 @@ export function PracticePage() {
               <>
                 <h2 className="flex flex-wrap items-baseline gap-x-2">
                   <span>Not quite. The answer is</span>
-                  <span dangerouslySetInnerHTML={{ __html: answerHtml }} />
+                  {pickedType === "typed" ? <span dangerouslySetInnerHTML={{ __html: answerHtml }} /> : <span>{answerText(question)}</span>}
                 </h2>
                 <p>{reasonFor(question)}</p>
               </>

@@ -5,6 +5,7 @@ import katex from "katex";
 import type { NoteBlock, TopicSummary } from "@vidya/contracts";
 import { BAND_LABEL, Button, bandFor } from "@vidya/ui";
 import { services } from "../../lib/services";
+import { recordRecent } from "../../lib/recents";
 import { askVidya } from "../ai/askVidya";
 import { reviewHref, useDueCount } from "../flashcards/deck";
 
@@ -72,6 +73,9 @@ export function TopicPage() {
   const band = bandFor(topic.mastery);
   const grade = topic.skill.id.match(/^g(\d)/)?.[1];
   const blocks = useTopicBlocks(topic.skill.id);
+  useEffect(() => {
+    recordRecent({ kind: "topic", id: topic.skill.id, title: topic.skill.title, href: `/app/topic/${topic.skill.id}` });
+  }, [topic.skill.id, topic.skill.title]);
   const due = useDueCount({ skillId: topic.skill.id });
   const choose = (next: Tab) => {
     const copy = new URLSearchParams(params);

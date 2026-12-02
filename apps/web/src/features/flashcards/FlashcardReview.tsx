@@ -1,5 +1,5 @@
 import katex from "katex";
-import { EyeOff, HelpCircle, MoreHorizontal, Sparkles, X } from "lucide-react";
+import { Check, EyeOff, HelpCircle, MoreHorizontal, RotateCw, Sparkles, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import type { CardState, ReviewRating } from "@vidya/contracts";
@@ -62,19 +62,25 @@ function Faces({ card, showBack, peeking, onShowAnswer, onShowQuestion }: {
   return (
     <div className="flip__inner">
       <div className="flip__face flip__front" aria-hidden={showBack} {...inert(showBack)}>
-        <p className="flip__label">Question</p>
-        <p className="flip__q">{card.front}</p>
-        {peeking && onShowAnswer && (
-          <button type="button" className="flip__peek" onClick={onShowAnswer}>Back to answer <kbd className="ml-1 text-xs">F</kbd></button>
-        )}
+        <p className="flip__label"><HelpCircle size={14} aria-hidden /> Question</p>
+        <div className="flip__body"><p className="flip__q">{card.front}</p></div>
+        <div className="flip__foot">
+          {peeking && onShowAnswer
+            ? <button type="button" className="flip__peek" onClick={onShowAnswer}>Back to answer <kbd className="ml-1 text-xs">F</kbd></button>
+            : <span className="flip__hint"><RotateCw size={13} aria-hidden /> Tap the card to flip</span>}
+        </div>
       </div>
       <div className="flip__face flip__back" aria-hidden={!showBack} {...inert(!showBack)}>
-        <p className="flip__label">Answer</p>
-        {card.back && <p className="flip__a">{card.back}</p>}
-        {card.backLatex && <div className="flip__math"><MathDisplay value={card.backLatex} /></div>}
-        {onShowQuestion && (
-          <button type="button" className="flip__peek" onClick={onShowQuestion}>Show question <kbd className="ml-1 text-xs">F</kbd></button>
-        )}
+        <p className="flip__label flip__label--answer"><Check size={14} aria-hidden /> Answer</p>
+        <div className="flip__body">
+          {card.back && <p className="flip__a">{card.back}</p>}
+          {card.backLatex && <div className="flip__math"><MathDisplay value={card.backLatex} /></div>}
+        </div>
+        <div className="flip__foot">
+          {onShowQuestion && (
+            <button type="button" className="flip__peek" onClick={onShowQuestion}>Show question <kbd className="ml-1 text-xs">F</kbd></button>
+          )}
+        </div>
       </div>
     </div>
   );

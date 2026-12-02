@@ -19,6 +19,7 @@ import { cardCount, dueCount, reviewHref, useDeck } from "../flashcards/deck";
 import { Outliner, type FocusReq } from "./Outliner";
 import { ActionToast, ConfirmDialog, Sheet } from "./Sheet";
 import { useOutlineHistory } from "./useOutlineHistory";
+import { recordRecent } from "../../lib/recents";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 const HINT_KEY = "vidya:notebook:hint-dismissed";
@@ -243,6 +244,9 @@ function Editor({ docId, nodes, title, isOwn }: { docId: string; nodes: OutlineN
   const deleteNote = useNotebookStore((s) => s.deleteNote);
   const saveError = useNotebookStore((s) => s.saveError);
 
+  useEffect(() => {
+    recordRecent({ kind: "note", id: docId, title, href: `/app/notebook/${docId}` });
+  }, [docId, title]);
   const [tab, setTab] = useState<Tab>("notes");
   const [treePref, setTreePref] = useState(readTreePref);
   const askOverlay = useAskOverlay();

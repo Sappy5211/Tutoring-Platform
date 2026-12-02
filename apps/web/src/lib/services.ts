@@ -2,16 +2,20 @@ import type { ServiceRegistry, TutorChunk } from "@vidya/contracts";
 import { services as base } from "@vidya/fixtures";
 import { createCorpus } from "../features/ai/corpus";
 import { createGroundedTutor } from "../features/ai/groundedTutor";
+import { createRemoteTutor } from "../features/ai/remoteTutor";
 import type { TutorProvider } from "../features/ai/types";
 
 /** Tutor. Today: a local engine that answers only from the app's own notes, lessons and worked
  *  solutions. To use a real model, implement `TutorProvider` and call `setTutorProvider` once at
  *  start-up; nothing else in the UI changes. */
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-let tutor: TutorProvider = createGroundedTutor({
-  loadPassages: createCorpus({ repository: base.repository }).load,
-  chunkDelayMs: () => (reducedMotion() ? 0 : 16),
-});
+const loadPassages = createCorpus({ repository: base.repository }).load;
+const chunkDelayMs = () => (reducedMotion() ? 0 : 16);
+const localTutor = createGroundedTutor({ loadPassages, chunkDelayMs });
+/** Real model by default (`/api/tutor`, keys stay on the server); the local engine answers whenever
+ *  the service is unreachable, unconfigured or has nothing grounded to say. Tests run on the local one. */
+const useRemote = typeof window !== "undefined" && !import.meta.env?.VITEST;
+let tutor: TutorProvider = useRemote ? createRemoteTutor({ local: localTutor, loadPassages, chunkDelayMs }) : localTutor;
 export const getTutorProvider = () => tutor;
 export const setTutorProvider = (next: TutorProvider) => { tutor = next; };
 

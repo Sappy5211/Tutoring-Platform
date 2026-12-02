@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import { useCallback, useEffect, useRef } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { MakeCardTool } from "../notebook/MakeCardSheet";
+import { recordRecent } from "../../lib/recents";
 import { STITCH_MATERIALS } from "./data";
 
 export function MaterialPage() {
@@ -9,6 +10,10 @@ export function MaterialPage() {
   const navigate = useNavigate();
   const frameRef = useRef<HTMLIFrameElement>(null);
   const index = STITCH_MATERIALS.findIndex((item) => item.id === materialId);
+  useEffect(() => {
+    const found = STITCH_MATERIALS.find((item) => item.id === materialId);
+    if (found) recordRecent({ kind: "material", id: found.id, title: found.title, href: `/app/materials/${found.id}` });
+  }, [materialId]);
 
   if (index < 0) return <Navigate to="/app/notebook" replace />;
 

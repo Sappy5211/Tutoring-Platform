@@ -1,9 +1,11 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { Button, EmptyState } from "@vidya/ui";
 import GlassFolder from "../../components/GlassFolder";
 import { listDecks, reviewHref, useDecks, useDueCount } from "../flashcards/deck";
+import { FolderTree } from "./FolderTree";
+import { recordRecent } from "../../lib/recents";
 import { LearnTabs } from "./LearnTabs";
 import { ViewToggle, folderRecipes, folderWidth, fanPad, useGlassTone, useLowPower, useViewMode, useWidth } from "./folderKit";
 
@@ -21,6 +23,7 @@ export function CardsPage() {
   const decks = useDecks();
   const totalDue = useDueCount();
   const [view, setView] = useViewMode("vidya:view:cards");
+  const [treeDeck, setTreeDeck] = useState<string | null>(null);
   const tone = useGlassTone();
   const lowPower = useLowPower();
   const [gridRef, gridWidth] = useWidth<HTMLDivElement>();
@@ -82,10 +85,13 @@ export function CardsPage() {
                         files={deck.preview.slice(0, 5).map((front) => ({ name: front }))}
                         action="more"
                         menu={[
+                          { label: "Browse deck", onSelect: () => setTreeDeck(deck.id) },
                           { label: "Review now", onSelect: () => navigate(reviewHref({ deckId: deck.id })) },
                           ...(source ? [{ label: source.label, onSelect: () => navigate(source.href) }] : []),
                         ]}
-                        onFileSelect={() => navigate(reviewHref({ deckId: deck.id }))}
+                        open={false}
+                        onOpenChange={(next) => next && setTreeDeck(deck.id)}
+                        onFileSelect={() => { recordRecent({ kind: "deck", id: deck.id, title: deck.label, href: reviewHref({ deckId: deck.id }) }); navigate(reviewHref({ deckId: deck.id })); }}
                         width={folderWidth(gridWidth)}
                         tone={tone}
                         art={lowPower ? "none" : recipes[(index + 1) % recipes.length]}
@@ -120,6 +126,22 @@ export function CardsPage() {
           </>
         )}
       </section>
+      {treeDeck && (
+        <FolderTree
+          title="Decks"
+          nodes={decks.map((d) => ({
+            id: d.id,
+            label: d.label,
+            meta: `${d.cardCount} card${d.cardCount === 1 ? "" : "s"} \u00b7 ${dueText(d.dueCount)}`,
+            children: [
+              { id: `${d.id}:review`, label: d.dueCount > 0 ? `Review ${d.dueCount} due` : "Review deck", href: reviewHref({ deckId: d.id }) },
+              ...d.preview.map((front, i) => ({ id: `${d.id}:c${i}`, label: front, href: reviewHref({ deckId: d.id }) })),
+            ],
+          }))}
+          initialOpen={[treeDeck]}
+          onClose={() => setTreeDeck(null)}
+        />
+      )}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { ArrowUpRight, ChevronRight, Pause, Play, Square } from "lucide-react";
+import { ArrowUpRight, ChevronRight } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useLoaderData, useNavigate } from "react-router-dom";
 import type { DashboardData, Exam, LearningCalendarEvent, TopicSummary } from "@vidya/contracts";
@@ -6,11 +6,10 @@ import { Skeleton, bandFor } from "@vidya/ui";
 import type { Band } from "@vidya/ui";
 import { FIXTURE_TODAY } from "@vidya/fixtures";
 import { services } from "../../lib/services";
-import { logStudy, useStudyWeek } from "../../lib/studyLog";
+import { useStudyWeek } from "../../lib/studyLog";
 import { useDueCount } from "../flashcards/deck";
 import { QuestsCard } from "../league/QuestsCard";
 import { useDueToday } from "./dueToday";
-import { useFocusTimer } from "./focusTimer";
 import "./home.css";
 
 /* ── helpers ────────────────────────────────────────────────────────── */
@@ -154,56 +153,6 @@ function WeekCard({ goal }: { goal: number }) {
   );
 }
 
-/* ── rolling digits ─────────────────────────────────────────────────── */
-function Digit({ d }: { d: number }) {
-  return (
-    <span className="hd-digit" aria-hidden>
-      <span style={{ transform: `translateY(${-d * 10}%)` }}>
-        {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => <i key={n}>{n}</i>)}
-      </span>
-    </span>
-  );
-}
-
-/* ── focus timer ────────────────────────────────────────────────────── */
-function FocusCard() {
-  const t = useFocusTimer();
-  const [msg, setMsg] = useState("");
-  const secs = Math.floor(t.elapsedMs / 1000);
-  const h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60), s = secs % 60;
-  const groups = [...(h > 0 ? [h] : []), m, s].map((v) => String(v).padStart(2, "0"));
-  const spoken = `${h ? `${h} hours ` : ""}${m} minutes ${s} seconds`;
-  const stop = () => {
-    const mins = t.stop();
-    if (mins >= 0.5) { logStudy(mins, "focus"); setMsg(`Logged ${fmtMin(mins)} min of focus to today.`); }
-    else setMsg("Under 30 seconds, so nothing was logged.");
-  };
-  const status = t.running ? "Focusing" : t.elapsedMs > 0 ? "Paused" : "Ready";
-  return (
-    <section className="hd-card hd-swirl flex flex-col" style={{ ...idx(6), gridArea: "tr" }} aria-labelledby="hd-focus-h">
-      <h2 id="hd-focus-h" className="hd-h2 hd-h2--lg">Focus timer</h2>
-      <p className="hd-note mt-0.5">{status}. Stop to log your minutes.</p>
-      <div role="timer" aria-label={`Focus time ${spoken}`} className="hd-clock mt-5">
-        {groups.map((g, gi) => (
-          <span key={gi} className="inline-flex items-center">
-            {gi > 0 && <span className="hd-colon" aria-hidden data-run={t.running}>:</span>}
-            <Digit d={Number(g[0])} /><Digit d={Number(g[1])} />
-          </span>
-        ))}
-      </div>
-      <div className="mt-5 flex flex-wrap gap-2.5">
-        {t.running ? (
-          <button type="button" className="hd-sbtn hd-focus" onClick={() => { t.pause(); setMsg(""); }}><Pause size={16} aria-hidden fill="currentColor" />Pause</button>
-        ) : (
-          <button type="button" className="hd-sbtn hd-focus" onClick={() => { t.start(); setMsg(""); }}><Play size={16} aria-hidden fill="currentColor" />{t.elapsedMs > 0 ? "Resume" : "Start"}</button>
-        )}
-        <button type="button" className="hd-sbtn hd-sbtn--line hd-focus" onClick={stop} disabled={t.elapsedMs <= 0}><Square size={14} aria-hidden fill="currentColor" />Stop and log</button>
-      </div>
-      <p role="status" className="hd-note mt-3 min-h-[1.25rem]">{msg}</p>
-    </section>
-  );
-}
-
 /* ── gauge (stroke-dasharray transitions from 0 after first paint) ─── */
 function Gauge({ segs, pct, caption }: { segs: { k: string; len: number; stroke: string }[]; pct: number; caption: string }) {
   const raw = useId();
@@ -247,9 +196,9 @@ const Pill = ({ band }: { band: Band }) => (
   <span className="hd-pill" data-band={band}>{band === "secure" ? "Secure" : band === "developing" ? "Developing" : band === "needswork" ? "Needs work" : "Not started"}</span>
 );
 
-function ListCard({ title, area, i, children, id, grow }: { title: string; area: string; i: number; children: ReactNode; id: string; grow?: boolean }) {
+function ListCard({ title, area, i, children, id }: { title: string; area: string; i: number; children: ReactNode; id: string }) {
   return (
-    <section className={`hd-card flex flex-col ${grow ? "hd-grow" : ""}`} style={{ ...idx(i), gridArea: area }} aria-labelledby={id}>
+    <section className="hd-card flex flex-col" style={{ ...idx(i), gridArea: area }} aria-labelledby={id}>
       <h2 id={id} className="hd-h2 hd-h2--lg">{title}</h2>
       {children}
     </section>
@@ -343,16 +292,10 @@ export function HomeDashboard() {
               })}
             </ul>
           )}
-          <div className="mt-auto flex flex-wrap gap-2 pt-4">
-            <button type="button" className="hd-btn hd-btn--primary hd-focus" onClick={() => navigate("/app/practice")}>
-              <Play size={16} aria-hidden fill="currentColor" />Start session
-            </button>
-            <Link to="/app/calendar" className="hd-btn hd-btn--ghost hd-focus">Schedule</Link>
-          </div>
+          <Link to="/app/calendar" className="hd-link hd-focus mt-auto pt-4">Open schedule<ChevronRight size={16} aria-hidden /></Link>
         </ListCard>
 
-        <div className="hd-side">
-          <ListCard id="hd-cont-h" title="Continue" area="pr" i={5} grow>
+          <ListCard id="hd-cont-h" title="Continue" area="pr" i={5}>
             <ul className="hd-list">
               {continueRows.map((t, n) => (
                 <li key={t.skill.id}>
@@ -367,8 +310,6 @@ export function HomeDashboard() {
               ))}
             </ul>
           </ListCard>
-          <FocusCard />
-        </div>
 
         <ListCard id="hd-attn-h" title="Needs attention" area="tm" i={7}>
           {loading ? <Skeleton className="mt-4 h-24 w-full" /> : attention.length === 0 ? (
