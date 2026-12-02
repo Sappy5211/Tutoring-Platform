@@ -40,6 +40,9 @@ export function FolderTree({ title, nodes, initialOpen, onClose }: { title: stri
   const [query, setQuery] = useState("");
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(initialOpen));
   const [active, setActive] = useState<string>(initialOpen[initialOpen.length - 1] ?? nodes[0]?.id ?? "");
+  // Rows rise in a 40ms stagger only while the sheet opens; later expands and filtering stay still.
+  const [entering, setEntering] = useState(true);
+  useEffect(() => { const t = window.setTimeout(() => setEntering(false), 700); return () => window.clearTimeout(t); }, []);
   const typed = useRef({ text: "", at: 0 });
   const q = query.trim().toLowerCase();
   const tree = useMemo(() => filterTree(nodes, q), [nodes, q]);
@@ -124,14 +127,14 @@ export function FolderTree({ title, nodes, initialOpen, onClose }: { title: stri
   };
 
   return (
-    <div role="presentation" onMouseDown={onClose} className="fixed inset-0 z-[80] flex justify-end bg-black/30">
+    <div role="presentation" onMouseDown={onClose} className="tree-scrim fixed inset-0 z-[80] flex justify-end bg-black/30">
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         onMouseDown={(e) => e.stopPropagation()}
-        className="flex h-full w-full flex-col border-l border-[var(--line)] bg-[var(--surface)] shadow-[var(--shadow)] sm:w-[400px]"
+        className="tree-sheet flex h-full w-full flex-col border-l border-[var(--line)] bg-[var(--surface)] shadow-[var(--shadow)] sm:w-[400px]"
       >
         <div className="flex items-center justify-between gap-2 border-b border-[var(--line)] py-2 pl-4 pr-2">
           <h2 id={titleId} className="min-w-0 truncate text-[16px] font-bold text-[var(--ink)]">{title}</h2>
@@ -157,7 +160,7 @@ export function FolderTree({ title, nodes, initialOpen, onClose }: { title: stri
             <p className="px-3 py-6 text-[14px] text-[var(--muted)]" role="status">Nothing matches &ldquo;{query}&rdquo;.</p>
           ) : (
             <ul role="tree" aria-label={title} onKeyDown={onKeyDown} className="grid gap-0.5">
-              {rows.map((row) => (
+              {rows.map((row, idx) => (
                 <li key={row.node.id} role="none">
                   <div
                     role="treeitem"
@@ -167,8 +170,8 @@ export function FolderTree({ title, nodes, initialOpen, onClose }: { title: stri
                     tabIndex={row.node.id === activeId ? 0 : -1}
                     onClick={() => { setActive(row.node.id); openRow(row); }}
                     onFocus={() => setActive(row.node.id)}
-                    style={{ paddingLeft: 8 + (row.level - 1) * 18 }}
-                    className="flex min-h-11 cursor-pointer items-center gap-2 rounded-[8px] pr-2 text-left hover:bg-[var(--surface-soft)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--primary)]"
+                    style={{ paddingLeft: 8 + (row.level - 1) * 18, ...(entering ? { "--i": Math.min(idx, 5) } : {}) } as React.CSSProperties}
+                    className={`${entering ? "tree-row--in " : ""}flex min-h-11 cursor-pointer items-center gap-2 rounded-[8px] pr-2 text-left hover:bg-[var(--surface-soft)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--primary)]`}
                   >
                     <span className="grid size-5 shrink-0 place-items-center text-[var(--muted)]" aria-hidden>
                       {row.expandable && <ChevronRight size={15} className={`transition-transform motion-reduce:transition-none ${row.expanded ? "rotate-90" : ""}`} />}

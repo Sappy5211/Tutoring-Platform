@@ -1,5 +1,5 @@
 import { LoaderCircle, X } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type {
   ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, PropsWithChildren, ReactNode,
 } from "react";
@@ -31,7 +31,7 @@ export function Button({
       disabled={loading || rest.disabled}
       className={cx(
         "inline-flex items-center justify-center gap-2 rounded-[10px] border font-semibold",
-        "transition-colors duration-[var(--dur-fast)] ease-[var(--ease)] motion-reduce:transition-none cursor-pointer",
+        "transition-[color,background-color,border-color,transform] duration-[var(--dur-fast)] ease-[var(--ease)] active:scale-[.96] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer",
         FOCUS,
         "disabled:opacity-50 disabled:cursor-not-allowed",
         size === "sm" ? "h-8 px-3 text-[13px] pointer-coarse:min-h-11" : "h-10 px-4 text-sm pointer-coarse:min-h-11",
@@ -199,7 +199,7 @@ export function EmptyState({ icon, title, body, action }: {
 
 export function Skeleton({ className }: { className?: string }) {
   return <span aria-hidden className={cx(
-    "block animate-pulse rounded-[8px] bg-[var(--surface-strong)] motion-reduce:animate-none", className,
+    "m-skel block rounded-[8px]", className,
   )} />;
 }
 
@@ -260,5 +260,66 @@ ButtonHTMLAttributes<HTMLButtonElement> & { danger?: boolean; shortcut?: string 
       <span className="flex items-center gap-2.5">{children}</span>
       {shortcut && <kbd className="rounded border border-[var(--line)] px-1 text-xs text-[var(--muted)]">{shortcut}</kbd>}
     </button>
+  );
+}
+
+/* ── Sliding pill (motion #8) ───────────────────────────────────────────
+   One pill moves between segments (200ms) instead of swapping styles. The last
+   position is remembered per id, so a control that remounts on route change
+   (Learn tabs) still slides from where it was. Put data-pill-item={key} on each item. */
+const lastPill = new Map<string, { x: number; w: number }>();
+export function useSlidingPill<E extends HTMLElement>(id: string, active: string) {
+  const ref = useRef<E | null>(null);
+  const [pill, setPill] = useState<{ x: number; w: number; animate: boolean } | null>(null);
+  useLayoutEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    let raf = 0;
+    const measure = (animate: boolean) => {
+      const el = Array.from(root.querySelectorAll<HTMLElement>("[data-pill-item]")).find((n) => n.dataset.pillItem === active);
+      if (!el) return;
+      const to = { x: el.offsetLeft, w: el.offsetWidth };
+      const from = animate ? lastPill.get(id) : undefined;
+      lastPill.set(id, to);
+      if (from && (from.x !== to.x || from.w !== to.w)) {
+        setPill({ ...from, animate: false });
+        raf = requestAnimationFrame(() => { raf = requestAnimationFrame(() => setPill({ ...to, animate: true })); });
+      } else setPill({ ...to, animate: false });
+    };
+    measure(true);
+    let first = true; // the observer fires once on observe(); only later size changes re-measure
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => { if (first) { first = false; return; } measure(false); });
+    ro?.observe(root);
+    return () => { cancelAnimationFrame(raf); ro?.disconnect(); };
+  }, [id, active]);
+  const pillEl = pill ? (
+    <span aria-hidden className={cx("m-seg__pill", pill.animate && "is-animating")}
+      style={{ width: pill.w, transform: `translateX(${pill.x}px)` }} />
+  ) : null;
+  return { ref, pillEl, ready: pill !== null };
+}
+
+/** Segmented control (buttons) with a sliding pill. */
+export function Seg<T extends string>({ items, value, onChange, label, id }: {
+  items: ReadonlyArray<{ key: T; label: ReactNode }>; value: T; onChange: (key: T) => void; label: string; id?: string;
+}) {
+  const auto = useId();
+  const { ref, pillEl, ready } = useSlidingPill<HTMLDivElement>(id ?? auto, value);
+  return (
+    <div ref={ref} role="group" aria-label={label}
+      className="m-seg inline-flex w-fit gap-1 rounded-[12px] border border-[var(--line)] bg-[var(--surface-soft)] p-1">
+      {pillEl}
+      {items.map((item) => {
+        const on = item.key === value;
+        return (
+          <button key={item.key} type="button" data-pill-item={item.key} aria-pressed={on} onClick={() => onChange(item.key)}
+            className={cx(
+              "relative inline-flex min-h-11 cursor-pointer items-center whitespace-nowrap rounded-[9px] px-4 text-[14px] font-semibold transition-colors motion-reduce:transition-none",
+              FOCUS, on ? "text-[var(--ink)]" : "text-[var(--muted)] hover:text-[var(--ink)]",
+              on && !ready && "bg-[var(--surface)] shadow-[0_0_0_1px_var(--line)]",
+            )}>{item.label}</button>
+        );
+      })}
+    </div>
   );
 }

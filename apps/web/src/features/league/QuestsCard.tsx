@@ -7,7 +7,7 @@ import "./league.css";
 export function QuestsCard({ dueCards, weakestTopic, className = "" }: QuestContext & { className?: string }) {
   const q = useDailyQuests({ dueCards, weakestTopic });
   const pts = usePoints();
-  const earned = useCountUp(pts.today);
+  const earned = useCountUp(pts.today, { duration: 600 });
   // Only quests that tick over while this card is on screen get the check-draw; ones already done just show done.
   const seen = useRef<Set<string> | null>(null);
   const [fresh, setFresh] = useState<string[]>([]);
@@ -54,6 +54,7 @@ export function QuestsCard({ dueCards, weakestTopic, className = "" }: QuestCont
               )}
             </div>
             <p className="lg-quest-pts">+{x.points}</p>
+            {fresh.includes(x.id) && <span className="lg-float" aria-hidden="true">+{x.points}</span>}
           </li>
         ))}
       </ul>

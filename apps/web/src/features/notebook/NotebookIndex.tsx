@@ -234,8 +234,8 @@ export function NotebookIndex() {
           <section>
             <h2 className="mb-1 px-3 text-[12px] font-bold uppercase tracking-wide text-[var(--muted)]">Folders</h2>
             <div>
-              {folderRows.map((folder) => (
-                <HoverRow key={folder.folderId}>
+              {folderRows.map((folder, folderIndex) => (
+                <HoverRow key={folder.folderId} className="m-stagger" style={{ "--i": folderIndex } as React.CSSProperties}>
                   <span className="grid size-8 shrink-0 place-items-center rounded-[8px] bg-[var(--primary-faint)] text-[var(--primary)]">
                     <FolderOpen size={15} aria-hidden />
                   </span>
@@ -261,8 +261,8 @@ export function NotebookIndex() {
           <section key={day}>
             <h2 className="mb-1 px-3 text-[12px] font-bold uppercase tracking-wide text-[var(--muted)]">{day}</h2>
             <div>
-              {docs.map((doc) => (
-                <HoverRow key={doc.docId}>
+              {docs.map((doc, docIndex) => (
+                <HoverRow key={doc.docId} className="m-stagger" style={{ "--i": docIndex } as React.CSSProperties}>
                   <span className={cx(
                     "grid size-8 shrink-0 place-items-center rounded-[8px]",
                     "bg-[var(--surface-strong)] text-[var(--muted)]",

@@ -411,6 +411,7 @@ export function FlashcardReview() {
         )}
 
         <div className="flip-stage">
+          {queue.length > 1 && <div className="flip-next" aria-hidden />}
           {leaving && (
             <div
               className="flip flip-ghost is-flipped" aria-hidden {...inert(true)}

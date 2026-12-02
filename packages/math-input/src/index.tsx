@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import katex from "katex";
 import { GRAMMAR_VERSION, insertAt, sourceToLatex, validateMathSource } from "./grammar";
 export { GRAMMAR_VERSION, insertAt, sourceToLatex, validateMathSource } from "./grammar";
@@ -10,7 +10,11 @@ const layers = {
   Functions: ["square", "sqrt", "fraction", "(", ")", "×"],
   Symbols: ["π", "°", "∠", "cm", "m", "km", "g", "kg", "l", "ml"]
 } as const;
-type Layer = keyof typeof layers;
+export type MathLayer = keyof typeof layers;
+type Layer = MathLayer;
+const ALL_LAYERS = Object.keys(layers) as Layer[];
+/** Wide screens with a fine pointer normally have a hardware keyboard: keep the keypad one click away. */
+const desktopKeyboard = () => typeof window !== "undefined" && !!window.matchMedia?.("(min-width: 1024px) and (pointer: fine)").matches;
 
 function insertionFor(key: string) {
   if (key === "fraction") return "□/□";
@@ -24,12 +28,16 @@ function insertionFor(key: string) {
 
 /** `actions` renders inside the docked keypad panel, above the keys, so the primary
  *  action (Check) can never be covered by the keypad. `hideKeyboard` collapses the keys. */
-export function MathInput({ value, onChange, staticPrefix, disabled = false, actions, hideKeyboard = false }: { value: string; onChange: (value: string) => void; staticPrefix?: string; disabled?: boolean; actions?: ReactNode; hideKeyboard?: boolean }) {
-  const [layer, setLayer] = useState<Layer>("Main");
+export function MathInput({ value, onChange, staticPrefix, disabled = false, actions, hideKeyboard = false, layers: shown = ALL_LAYERS, collapsible = false }: { value: string; onChange: (value: string) => void; staticPrefix?: string; disabled?: boolean; actions?: ReactNode; hideKeyboard?: boolean; /** Keypad tabs worth showing for this question type; a single tab hides the tab row. */ layers?: readonly Layer[]; /** Put the keys behind a "Keypad" toggle (closed on desktop with a hardware keyboard, open elsewhere). */ collapsible?: boolean }) {
+  const tabs = shown.length ? shown : ALL_LAYERS;
+  const [picked, setLayer] = useState<Layer>("Main");
+  const layer = tabs.includes(picked) ? picked : tabs[0]!;
+  const [open, setOpen] = useState(() => !(collapsible && desktopKeyboard()));
+  const keysId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const result = validateMathSource(value);
   const html = useMemo(() => {
-    try { return value ? katex.renderToString(sourceToLatex(value), { throwOnError: false, output: "html" }) : ""; }
+    try { return value && !/^[\d.,\s-]+$|^[A-Za-z\s]+$/.test(value) ? katex.renderToString(sourceToLatex(value), { throwOnError: false, output: "html" }) : ""; }
     catch { return ""; }
   }, [value]);
   const press = (key: string) => {
@@ -61,8 +69,9 @@ export function MathInput({ value, onChange, staticPrefix, disabled = false, act
     <div className="math-input__dock">
       {!hideKeyboard && fieldBlock}
       {actions}
-      {!hideKeyboard && <div className="math-keyboard" aria-label="Maths keyboard">
-        <div className="math-keyboard__tabs" role="tablist">{(Object.keys(layers) as Layer[]).map((name) => <button type="button" role="tab" aria-selected={layer === name} key={name} onClick={() => setLayer(name)}>{name}</button>)}</div>
+      {!hideKeyboard && collapsible && <button type="button" className="math-keyboard__toggle" aria-expanded={open} aria-controls={keysId} onClick={() => setOpen((o) => !o)}>{open ? "Hide keypad" : "Keypad"}</button>}
+      {!hideKeyboard && (!collapsible || open) && <div className="math-keyboard" id={keysId} aria-label="Maths keyboard">
+        {tabs.length > 1 && <div className="math-keyboard__tabs" role="tablist">{tabs.map((name) => <button type="button" role="tab" aria-selected={layer === name} key={name} onClick={() => setLayer(name)}>{name}</button>)}</div>}
         <div className={`math-keyboard__keys ${layer === "Main" ? "is-main" : ""}`}>{layers[layer].map((key) => <button type="button" disabled={disabled} key={key} data-op={["⌫", "−", "+", "="].includes(key) || undefined} onClick={() => press(key)} aria-label={key === "fraction" ? "Insert fraction" : key === "square" ? "Square" : key === "sqrt" ? "Square root" : key === "⌫" ? "Delete" : key}>{key === "fraction" ? "a⁄b" : key === "square" ? "x²" : key === "sqrt" ? "√" : key}</button>)}</div>
       </div>}
     </div>

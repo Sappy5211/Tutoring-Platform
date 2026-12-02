@@ -7,7 +7,7 @@ import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import type { TopicSummary, UserRole } from "@vidya/contracts";
-import { IconButton, Menu, MenuItem, Skeleton } from "@vidya/ui";
+import { IconButton, Menu, MenuItem } from "@vidya/ui";
 import { useAppStore } from "../lib/store";
 import { services } from "../lib/services";
 import { ensureClass6 } from "../features/content/class6";
@@ -16,6 +16,7 @@ import { materialRoute } from "../features/materials/data";
 import { applyInitialTheme, readThemeMode, resolveTheme, writeThemeMode } from "./theme";
 const AiCoachDrawer = lazy(() => import("../features/student/AiCoachDrawer").then((m) => ({ default: m.AiCoachDrawer })));
 import { recordCheckIn } from "../lib/points";
+import { RouteFallback } from "./Skeletons";
 import { SubjectSwitcher } from "./SubjectSwitcher";
 import { FocusTimerButton } from "../features/focus/FocusTimerButton";
 
@@ -48,10 +49,6 @@ const nav: Record<UserRole, Array<{ to: string; label: string; icon: typeof Home
   admin: [{ to: "/author/library", label: "Platform", icon: Home }]
 };
 
-/** Quiet placeholder while a lazy route chunk loads (no spinner, no layout jump). */
-function RouteFallback() {
-  return <div className="mx-auto grid max-w-[900px] gap-4" role="status" aria-label="Loading"><Skeleton className="h-9 w-52" /><Skeleton className="h-40 w-full rounded-[16px]" /></div>;
-}
 
 const startFor: Record<UserRole, string> = { student: "/app/home", parent: "/parent/overview", teacher: "/teacher/dashboard", author: "/author/library", admin: "/author/library" };
 
@@ -391,7 +388,7 @@ export function Shell() {
       </div>
     </aside>
 
-    <main id="main-content" className="main-content" tabIndex={-1}><Suspense fallback={<RouteFallback />}><Outlet /></Suspense></main>
+    <main id="main-content" className="main-content" tabIndex={-1}><Suspense fallback={<RouteFallback />}><div key={location.pathname} className="m-page"><Outlet /></div></Suspense></main>
 
     <nav className="bottom-nav" aria-label="Mobile navigation">
       {bottomNavItems.map(({ to, label, icon: Icon }) => (

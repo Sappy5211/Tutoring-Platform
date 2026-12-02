@@ -210,3 +210,12 @@ export const router = createBrowserRouter([
     ],
   },
 ]);
+
+// Motion #1: every in-app navigation runs inside a native View Transition when the browser has them
+// (the CSS fallback in styles.css fades the page in otherwise). Reduced motion keeps only a fade.
+if (typeof document !== "undefined" && "startViewTransition" in document) {
+  document.documentElement.setAttribute("data-vt", "");
+  const navigate = router.navigate.bind(router) as (to: unknown, opts?: Record<string, unknown>) => Promise<void>;
+  (router as unknown as { navigate: typeof navigate }).navigate = (to, opts) =>
+    typeof to === "number" ? navigate(to, opts) : navigate(to, { unstable_viewTransition: true, ...opts });
+}

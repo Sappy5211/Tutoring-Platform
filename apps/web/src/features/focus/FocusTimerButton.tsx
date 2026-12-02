@@ -12,7 +12,7 @@ function Ring({ value, size, stroke, done }: { value: number; size: number; stro
       <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} className="ft-ring__track" />
       <circle
         cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} strokeLinecap="round"
-        className="ft-ring__bar" data-done={done || undefined}
+        className="ft-ring__bar" data-done={done || undefined} data-still={value <= 0 || undefined}
         strokeDasharray={c} strokeDashoffset={c * (1 - Math.min(1, Math.max(0, value)))}
         transform={`rotate(-90 ${size / 2} ${size / 2})`}
       />

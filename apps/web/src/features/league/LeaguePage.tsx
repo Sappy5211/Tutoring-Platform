@@ -52,7 +52,7 @@ export default function LeaguePage() {
             {view.visible.map((r, i) => (
               <Fragment key={r.rank}>
                 {view.gapAfterIndex === i - 1 && <li className="lg-gap" aria-hidden="true">· · ·</li>}
-                <li className={`lg-row${r.isMe ? " is-me" : ""}`} aria-current={r.isMe ? "true" : undefined}>
+                <li className={`lg-row m-stagger${r.isMe ? " is-me" : ""}`} style={{ "--i": i } as React.CSSProperties} aria-current={r.isMe ? "true" : undefined}>
                   <span className={`lg-rank${r.badge ? ` lg-rank--b${r.badge}` : ""}`}>
                     <span className="lg-sr">Rank </span>{r.rank}
                     {r.badge && <span className="lg-sr">, top 3 badge {ORDINAL[r.badge]}</span>}

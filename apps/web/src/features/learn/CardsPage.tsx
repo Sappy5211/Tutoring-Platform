@@ -104,8 +104,8 @@ export function CardsPage() {
               </div>
             ) : (
               <ul className="grid">
-                {decks.map((deck) => (
-                  <li key={deck.id} className="border-b border-[var(--line)]">
+                {decks.map((deck, deckIndex) => (
+                  <li key={deck.id} className="m-stagger border-b border-[var(--line)]" style={{ "--i": deckIndex } as React.CSSProperties}>
                     <Link
                       to={reviewHref({ deckId: deck.id })}
                       className="flex min-h-14 items-center gap-3 rounded-[10px] px-2 py-2 hover:bg-[var(--surface-soft)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--primary)]"

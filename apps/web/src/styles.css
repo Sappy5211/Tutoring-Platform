@@ -428,9 +428,21 @@ html .app-shell.is-focus .main-content { padding: 0; }
 /* Between cards: the leaving card slides out over the one entering (overlap ~120ms). */
 .flip-ghost { position: absolute; inset: 0; z-index: 2; pointer-events: none; animation: card-out 180ms cubic-bezier(.4,0,1,1) both; }
 .flip-ghost .flip__inner { transition: none; }
-.flip--enter { animation: card-in 220ms var(--ease) 60ms backwards; }
+.flip--enter { animation: card-in var(--dur-slow, 300ms) var(--ease) 60ms backwards; }
+/* #4 The next card waits behind the current one (smaller, lower, softer) and rises into place after a rating. */
+.flip-next { position: absolute; inset: 0; z-index: 0; border-radius: 24px; border: 1px solid var(--line); background: var(--surface-soft); opacity: .6; transform: translateY(16px) scale(.95); pointer-events: none; }
+.flip-stage:has(.flip-next) { margin-bottom: 10px; }
+/* Folder tree sheet: scrim fades, panel slides in from the right (300ms), first rows rise 40ms apart (max 6). */
+.tree-scrim { animation: tree-fade var(--dur, 200ms) linear both; }
+.tree-sheet { animation: tree-slide var(--dur-slow, 300ms) var(--ease) both; }
+.tree-row--in { animation: tree-row var(--dur, 200ms) var(--ease) both; animation-delay: calc(var(--i, 0) * 40ms + 120ms); }
+@keyframes tree-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tree-slide { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes tree-row { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tree-sheet { animation: tree-fade 120ms linear both; } .tree-row--in { animation: tree-fade 120ms linear both; animation-delay: 0ms; } }
 @keyframes card-out { from { transform: translateX(var(--from-x, 0px)) rotate(var(--from-r, 0deg)); opacity: 1; } to { transform: translateX(calc(var(--dir) * 24px + var(--from-x, 0px))) rotate(calc(var(--dir) * 1deg)); opacity: 0; } }
-@keyframes card-in { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes card-in { from { opacity: .6; transform: translateY(16px) scale(.95); } to { opacity: 1; transform: none; } }
+@keyframes card-fade { from { opacity: 0; } to { opacity: 1; } }
 /* Swipe: a quiet label appears as the card follows the finger. */
 .flip__swipe { position: absolute; top: 14px; z-index: 3; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); font-size: 12px; font-weight: 600; color: var(--ink); pointer-events: none; opacity: 0; }
 .flip__swipe--good { right: 14px; opacity: var(--p-good, 0); }
@@ -458,6 +470,8 @@ html .app-shell.is-focus .main-content { padding: 0; }
   .flip.is-flipped .flip__front { opacity: 0; }
   .flip.is-flipped .flip__back { opacity: 1; }
   .flip::after { display: none; }
+  .flip--enter { animation: card-fade 120ms linear 0ms backwards !important; }
+  .flip-next { transform: none; inset: 6px 10px -6px; }
   .flip-ghost { animation: fade-out 120ms linear both !important; }
   .flip--enter { animation: fade-in 120ms linear backwards !important; }
   .rate-btn { animation: none !important; transition: none !important; }
@@ -908,3 +922,49 @@ html[data-lite] { --glass-bg: var(--surface); --glass-line: var(--line); }
 html[data-lite] .glass, html[data-lite] .topbar, html[data-lite] .bottom-nav, html[data-lite] .ai-drawer, html[data-lite] [role="menu"] { -webkit-backdrop-filter: none; backdrop-filter: none; }
 html[data-lite] .app-shell::before { display: none; }
 @media (max-width: 767.98px) { .sidebar { background: var(--surface); } }
+
+/* ── Motion system (D37, MO1) ───────────────────────────────────────────────
+   Spec: design/polish/motion-board.dc.html. Transform + opacity only, one ease,
+   120/200/300/450ms. Reduced motion: no movement, at most a short fade. */
+:root { --dur-slower: 450ms; }
+
+/* #1 Page enter. Native View Transitions on route change (router.tsx sets data-vt); the
+   keyed wrapper's opacity fade is the fallback and also the skeleton -> content reveal. */
+.m-page { animation: m-fade var(--dur) var(--ease) both; }
+@keyframes m-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes m-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes m-vt-out { to { opacity: 0; } }
+html:not([data-vt]) .m-page { animation-name: m-rise; }
+html[data-vt]::view-transition-old(root), html[data-vt]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html[data-vt] .main-content { view-transition-name: m-page; }
+html[data-vt]::view-transition-group(m-page) { animation-duration: 0s; }
+html[data-vt]::view-transition-old(m-page) { animation: m-vt-out var(--dur-fast) linear both; }
+html[data-vt]::view-transition-new(m-page) { animation: m-rise var(--dur) var(--ease) both; }
+
+/* #2 List stagger: rows arrive 40ms apart, first 6 only; later rows appear at once. */
+.m-stagger { animation: m-rise var(--dur) var(--ease) backwards; animation-delay: calc(min(var(--i, 0), 5) * 40ms); }
+
+/* #7 Skeleton shimmer (transform on a pseudo-element, never background-position). */
+.m-skel { position: relative; overflow: hidden; background: var(--surface-strong); }
+.m-skel::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--surface) 75%, transparent), transparent); animation: m-shimmer 1.2s linear infinite; }
+@keyframes m-shimmer { to { transform: translateX(100%); } }
+.m-skel-page { animation: m-fade var(--dur) linear 120ms backwards; }
+
+/* #8 Sliding pill for segmented controls. */
+.m-seg { position: relative; }
+.m-seg__pill { position: absolute; left: 0; top: 4px; bottom: 4px; border-radius: 9px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); pointer-events: none; }
+.m-seg__pill.is-animating { transition: transform var(--dur) var(--ease), width var(--dur) var(--ease); }
+
+/* Button press scale (kit + .ui-button). */
+.ui-button:active:not(:disabled) { transform: scale(.96); }
+
+@media (prefers-reduced-motion: reduce) {
+  .m-page, html:not([data-vt]) .m-page { animation: m-fade var(--dur-fast) linear both; }
+  html[data-vt]::view-transition-new(m-page) { animation: m-fade var(--dur-fast) linear both; }
+  html[data-vt]::view-transition-old(m-page) { animation: none; }
+  .m-stagger { animation: none; }
+  .m-skel::after { animation: none; display: none; }
+  .m-skel-page { animation: none; }
+  .m-seg__pill.is-animating { transition: none; }
+  .ui-button:active:not(:disabled) { transform: none; }
+}

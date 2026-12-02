@@ -27,6 +27,15 @@ const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boo
 
 const textLink = "inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[8px] border-0 bg-transparent px-1 text-[14px] text-[var(--muted)] hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]";
 
+/** Motion #9: the stroke draws itself (pathLength 24, 300ms) just after the sheet lands. No shake. */
+function ResultIcon({ kind }: { kind: "correct" | "wrong" }) {
+  return (
+    <svg className={`result-icon result-icon--${kind}`} width="20" height="20" viewBox="0 0 24 24" fill="none" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path pathLength={24} d={kind === "correct" ? "M5 12.5l4.5 4.5L19 7.5" : "M7 7l10 10M17 7L7 17"} />
+    </svg>
+  );
+}
+
 function MathDisplay({ value }: { value: string }) {
   return (
     <span
@@ -244,7 +253,7 @@ export function PracticePage() {
                   )}
                 </div>
               )}
-              <Button className="h-12! w-full text-base" onClick={() => dispatch({ type: "SUBMIT" })} loading={isChecking} disabled={!state.answer.trim()}>
+              <Button className="check-btn h-12! w-full text-base" onClick={() => dispatch({ type: "SUBMIT" })} loading={isChecking} disabled={!state.answer.trim()}>
                 {state.status === "grading_delayed" ? "Still checking…" : "Check answer"}
               </Button>
             </div>
@@ -275,6 +284,8 @@ export function PracticePage() {
               staticPrefix={question.staticPrefixLatex}
               disabled={locked}
               hideKeyboard={resolved || state.status === "pending_review"}
+              collapsible
+              layers={question.type === "numeric_entry" ? ["Main"] : question.type === "algebraic_expression" ? ["Main", "ABC", "Functions"] : undefined}
               actions={checkActions}
             />
           );
@@ -342,7 +353,7 @@ export function PracticePage() {
       </main>
 
       {resolved && (
-        <div role="status" className={cx("feedback-sheet", mode !== "practice" ? "" : state.outcome === "correct" ? "feedback-sheet--correct" : "feedback-sheet--wrong")}>
+        <div role="status" className={cx("feedback-sheet fs", mode !== "practice" ? "" : state.outcome === "correct" ? "feedback-sheet--correct" : "feedback-sheet--wrong")}>
           <div className="feedback-sheet__inner">
             {mode !== "practice" ? (
               <>
@@ -351,12 +362,13 @@ export function PracticePage() {
               </>
             ) : state.outcome === "correct" ? (
               <>
-                <h2 className="flex items-center gap-2"><Check size={20} aria-hidden className="text-[var(--secure)]" /> Correct</h2>
-                <p>{state.feedback || "Your answer is equivalent, even if it is written differently."}</p>
+                <h2 className="flex items-center gap-2"><ResultIcon kind="correct" /> Correct</h2>
+                <p>{question.workedSolution[0]?.reason ?? question.hints[0] ?? (state.feedback || "Your answer is equivalent, even if it is written differently.")}</p>
               </>
             ) : (
               <>
                 <h2 className="flex flex-wrap items-baseline gap-x-2">
+                  <ResultIcon kind="wrong" />
                   <span>Not quite. The answer is</span>
                   {pickedType === "typed" ? <span dangerouslySetInnerHTML={{ __html: answerHtml }} /> : <span>{answerText(question)}</span>}
                 </h2>

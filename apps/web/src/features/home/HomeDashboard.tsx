@@ -45,13 +45,14 @@ function useCountUp(to: number, { duration = 1400, delay = 400 }: { duration?: n
     if (reduce) { cur.current = to; setV(to); return; }
     const from = cur.current;
     const wait = first.current ? delay : 0;
+    const dur = first.current ? duration : 450; /* motion #5: later changes run old -> new in 450ms */
     first.current = false;
     let raf = 0;
     let t0 = 0;
     const timer = window.setTimeout(function start() {
       const step = (now: number) => {
         t0 ||= now;
-        const t = Math.min(1, (now - t0) / duration);
+        const t = Math.min(1, (now - t0) / dur);
         cur.current = from + (to - from) * (1 - Math.pow(1 - t, 4));
         setV(cur.current);
         if (t < 1) raf = requestAnimationFrame(step);
@@ -159,7 +160,7 @@ function Gauge({ segs, pct, caption }: { segs: { k: string; len: number; stroke:
   const pid = `hd-hatch-${raw.replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const [on, setOn] = useState(false);
   useEffect(() => { const r = requestAnimationFrame(() => requestAnimationFrame(() => setOn(true))); return () => cancelAnimationFrame(r); }, []);
-  const shown = useCountUp(pct, { duration: 1300, delay: 500 });
+  const shown = useCountUp(pct, { duration: 450, delay: 450 });
   const D = "M32 120a98 98 0 0 1 196 0";
   let at = 0;
   const placed = segs.map((s) => { const p = { ...s, off: -at }; at += s.len; return p; });
@@ -196,9 +197,9 @@ const Pill = ({ band }: { band: Band }) => (
   <span className="hd-pill" data-band={band}>{band === "secure" ? "Secure" : band === "developing" ? "Developing" : band === "needswork" ? "Needs work" : "Not started"}</span>
 );
 
-function ListCard({ title, area, i, children, id }: { title: string; area: string; i: number; children: ReactNode; id: string }) {
+function ListCard({ title, area, i, children, id, compact }: { title: string; area: string; i: number; children: ReactNode; id: string; compact?: boolean }) {
   return (
-    <section className="hd-card flex flex-col" style={{ ...idx(i), gridArea: area }} aria-labelledby={id}>
+    <section className={`hd-card flex flex-col ${compact ? "hd-card--compact" : ""}`} style={{ ...idx(i), gridArea: area }} aria-labelledby={id}>
       <h2 id={id} className="hd-h2 hd-h2--lg">{title}</h2>
       {children}
     </section>
@@ -210,7 +211,9 @@ export function HomeDashboard() {
   const data = useLoaderData() as DashboardData;
   const navigate = useNavigate();
   const week = useStudyWeek();
-  const { due, sampleOnly } = useDueToday();
+  const { due, sampleOnly, ready } = useDueToday();
+  const [dueWaited, setDueWaited] = useState(false);
+  useEffect(() => { const t = window.setTimeout(() => setDueWaited(true), 1500); return () => window.clearTimeout(t); }, []);
   const dueCards = useDueCount();
   const [supp, setSupp] = useState<Supplemental | null>(null);
   const [failed, setFailed] = useState(false);
@@ -243,6 +246,7 @@ export function HomeDashboard() {
 
   const goal = Math.max(1, data.dailyGoalMinutes);
   const questionsWeek = week.reduce((t, d) => t + d.questions, 0);
+  const avgMastery = topics.length ? Math.round(topics.reduce((t, x) => t + x.mastery, 0) / topics.length) : 0; /* same topics as the legend */
   const total = counts.secure + counts.developing + counts.needswork + counts.locked;
   const share = (n: number) => (total ? (n / total) * 100 : 0);
   const first = data.studentName.split(" ")[0] ?? data.studentName;
@@ -258,8 +262,9 @@ export function HomeDashboard() {
       </header>
 
       <div className="hd-grid">
-        <StatCard i={0} area="s1" hero title="Due today" value={due} to={due > 0 ? "/app/flashcards" : "/app/learn"}
-          note={due > 0 ? (sampleOnly ? "sample cards to try" : "cards ready to review") : "Nothing due. Pick a topic to practise."} />
+        <StatCard i={0} area="s1" hero title="Due today" value={due} to={due > 0 || !ready ? "/app/flashcards" : "/app/learn"}
+          loading={!ready && !dueWaited}
+          note={!ready && !dueWaited ? "Getting your cards ready" : due > 0 ? (sampleOnly ? "sample cards to try" : "cards ready to review") : "Nothing due. Pick a topic to practise."} />
         <StatCard i={1} area="s2" title="Topics secure" value={counts.secure} to="/app/progress" loading={loading}
           note={loading ? "" : `of ${total} topics`} />
         <StatCard i={2} area="s3" title="Questions this week" value={questionsWeek} to="/app/practice"
@@ -311,9 +316,12 @@ export function HomeDashboard() {
             </ul>
           </ListCard>
 
-        <ListCard id="hd-attn-h" title="Needs attention" area="tm" i={7}>
+        <ListCard id="hd-attn-h" title="Needs attention" area="tm" i={7} compact={!loading && attention.length === 0}>
           {loading ? <Skeleton className="mt-4 h-24 w-full" /> : attention.length === 0 ? (
-            <p className="hd-note mt-3">{started.length === 0 ? "Practise a topic and your weakest ones show up here." : "Everything you have started is secure."}</p>
+            <>
+              <p className="hd-note hd-compact-msg">{started.length === 0 ? "Practise a topic and your weakest ones show up here." : "Everything you have started is secure."}</p>
+              <Link to="/app/practice" className="hd-link hd-focus hd-compact-act">Start practice<ChevronRight size={16} aria-hidden /></Link>
+            </>
           ) : (
             <ul className="hd-list">
               {attention.map((t, n) => (
@@ -335,7 +343,7 @@ export function HomeDashboard() {
         <section className="hd-card flex flex-col" style={{ ...idx(8), gridArea: "pg" }} aria-labelledby="hd-mast-h">
           <h2 id="hd-mast-h" className="hd-h2 hd-h2--lg">Overall mastery</h2>
           <Gauge
-            pct={data.averageMastery}
+            pct={avgMastery}
             caption="average mastery"
             segs={[
               { k: "secure", len: share(counts.secure), stroke: "var(--hd-700)" },

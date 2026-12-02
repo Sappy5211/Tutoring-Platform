@@ -14,7 +14,9 @@
 .ft-time { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 
 .ft-ring__track { stroke: var(--line-strong); }
-.ft-ring__bar { stroke: var(--ink); transition: stroke-dashoffset .5s linear; }
+/* #6 The ring sweeps linearly through each second (the timer ticks every 500ms, so the 1s ease never stops). */
+.ft-ring__bar { stroke: var(--ink); transition: stroke-dashoffset 1s linear; }
+.ft-ring__bar[data-still] { transition: none; }
 .ft-ring__bar[data-done] { stroke: var(--primary); }
 @media (prefers-reduced-motion: reduce) { .ft-ring__bar { transition: none; } }
 .ft-trigger[data-status="done"] { border-color: var(--primary); }

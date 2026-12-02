@@ -65,7 +65,8 @@
 .hd-note { margin: 0; font-size: 13px; color: var(--muted); }
 .hd-hero {
   color: #fff; border: 0;
-  background: linear-gradient(135deg, var(--hd-800) 0%, var(--hd-950) 100%);
+  background-color: var(--hd-800); /* solid fallback so the white text never lands on the page background */
+  background-image: linear-gradient(135deg, var(--hd-800) 0%, var(--hd-950) 100%);
   box-shadow: 0 14px 30px -16px color-mix(in srgb, var(--hd-950) 70%, transparent);
 }
 .hd-hero::after {
@@ -94,6 +95,7 @@
   position: relative; align-self: end; width: 100%; min-height: 8px; overflow: hidden; border: 0; padding: 0;
   border-radius: 999px; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent;
   /* the whole column is the tap target (>= 44px wide on phones via the li) */
+  transition: height .45s var(--ease); /* motion #5: bar grows from old to new value */
 }
 .hd-bar::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--hd-field); }
 .hd-bar-fill {
@@ -149,7 +151,7 @@
 .hd-gauge { container-type: inline-size; }
 .hd-gauge-n { font-size: clamp(26px, 17cqw, 48px); font-weight: 600; line-height: 1; letter-spacing: -.05em; }
 .hd-gauge svg { display: block; width: 100%; height: auto; overflow: visible; }
-.hd-gauge path.seg { transition: stroke-dasharray 1.3s var(--hd-e-inout), stroke-dashoffset 1.3s var(--hd-e-inout), opacity 1.3s var(--hd-e-inout); }
+.hd-gauge path.seg { transition: stroke-dasharray .45s var(--ease), stroke-dashoffset .45s var(--ease), opacity .45s var(--ease); }
 .hd-gauge-c { position: absolute; inset: auto 0 0; display: grid; justify-items: center; margin: 0; }
 .hd-legend { margin: 14px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; font-size: 13px; color: var(--muted); }
 .hd-legend li { display: inline-flex; align-items: center; gap: 6px; }
@@ -158,6 +160,11 @@
 
 .hd-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
+/* compact empty state (D10): one line + one action, never a tall empty card */
+.hd-card--compact { align-self: start; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding-block: 14px; }
+.hd-card--compact .hd-h2 { flex: none; }
+.hd-compact-msg { flex: 1 1 220px; min-width: 0; }
+.hd-compact-act { flex: none; margin-left: auto; }
 @media (prefers-reduced-motion: reduce) {
   .hd-root *, .hd-root *::before, .hd-root *::after { animation: none !important; transition-duration: .01ms !important; }
   .hd-bar-fill { transform: none; }

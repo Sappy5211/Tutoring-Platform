@@ -58,11 +58,15 @@
 .lg-bar { height: 6px; margin-top: 8px; overflow: hidden; border-radius: 999px; background: var(--surface-soft); }
 .lg-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--lg-a); transition: width .6s var(--lg-out); }
 .lg-tick svg { display: block; overflow: visible; }
-.lg-tick-ring { fill: none; stroke: var(--line-strong); stroke-width: 2; transition: fill .3s, stroke .3s; }
+.lg-tick-ring { fill: none; stroke: var(--line-strong); stroke-width: 2; transition: fill var(--dur-slow, 300ms) var(--ease, ease), stroke var(--dur-slow, 300ms) var(--ease, ease); }
 .lg-tick-check { fill: none; stroke: var(--on-primary); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 20; stroke-dashoffset: 20; }
 .lg-quest.is-done .lg-tick-ring { fill: var(--primary); stroke: var(--primary); }
 .lg-quest.is-done .lg-tick-check { stroke-dashoffset: 0; }
-.lg-tick.is-fresh .lg-tick-check { animation: lg-check .45s var(--lg-out) .1s both; }
+.lg-tick.is-fresh .lg-tick-check { animation: lg-check var(--dur-slow, 300ms) var(--ease, ease) .15s both; }
+.lg-quest { position: relative; }
+/* #3 "+N" floats up from the points and fades (450ms). Only rendered for a quest that completes on screen. */
+.lg-float { position: absolute; right: 0; top: 6px; font-size: 13px; font-weight: 700; color: var(--success); pointer-events: none; animation: lg-float 450ms var(--ease, ease) .3s both; }
+@keyframes lg-float { 0% { opacity: 0; transform: translateY(0); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px); } }
 @keyframes lg-check { from { stroke-dashoffset: 20; } to { stroke-dashoffset: 0; } }
 .lg-foot { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
 .lg-foot .lg-foot-note { margin: 0; }

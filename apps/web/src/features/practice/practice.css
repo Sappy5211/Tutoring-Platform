@@ -32,3 +32,35 @@
 
 .math-input__preview:empty { display: none; }
 .math-input__field:has(.math-input__preview:empty) { min-height: 56px; }
+
+/* ── Keypad toggle (desktop, hardware keyboard) ── */
+.math-keyboard__toggle { display: none; justify-self: start; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+@media (min-width: 1024px) and (pointer: fine) { .math-keyboard__toggle { display: block; } }
+.math-keyboard__toggle:hover { color: var(--ink); background: var(--surface-soft); }
+.math-keyboard__toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* ── Motion #9: Check press (120ms) + result sheet slide-up (300ms) + icon draw ── */
+.check-btn { transition: transform var(--dur-fast, 120ms) var(--ease, ease-out), background var(--dur-fast, 120ms); }
+.check-btn:active:not(:disabled) { transform: scale(.96); }
+.feedback-sheet.fs { animation: fs-up var(--dur-slow, 300ms) var(--ease, ease-out) both; }
+@keyframes fs-up { from { transform: translateY(100%); } to { transform: none; } }
+.result-icon { flex: none; align-self: center; stroke-dasharray: 24; stroke-dashoffset: 24; animation: fs-draw var(--dur-slow, 300ms) var(--ease, ease-out) 120ms forwards; }
+.result-icon--correct { stroke: var(--secure-ink); }
+.result-icon--wrong { stroke: var(--developing-ink); }
+@keyframes fs-draw { to { stroke-dashoffset: 0; } }
+
+/* ── Motion #5: session progress fills from old to new (450ms, transform only) ── */
+.session-bar .session-progress li { position: relative; overflow: hidden; transition: background-color 450ms var(--ease, ease-out), border-color 450ms var(--ease, ease-out); }
+@media (max-width: 639.98px) {
+  .session-bar .session-progress li[data-state="done"] { background: var(--line-strong); }
+  .session-bar .session-progress li::after { content: ""; position: absolute; inset: 0; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform 450ms var(--ease, ease-out); }
+  .session-bar .session-progress li[data-state="done"]::after { transform: scaleX(1); }
+  .session-bar .session-progress li[data-state="current"]::after { background: var(--primary); transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .check-btn, .session-bar .session-progress li, .session-bar .session-progress li::after { transition: none; }
+  .check-btn:active:not(:disabled) { transform: none; }
+  .feedback-sheet.fs { animation: fs-fade 120ms linear both; }
+  .result-icon { animation: none; stroke-dashoffset: 0; }
+}
+@keyframes fs-fade { from { opacity: 0; } to { opacity: 1; } }

@@ -212,7 +212,7 @@ export function LearnHub() {
             const isOpen = open.has(chapter.id);
             const panelId = `chapter-${chapter.id}`;
             return (
-              <div key={chapter.id} className="border-b border-[var(--line)] pb-2">
+              <div key={chapter.id} className="m-stagger border-b border-[var(--line)] pb-2" style={{ "--i": chapterIndex } as React.CSSProperties}>
                 <button
                   type="button"
                   onClick={() => toggle(chapter.id)}
@@ -235,11 +235,11 @@ export function LearnHub() {
                 </button>
                 {isOpen && (
                   <ul id={panelId} className="grid">
-                    {chapter.topics.map((item) => {
+                    {chapter.topics.map((item, itemIndex) => {
                       const rowBand = bandFor(item.mastery);
                       const status = waitingOn(item);
                       return (
-                        <li key={item.skill.id}>
+                        <li key={item.skill.id} className="m-stagger" style={{ "--i": itemIndex } as React.CSSProperties}>
                           <Link
                             to={`/app/topic/${item.skill.id}`}
                             className="flex min-h-14 items-center gap-3 rounded-[10px] px-2 py-2 hover:bg-[var(--surface-soft)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--primary)]"
