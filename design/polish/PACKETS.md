@@ -359,3 +359,22 @@ D35: hover/focus fans the 4 most recent files of that folder (fallback: first it
 (side sheet on desktop, full sheet on phone) chapter → topics → lessons/notes/decks, keyboard navigable (ARIA
 tree), search filter. Research file-tree UIs (Notion, VS Code, Linear) first.
 All: no new deps, no motion/react; `corepack pnpm check` green; don't commit; report ≤250 words.
+
+## I2 — Wave-7 integration · Sonnet (ST1 still owns MaterialPage.tsx + public/materials/class6/ — don't touch)
+1. Practice loader maps Class 6 content through `fromContent()` (features/practice/content.ts) so visual,
+   multiple choice, number-line point and options reach the player for every Class 6 question.
+2. TopicPage reads `getNote(skillId)`; stop appending all Class 6 blocks to `getNote("note-lines")`.
+3. Replace the old sample course note in `features/notebook/notebookStore.ts` (the "Equivalent fractions"
+   outline whose card splits a sentence mid-way) with a Class 6 Fractions note built from CLASS6 content; every
+   card must be a full question → full answer.
+4. Demo student defaults to Class 6 (CBSE) so Home/Learn/Practice/Cards show the new content first. Retire the
+   3 legacy practice questions if nothing else needs them; update e2e to Class 6 equivalents where a test
+   depended on them (real UI/content change, keep tests meaningful).
+5. Visuals: shaded cells in fraction_bar / area_grid / symmetry_grid must be clearly visible — non-text contrast
+   ≥ 3:1 against the empty cells, both themes.
+6. Remove PR1's demo harness from the app (apps/web/pr1-demo.html, apps/web/src/pr1-demo.tsx) — nothing demo
+   ships in the build.
+7. QuestsCard: drop the redundant manual "Check in" button (Shell checks in daily).
+8. Gates: `corepack pnpm check` (report initial JS), e2e all passing via the scratch config in PROGRESS.md,
+   `shoot.cjs` sweep 0 overflow / 0 axe / 0 console errors; screenshots of a Class 6 practice question with each
+   visual kind at 360 under design/polish/qa/i2/. Add a change-log line to PROGRESS.md. Don't commit.

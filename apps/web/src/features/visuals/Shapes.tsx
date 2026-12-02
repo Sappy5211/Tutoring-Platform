@@ -101,7 +101,7 @@ export function Angle({ visual }: { visual: Of<"angle"> }) {
   const [ex, ey] = pt(rad, len), [ax, ay] = pt(rad, r), [mx, my] = pt(rad / 2, r + 20);
   const right = Math.abs(deg - 90) < 0.5;
   return (
-    <Frame visual={visual} vb="0 0 330 190" className="vz-angle" maxWidth={340}>
+    <Frame visual={visual} vb={`${Math.min(ox, ex) - 24} ${Math.min(oy - r - 24, ey - 24)} ${Math.max(ox + len, ex) - Math.min(ox, ex) + 48} ${Math.max(oy, ey) - Math.min(oy - r - 24, ey - 24) + 24}`} className="vz-angle" maxWidth={340}>
       <line x1={ox} y1={oy} x2={ox + len} y2={oy} className="vz-stroke vz-ray" />
       <line x1={ox} y1={oy} x2={ex} y2={ey} className="vz-stroke vz-ray" />
       {right
