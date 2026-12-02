@@ -7,19 +7,18 @@ import { SurfacePage } from "./features/SurfacePage";
 import { SignInPage } from "./features/auth/SignInPage";
 import { HomeDashboard } from "./features/home/HomeDashboard";
 import { LearnHub } from "./features/learn/LearnHub";
-import { NotesPage } from "./features/student/StudentPages";
 import { CardsPage } from "./features/learn/CardsPage";
-import { TopicPage } from "./features/learn/TopicPage";
 import { toPracticeQuestions } from "./features/practice/content";
-import {
-  PracticeComplete,
-  PracticePage,
-} from "./features/practice/PracticePage";
+import { ensureClass6 } from "./features/content/class6";
 import { NotFound, RouteError } from "./features/system/NotFound";
 
 // Heavy routes load on demand (D19) so the initial bundle stays small; <Suspense> lives in the Shell.
 const lazyNamed = <M extends Record<string, unknown>, K extends keyof M>(load: () => Promise<M>, name: K) =>
   lazy(async () => ({ default: (await load())[name] as React.ComponentType }));
+const NotesPage = lazyNamed(() => import("./features/student/StudentPages"), "NotesPage");
+const TopicPage = lazyNamed(() => import("./features/learn/TopicPage"), "TopicPage");
+const PracticePage = lazyNamed(() => import("./features/practice/PracticePage"), "PracticePage");
+const PracticeComplete = lazyNamed(() => import("./features/practice/PracticePage"), "PracticeComplete");
 const GraphPage = lazyNamed(() => import("./features/student/GraphPage"), "GraphPage");
 const FlashcardReview = lazyNamed(() => import("./features/flashcards/FlashcardReview"), "FlashcardReview");
 const FolderPage = lazyNamed(() => import("./features/notebook/FolderPage"), "FolderPage");
@@ -42,6 +41,9 @@ function OpenAsk() {
   }, []);
   return <Navigate to="/app/learn" replace />;
 }
+
+/** Routes that read the Class 6 course outline / sample cards wait for the content chunk instead of flashing empty. */
+const withClass6 = async () => { await ensureClass6(); return null; };
 
 const surface = (id: string, role: UserRole) => async () =>
   services.repository.getSurface(id, role);
@@ -66,7 +68,7 @@ export const router = createBrowserRouter([
       // it rather than from the nav (design/IA_RESTRUCTURE.md). The old routes
       // stay resolvable so nothing that links to them breaks.
       { path: "/app/learn", element: <LearnHub /> },
-      { path: "/app/cards", element: <CardsPage /> },
+      { path: "/app/cards", element: <CardsPage />, loader: withClass6 },
       { path: "/app/syllabus", element: <Navigate to="/app/learn" replace /> },
       {
         path: "/app/topic/:skillId",
@@ -80,10 +82,10 @@ export const router = createBrowserRouter([
           return services.repository.getTopic(id);
         },
       },
-      { path: "/app/notebook", element: <NotebookIndex /> },
-      { path: "/app/notebook/folder/:folderId", element: <FolderPage /> },
+      { path: "/app/notebook", element: <NotebookIndex />, loader: withClass6 },
+      { path: "/app/notebook/folder/:folderId", element: <FolderPage />, loader: withClass6 },
       { path: "/app/notebook/new/handwritten", element: <HandwrittenPage /> },
-      { path: "/app/notebook/:docId", element: <NotebookPage /> },
+      { path: "/app/notebook/:docId", element: <NotebookPage />, loader: withClass6 },
       { path: "/app/materials/:materialId", element: <MaterialPage /> },
       {
         path: "/app/notes/:noteId?",
@@ -112,7 +114,7 @@ export const router = createBrowserRouter([
         element: <SurfacePage />,
         loader: surface("diagnostic", "student"),
       },
-      { path: "/app/flashcards", element: <FlashcardReview /> },
+      { path: "/app/flashcards", element: <FlashcardReview />, loader: withClass6 },
       { path: "/app/tutor", element: <OpenAsk /> },
       { path: "/app/graph", element: <GraphPage /> },
       { path: "/app/league", element: <LeaguePage /> },

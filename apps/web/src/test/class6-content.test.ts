@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CLASS6, CLASS6_TOPICS, class6Cards, class6Questions } from "@vidya/fixtures";
+import { CLASS6, CLASS6_TOPICS, class6Cards, class6Questions } from "@vidya/fixtures/class6";
 import type { ContentQuestion } from "@vidya/contracts";
 
 /** Reduce a step to comparable plain text: LaTeX fractions become a/b, markup and spaces go. */

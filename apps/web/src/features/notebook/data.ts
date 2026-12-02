@@ -1,5 +1,5 @@
 import type { Folder, NotebookDoc, OutlineNode } from "@vidya/contracts";
-import { CLASS6 } from "@vidya/fixtures";
+import { getClass6 } from "../content/class6";
 
 /** Mock notebook. Shapes are the contract types, so swapping in the repository
  *  at P1.2 is a data change rather than a component rewrite. */
@@ -24,9 +24,9 @@ export const DOCS: NotebookDoc[] = [
 /** Class 6 Fractions chapter as an outline: one heading per topic, one card per full question and full answer. */
 const plainMath = (t: string) =>
   t.replace(/(\d)\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "$1 $2/$3").replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "$1/$2").replace(/\$/g, "").replace(/\*\*/g, "");
-const ch7 = CLASS6.find((c) => c.id === "c6-ch7");
 
 function buildSeed(): OutlineNode[] {
+  const ch7 = getClass6()?.CLASS6.find((c) => c.id === "c6-ch7");
   if (!ch7) return [];
   const node = (nodeId: string, parentId: string | null, order: number, text: string, extra: Partial<OutlineNode> = {}): OutlineNode => ({
     nodeId, docId: "d-fractions", parentId, order, text, cardTrigger: null, answerLayout: "inline", collapsed: false, aiDrafted: false, ...extra,
@@ -45,7 +45,14 @@ function buildSeed(): OutlineNode[] {
   return out;
 }
 
-export const SEED_NODES: OutlineNode[] = buildSeed();
+let seed: OutlineNode[] | null = null;
+/** The course outline. Empty until the Class 6 chunk has loaded (see content/class6); stable once built. */
+export function seedNodes(): OutlineNode[] {
+  if (seed) return seed;
+  const built = buildSeed();
+  if (built.length) seed = built;
+  return built;
+}
 
 /** The student's own notes are a SEPARATE document, not a slice of the course
  *  one. Rendering a filtered subset and writing it back as the whole array was

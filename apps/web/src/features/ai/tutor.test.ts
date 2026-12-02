@@ -3,9 +3,12 @@ import { chunkText, createGroundedTutor, detectIntent, planAnswer } from "./grou
 import { passagesFromHtml, passagesFromOutline, passagesFromQuestions } from "./corpus";
 import { rankPassages, stem, tokenize } from "./retrieve";
 import type { Passage, TutorEvent } from "./types";
-import { SEED_NODES } from "../notebook/data";
+import { seedNodes } from "../notebook/data";
+import { ensureClass6 } from "../content/class6";
 
-const course = passagesFromOutline("d-fractions", "Fractions", SEED_NODES, "course-note", "/app/notebook/d-fractions");
+await ensureClass6();
+
+const course = passagesFromOutline("d-fractions", "Fractions", seedNodes(), "course-note", "/app/notebook/d-fractions");
 const questions = passagesFromQuestions([
   { questionId: "q1", type: "numeric_entry", skillId: "s-frac", skillCode: "x", skillTitle: "Add fractions", prompt: "Add the fractions.", promptLatex: "\\frac14+\\frac24", answerExpression: "3/4", acceptanceRule: { method: "numeric_tolerance" }, hints: ["Denominators are the same.", "Add the numerators."], maxAttempts: 3, workedSolution: [{ stepId: "a", reason: "Add the numerators.", afterLatex: "\\frac34" }] },
   { questionId: "q2", type: "numeric_entry", skillId: "s-frac", skillCode: "x", skillTitle: "Add fractions", prompt: "Add one half and one third.", answerExpression: "5/6", acceptanceRule: { method: "numeric_tolerance" }, hints: ["Common denominator.", "Use six."], maxAttempts: 3, workedSolution: [{ stepId: "a", reason: "Use six.", afterLatex: "\\frac56" }] },

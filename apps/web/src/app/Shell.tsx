@@ -3,17 +3,18 @@ import {
   FileText, GraduationCap, Home, LibraryBig, Menu as MenuIcon, Moon, NotebookPen, PanelLeftClose, PanelLeftOpen,
   Search, Settings, Sparkles, Sun, Target, Trophy, UsersRound, X,
 } from "lucide-react";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import type { TopicSummary, UserRole } from "@vidya/contracts";
 import { IconButton, Menu, MenuItem, Skeleton } from "@vidya/ui";
 import { useAppStore } from "../lib/store";
 import { services } from "../lib/services";
+import { ensureClass6 } from "../features/content/class6";
 import { DOCS } from "../features/notebook/data";
 import { materialRoute } from "../features/materials/data";
 import { applyInitialTheme, readThemeMode, resolveTheme, writeThemeMode } from "./theme";
-import { AiCoachDrawer } from "../features/student/AiCoachDrawer";
+const AiCoachDrawer = lazy(() => import("../features/student/AiCoachDrawer").then((m) => ({ default: m.AiCoachDrawer })));
 import { recordCheckIn } from "../lib/points";
 import { SubjectSwitcher } from "./SubjectSwitcher";
 import { FocusTimerButton } from "../features/focus/FocusTimerButton";
@@ -124,6 +125,13 @@ export function Shell() {
   // Daily check-in points (D23): once per day, when a student opens any /app page. Idempotent.
   const inStudentApp = location.pathname.startsWith("/app/");
   useEffect(() => { if (inStudentApp) recordCheckIn(); }, [inStudentApp]);
+  // Class 6 content is its own chunk: fetch it once the first screen has painted so counts and search fill in.
+  useEffect(() => {
+    if (!inStudentApp) return;
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
+    const id = w.requestIdleCallback ? w.requestIdleCallback(() => void ensureClass6()) : window.setTimeout(() => void ensureClass6(), 400);
+    return () => { if (!w.requestIdleCallback) window.clearTimeout(id); };
+  }, [inStudentApp]);
   useEffect(() => { setOpen(false); window.scrollTo({ top: 0 }); }, [location.pathname]);
   useEffect(() => {
     const listener = (event: KeyboardEvent) => {
@@ -400,7 +408,7 @@ export function Shell() {
           <Bot size={20} aria-hidden /><span>Ask VIDYA</span>
         </button>
       )}
-      {aiOpen && <AiCoachDrawer open prefill={aiPrefill} onClose={() => setAiOpen(false)} />}
+      {aiOpen && <Suspense fallback={null}><AiCoachDrawer open prefill={aiPrefill} onClose={() => setAiOpen(false)} /></Suspense>}
     </>}
 
     {palette && (

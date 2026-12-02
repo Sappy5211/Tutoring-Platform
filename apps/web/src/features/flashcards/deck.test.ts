@@ -2,9 +2,12 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { OutlineNode } from "@vidya/contracts";
 import { applyRating, newCardState } from "./scheduler";
 import {
-  SAMPLE_CARDS, buildQueue, deriveCards, matchesFilter, nodesToCards, reviewHref, useDeck,
+  sampleCards, buildQueue, deriveCards, matchesFilter, nodesToCards, reviewHref, useDeck,
 } from "./deck";
+import { ensureClass6 } from "../content/class6";
 import { COURSE_DOC_ID } from "../notebook/notebookStore";
+
+beforeEach(async () => { await ensureClass6(); });
 
 const node = (id: string, extra: Partial<OutlineNode> = {}): OutlineNode => ({
   nodeId: id, docId: "d1", parentId: null, order: 0, text: "", cardTrigger: null,
@@ -53,7 +56,7 @@ describe("deriveCards", () => {
   });
   it("falls back to labelled sample cards only when there are no cards at all", () => {
     const empty = deriveCards({ notes: [], courseNodes: { [COURSE_DOC_ID]: [] } });
-    expect(empty).toBe(SAMPLE_CARDS);
+    expect(empty).toBe(sampleCards());
     expect(empty.every((c) => c.sample && c.docTitle === "Sample cards")).toBe(true);
   });
 });
@@ -64,7 +67,7 @@ describe("filters and href", () => {
     expect(cards.filter((c) => matchesFilter(c, { docId: "d1" })).map((c) => c.flashcardId)).toEqual(["x:f"]);
     expect(cards.filter((c) => matchesFilter(c, { deckId: "note:d1" }))).toHaveLength(1);
     expect(cards.filter((c) => matchesFilter(c, { skillId: "g7-s1" }))).toHaveLength(0);
-    expect(SAMPLE_CARDS.filter((c) => matchesFilter(c, { skillId: "c6-ch1-t1" }))).toHaveLength(6);
+    expect(sampleCards().filter((c) => matchesFilter(c, { skillId: "c6-ch1-t1" }))).toHaveLength(6);
   });
   it("builds review links", () => {
     expect(reviewHref()).toBe("/app/flashcards");

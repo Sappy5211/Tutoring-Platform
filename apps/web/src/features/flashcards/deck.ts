@@ -4,7 +4,7 @@ import {
   COURSE_DOC_ID, COURSE_DOC_TITLE, courseNodesFor, useNotebookStore,
   type OwnNote,
 } from "../notebook/notebookStore";
-import { class6Cards } from "@vidya/fixtures";
+import { getClass6 } from "../content/class6";
 import { isBuried, isDue, newCardState } from "./scheduler";
 
 /** One persisted deck for the whole app (D21). Cards are DERIVED from the notebook
@@ -118,7 +118,13 @@ export function nodesToCards(nodes: OutlineNode[], docId: string, docTitle: stri
 }
 
 /** Shown only when the student has no cards of their own anywhere. Labelled. These are the Class 6 content cards (D31). */
-export const SAMPLE_CARDS: DeckCard[] = class6Cards().map((c) => ({ ...c, sample: true, docTitle: "Sample cards" }));
+let sample: DeckCard[] | null = null;
+export function sampleCards(): DeckCard[] {
+  if (sample) return sample;
+  const c6 = getClass6();
+  if (!c6) return [];
+  return (sample = c6.class6Cards().map((c) => ({ ...c, sample: true, docTitle: "Sample cards" })));
+}
 
 interface NotebookSnap { notes: OwnNote[]; courseNodes: Record<string, OutlineNode[]> }
 
@@ -127,7 +133,7 @@ export function deriveCards(nb: NotebookSnap): DeckCard[] {
   const own = nb.notes.flatMap((n) => nodesToCards(n.nodes, n.docId, n.title));
   const course = nodesToCards(courseNodesFor(COURSE_DOC_ID, nb.courseNodes) ?? [], COURSE_DOC_ID, COURSE_DOC_TITLE);
   const all = [...own, ...course];
-  return all.length ? all : SAMPLE_CARDS;
+  return all.length ? all : sampleCards();
 }
 
 /* -------------------------------------------------------------- filtering */

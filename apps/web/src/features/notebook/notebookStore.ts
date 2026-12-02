@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type { OutlineNode } from "@vidya/contracts";
-import { SEED_NODES } from "./data";
+import { seedNodes } from "./data";
+import { onClass6 } from "../content/class6";
 
 /** User-created notebook data. Until there is a backend it lives in
  *  localStorage under `vidya:notebook:v1` and survives reload (D17). The shape
@@ -135,8 +136,11 @@ export const useNotebookStore = create<NotebookState>((set, get) => {
   };
 });
 
+// When the Class 6 chunk arrives the course outline appears; a fresh `courseNodes` identity re-renders every reader.
+onClass6(() => useNotebookStore.setState((s) => ({ courseNodes: { ...s.courseNodes } })));
+
 export const courseNodesFor = (docId: string, courseNodes: Record<string, OutlineNode[]>) =>
-  courseNodes[docId] ?? (docId === COURSE_DOC_ID ? SEED_NODES : null);
+  courseNodes[docId] ?? (docId === COURSE_DOC_ID ? seedNodes() : null);
 
 export const countCards = (nodes: OutlineNode[]) => nodes.filter((n) => n.cardTrigger !== null).length;
 

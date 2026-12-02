@@ -28,9 +28,10 @@ function tutorApi(mode: string): Plugin {
 export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss(), tutorApi(mode)],
   build: { sourcemap: true, rollupOptions: { output: { manualChunks(id) {
-  if (id.includes("/packages/fixtures/src/class6/ch")) return "class6-content";
   if (id.includes("recharts")) return "charts";
-  if (id.includes("@tiptap")) return "editor";
+  if (id.includes("/packages/fixtures/src/class6/")) return "class6-content";
+  if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return "react";
+  if (id.includes("@tiptap") || id.includes("prosemirror") || id.includes("rope-sequence") || id.includes("orderedmap") || id.includes("w3c-keyname") || id.includes("crelt")) return "editor";
   if (id.includes("motion/react") || id.includes("/node_modules/motion")) return "motion";
 } } } }
 }));
