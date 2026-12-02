@@ -145,5 +145,13 @@ and trustworthy for parents. These rules bind it:
 - **D36 Flashcards:** a true card flip — question face, tap "Show answer"/the card, it rotates to the answer face.
   Clean, premium, glass-consistent; reduced-motion fallback.
 
+## Pass 5 — motion that explains (operator, 2 Dec 2026)
+- **D37 Motion system.** Spec = the "Motion system" board in the Claude Design canvas
+  (https://claude.ai/artifact/EjgQBy6iUHSDDoLXkcxse8) — nine motions. Every animation explains a change (where
+  something came from, what just happened, work in progress). Transform/opacity only; tokens `--ease`
+  cubic-bezier(.2,.8,.2,1) and 120/200/300/450ms; one ambient motion (focus ring). Reduced motion → instant or a
+  fade. No motion/react, no new deps; route transitions via the native View Transitions API
+  (`document.startViewTransition`) with a CSS fallback. Startup JS stays ≤ 200KB (real measure).
+
 ## Out of scope this pass
 Content quality (next pass), new dependencies (MathLive etc.), offline packs, backend, monetisation changes.

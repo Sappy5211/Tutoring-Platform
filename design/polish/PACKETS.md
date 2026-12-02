@@ -378,3 +378,30 @@ All: no new deps, no motion/react; `corepack pnpm check` green; don't commit; re
 8. Gates: `corepack pnpm check` (report initial JS), e2e all passing via the scratch config in PROGRESS.md,
    `shoot.cjs` sweep 0 overflow / 0 axe / 0 console errors; screenshots of a Class 6 practice question with each
    visual kind at 360 under design/polish/qa/i2/. Add a change-log line to PROGRESS.md. Don't commit.
+
+---
+# Wave 8 — motion + assessment fixes (D37). The 9 motions are numbered as on the canvas board.
+Shared: motion tokens/utilities live in `apps/web/src/styles.css` (MO1 owns the token block + new `.m-*` utility
+classes; others consume). Prove every motion with a Playwright frame sequence (3–4 screenshots mid-animation) and
+a reduced-motion check under design/polish/qa/<packet>/. Gates: `corepack pnpm check` (real startup ≤200KB),
+e2e 30/30 (scratch config per PROGRESS.md), sweep 0 overflow/axe/console. Don't commit. Report ≤200 words.
+## MO1 — Motion system + shell motions · Sonnet
+Owns styles.css motion tokens + `.m-*` utilities, `app/Shell.tsx`, `router.tsx`, `packages/ui/src/index.tsx`,
+`features/learn/LearnTabs.tsx`. Build #1 page enter (View Transitions on route change; CSS fallback), #2 list
+stagger utility (`.m-stagger` with `--i`, max 6), #7 skeletons for every lazy route's Suspense fallback (shape of the
+real page) with cross-fade in, #8 sliding pill for segmented controls (LearnTabs + kit Seg/Tabs), button press scale
+in the kit. Apply #2 to Learn chapter lists, Home lists, notebook index rows, league rows (class only — don't edit
+their logic).
+## MO2 — Feature motions · Sonnet
+Owns `features/league/*`, `features/flashcards/*` (+ .flip* CSS), `features/focus/*`, `features/learn/FolderTree.tsx`.
+Build #3 quest tick (box fill, check draw, "+10" float, points count-up — only when a quest really completes),
+#4 next-card stack behind the flashcard rising in after a rating, #6 focus ring sweeping linearly every second
+(header pill + popover), tree sheet slide-in with row stagger.
+## FX1 — Assessment fixes + feedback motion · Sonnet
+Owns `features/home/*`, `features/practice/*`, `packages/math-input/*`. Fix: (a) Home hero "Due today" leaves a
+blank slot until content loads → render it immediately with a skeleton/known count; (b) mastery gauge shows a
+stale 68% while legend says 0/0/27 → derive % from the same data as the legend; (c) "Needs attention" empty state
+is a huge empty card → compact one-line state; (d) practice keypad on desktop: hidden behind a "Keypad" toggle when
+a hardware keyboard/pointer is fine (≥1024px), and only relevant keypad tabs for the question type (numeric → Main
+only). Then #9: Check button press + result sheet slide-up (300ms) with a check/cross icon draw; #5 progress
+fills (ring + bars + gauge) animate from old to new value.

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Motion system</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes rise{0%,8%{opacity:0;transform:translateY(10px)}22%,85%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes rowIn{0%,10%{opacity:0;transform:translateY(8px)}25%,85%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes draw{0%,20%{stroke-dashoffset:24}35%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:24}}
+@keyframes boxFill{0%,20%{background:#fff;border-color:#d8d9d5}30%,85%{background:#1f6f5c;border-color:#1f6f5c}100%{background:#fff;border-color:#d8d9d5}}
+@keyframes floatPts{0%,30%{opacity:0;transform:translateY(0)}38%{opacity:1}60%,100%{opacity:0;transform:translateY(-26px)}}
+@keyframes flip{0%,25%{transform:rotateY(0)}40%,80%{transform:rotateY(180deg)}95%,100%{transform:rotateY(360deg)}}
+@keyframes nextUp{0%,80%{transform:translateY(10px) scale(.94);opacity:.6}95%,100%{transform:translateY(10px) scale(.94);opacity:.6}}
+@keyframes ring{0%,10%{stroke-dashoffset:226}60%,85%{stroke-dashoffset:72}100%{stroke-dashoffset:226}}
+@keyframes sweep{from{stroke-dashoffset:0}to{stroke-dashoffset:88}}
+@keyframes shimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
+@keyframes swapIn{0%,45%{opacity:0}55%,90%{opacity:1}100%{opacity:0}}
+@keyframes swapOut{0%,45%{opacity:1}55%,100%{opacity:0}}
+@keyframes pill{0%,25%{transform:translateX(0)}35%,60%{transform:translateX(96px)}70%,100%{transform:translateX(192px)}}
+@keyframes sheet{0%,20%{transform:translateY(100%)}32%,82%{transform:translateY(0)}95%,100%{transform:translateY(100%)}}
+@keyframes press{0%,40%{transform:none}46%{transform:scale(.96)}54%,100%{transform:none}}
+@keyframes bar{0%,15%{transform:scaleY(0)}45%,85%{transform:scaleY(1)}100%{transform:scaleY(0)}}
+@keyframes tipSlide{0%,50%{transform:translateX(0)}60%,100%{transform:translateX(52px)}}
+.demo{animation-duration:3.6s;animation-iteration-count:infinite;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){.demo{animation:none!important}}
+</style>
+</helmet>
+<div style="width: 1200px; height: 860px; box-sizing: border-box; padding: 40px; background: #fbfbfa; color: #191b1a; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 22px">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 30px; letter-spacing: -0.03em">Motion system</h1>
+      <p style="margin: 0; font-size: 15px; color: #4a4f4d; max-width: 760px">Every animation explains a change: where something came from, what just happened, or that work is in progress. Transform and opacity only, 120–450 ms, one ease. Reduced motion: instant or a fade.</p>
+    </div>
+    <span style="font-size: 13px; color: #596560; white-space: nowrap">ease cubic-bezier(.2,.8,.2,1) · 120 / 200 / 300 / 450 ms</span>
+  </div>
+
+  <div style="flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 16px">
+    <section style="background: #fff; border: 1px solid #e8e8e5; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; overflow: hidden">
+      <strong style="font-size: 14px">1 · Page enter (View Transitions)</strong>
+      <span style="font-size: 12px; color: #596560">Route change: fade + 8px rise, 200ms. No library — native API, CSS fallback.</span>
+      <div class="demo" style="animation-name: rise; flex: 1; border-radius: 10px; background: #f4f4f2; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+        <span style="height: 12px; width: 50%; border-radius: 6px; background: #191b1a"></span>
+        <span style="height: 8px; width: 80%; border-radius: 4px; background: #d8d9d5"></span>
+        <span style="height: 8px; width: 70%; border-radius: 4px; background: #d8d9d5"></span>
+      </div>
+    </section>
+
+    <section style="background: #fff; border: 1px solid #e8e8e5; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; overflow: hidden">
+      <strong style="font-size: 14px">2 · List stagger</strong>
+      <span style="font-size: 12px; color: #596560">Rows arrive 40ms apart (max 6 staggered). Shows order, never delays reading.</span>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+          <div class="demo" style="animation-name: rowIn; animation-delay: {{r.delay}}; display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; background: #f4f4f2"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{r.dot}}"></span><span style="font-size: 13px">{{r.t}}</span></div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="background: #fff; border: 1px solid #e8e8e5; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; overflow: hidden">
+      <strong style="font-size: 14px">3 · Quest ticks itself off</strong>
+      <span style="font-size: 12px; color: #596560">Box fills, check draws (300ms), “+10” floats up and fades. Points count up.</span>
+      <div style="flex: 1; display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid #e8e8e5; border-radius: 12px; position: relative">
+        <span class="demo" style="animation-name: boxFill; width: 24px; height: 24px; border: 2px solid #d8d9d5; border-radius: 7px; display: grid; place-items: center; flex-shrink: 0">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path class="demo" d="M3 8.5l3 3 7-7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="stroke-dasharray: 24; animation-name: draw"></path></svg>
+        </span>
+        <span style="flex: 1; font-size: 14px; font-weight: 600">Review 10 due cards</span>
+        <span style="font-size: 13px; font-weight: 600; color: #1f6f5c">+10</span>
+        <span class="demo" style="animation-name: floatPts; position: absolute; right: 14px; top: 8px; font-size: 13px; font-weight: 700; color: #1f6f5c">+10</span>
+      </div>
+    </section>
+
+    <section style="background: #fff; border: 1px solid #e8e8e5; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; overflow: hidden">
+      <strong style="font-size: 14px">4 · Flashcard flip + next card</strong>
+      <span style="font-size: 12px; color: #596560">3D flip 520ms; the next card waits behind, slightly smaller, and rises in.</span>
+      <div style="flex: 1; display: grid; place-items: center; perspective: 900px; position: relative">
+        <div class="demo" style="animation-name: nextUp; position: absolute; width: 150px; height: 88px; border-radius: 14px; background: #f4f4f2; border: 1px solid #e8e8e5"></div>
+        <div class="demo" style="animation-name: flip; width: 150px; height: 88px; border-radius: 14px; background: #fff; border: 1px solid #d8d9d5; box-shadow: 0 10px 24px -14px rgba(19,26,21,.35); transform-style: preserve-3d; display: grid; place-items: center; font-weight: 600; font-size: 14px">What is 3/4 of 8?</div>
+      </div>
+    </section>
+
+    <section style="background: #fff; border: 1px solid #e8e8e5; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; overflow: hidden">
+      <strong style="font-size: 14px">5 · Progress fills on change</strong>
+      <span style="font-size: 12px; color: #596560">Rings and bars animate from old to new value (450ms) so progress is felt.</span>
+      <div style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 22px">
+        <svg width="90" height="90" viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="36" fill="none" stroke="#eaeae7" stroke-width="10"></circle><circle class="demo" cx="45" cy="45" r="36" fill="none" stroke="#1f6f5c" stroke-width="10" stroke-linecap="round" transform="rotate(-90 45 45)" style="stroke-dasharray: 226; animation-name: ring"></circle></svg>
+        <div style="display: flex; align-items: flex-end; gap: 6px; height: 70px">
+          <span class="demo" style="animation-name: bar; transform-origin: bottom; width: 14px; height: 40px; border-radius: 7px; background: #7fb3a3"></span>
+          <span class="demo" style="animation-name: bar; animation-delay: .07s; transform-origin: bottom; width: 14px; height: 62px; border-radius: 7px; background: #1f6f5c"></span>
+          <span class="demo" style="animation-name: bar; animation-delay: .14s; transform-origin: bottom; width: 14px; height: 30px; border-radius: 7px; background: #7fb3a3"></span>
+        </div>
+      </div>
+    </section>
+
+    <section style="background: #fff; border: 1px solid #e8e8e5; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; overflow: hidden">
+      <strong style="font-size: 14px">6 · Focus timer ring ticks</strong>
+      <span style="font-size: 12px; color: #596560">Ring sweeps linearly each second; it is the one ambient motion allowed.</span>
+      <div style="flex: 1; display: grid; place-items: center">
+        <span style="display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border: 1px solid #d8d9d5; border-radius: 999px; background: #fff">
+          <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="#eaeae7" stroke-width="4"></circle><circle cx="16" cy="16" r="14" fill="none" stroke="#1f6f5c" stroke-width="4" transform="rotate(-90 16 16)" style="stroke-dasharray: 88; animation: sweep 12s linear infinite"></circle></svg>
+          <strong style="font-size: 15px; font-variant-numeric: tabular-nums">24:51</strong>
+        </span>
+      </div>
+    </section>
+
+    <section style="background: #fff; border: 1px solid #e8e8e5; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; overflow: hidden">
+      <strong style="font-size: 14px">7 · Skeleton while loading</strong>
+      <span style="font-size: 12px; color: #596560">Lazy pages show their real layout as a soft shimmer, then cross-fade in.</span>
+      <div style="flex: 1; position: relative">
+        <div class="demo" style="animation-name: swapOut; position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px">
+          <span style="height: 14px; width: 60%; border-radius: 6px; background: linear-gradient(90deg,#eaeae7 0,#f6f6f4 50%,#eaeae7 100%); background-size: 400px 100%; animation: shimmer 1.2s linear infinite"></span>
+          <span style="height: 40px; border-radius: 10px; background: linear-gradient(90deg,#eaeae7 0,#f6f6f4 50%,#eaeae7 100%); background-size: 400px 100%; animation: shimmer 1.2s linear infinite"></span>
+          <span style="height: 40px; border-radius: 10px; background: linear-gradient(90deg,#eaeae7 0,#f6f6f4 50%,#eaeae7 100%); background-size: 400px 100%; animation: shimmer 1.2s linear infinite"></span>
+        </div>
+        <div class="demo" style="animation-name: swapIn; position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px">
+          <strong style="font-size: 15px">Fractions</strong>
+          <span style="padding: 10px; border-radius: 10px; background: #f4f4f2; font-size: 13px">Parts of a whole · 48%</span>
+          <span style="padding: 10px; border-radius: 10px; background: #f4f4f2; font-size: 13px">Equivalent fractions · new</span>
+        </div>
+      </div>
+    </section>
+
+    <section style="background: #fff; border: 1px solid #e8e8e5; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; overflow: hidden">
+      <strong style="font-size: 14px">8 · Tab pill slides</strong>
+      <span style="font-size: 12px; color: #596560">Segmented controls move one pill (200ms) instead of swapping styles.</span>
+      <div style="flex: 1; display: grid; place-items: center">
+        <div style="position: relative; display: flex; padding: 4px; border-radius: 12px; background: #f4f4f2; border: 1px solid #e8e8e5">
+          <span class="demo" style="animation-name: pill; animation-duration: 4.5s; position: absolute; left: 4px; top: 4px; width: 96px; height: 34px; border-radius: 9px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.08)"></span>
+          <span style="position: relative; width: 96px; height: 34px; display: grid; place-items: center; font-size: 13px; font-weight: 600">Syllabus</span>
+          <span style="position: relative; width: 96px; height: 34px; display: grid; place-items: center; font-size: 13px; font-weight: 600">Cards</span>
+          <span style="position: relative; width: 96px; height: 34px; display: grid; place-items: center; font-size: 13px; font-weight: 600">My notes</span>
+        </div>
+      </div>
+    </section>
+
+    <section style="background: #fff; border: 1px solid #e8e8e5; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; overflow: hidden">
+      <strong style="font-size: 14px">9 · Answer feedback + press</strong>
+      <span style="font-size: 12px; color: #596560">Check button presses (120ms); the result sheet slides up (300ms). No shake.</span>
+      <div style="flex: 1; position: relative; border-radius: 12px; background: #f4f4f2; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; padding: 10px; gap: 8px">
+        <span class="demo" style="animation-name: press; align-self: flex-start; padding: 8px 14px; border-radius: 9px; background: #1f6f5c; color: #fff; font-size: 13px; font-weight: 600">Check answer</span>
+        <div class="demo" style="animation-name: sheet; position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 12px; background: #e8f5ef; border-top: 2px solid #2f9e6e; font-size: 13px; font-weight: 600">Correct — 21. The rule adds 4 each time.</div>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { rows: [
+      { t: 'Number sequences', dot: '#c15349', delay: '0s' },
+      { t: 'Patterns from pictures', dot: '#b8862c', delay: '.04s' },
+      { t: 'Points, segments, lines', dot: '#2f9e6e', delay: '.08s' },
+      { t: 'Angles', dot: '#2f9e6e', delay: '.12s' }
+    ] };
+  }
+}
+</script>
+</body>
+</html>
