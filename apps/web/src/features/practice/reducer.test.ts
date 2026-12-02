@@ -67,3 +67,15 @@ describe("practiceReducer", () => {
     expect(weakestSkill([res("1", "a", true)])).toBeUndefined();
   });
 });
+
+describe("mixedSet", () => {
+  it("keeps short sets, and caps long ones at one question per chapter", async () => {
+    const { mixedSet } = await import("./reducer");
+    const few = [q("1", "c6-ch1-t1"), q("2", "c6-ch1-t2")];
+    expect(mixedSet(few)).toBe(few);
+    const many = Array.from({ length: 40 }, (_, i) => q(`q${i}`, `c6-ch${(i % 12) + 1}-t${(i % 3) + 1}`));
+    const set = mixedSet(many, 10);
+    expect(set).toHaveLength(10);
+    expect(new Set(set.map((x) => x.skillId.replace(/-t\d+$/, ""))).size).toBe(10);
+  });
+});

@@ -68,11 +68,27 @@ export function parseMode(value: string | null): PracticeMode {
   return value === "assessment" || value === "diagnostic" ? value : "practice";
 }
 
-/** Restrict a question set to one skill. `filtered` is false when nothing matched and the full set is returned. */
+/** Mixed practice is a short, fixed set (a saved session resumes by index): one question per chapter, up to `max`.
+ *  Question ids look like "c6-ch7-t2" so a chapter is the id without its "-tN" suffix. */
+export function mixedSet(questions: Question[], max = 10): Question[] {
+  if (questions.length <= max) return questions;
+  const seen = new Set<string>();
+  const out: Question[] = [];
+  for (const q of questions) {
+    const chapter = q.skillId.replace(/-t\d+$/, "");
+    if (seen.has(chapter)) continue;
+    seen.add(chapter);
+    out.push(q);
+    if (out.length === max) break;
+  }
+  return out;
+}
+
+/** Restrict a question set to one skill. `filtered` is false when nothing matched and a short mixed set is returned. */
 export function filterBySkill(questions: Question[], skillId: string | null): { questions: Question[]; filtered: boolean; missing: boolean } {
-  if (!skillId) return { questions, filtered: false, missing: false };
+  if (!skillId) return { questions: mixedSet(questions), filtered: false, missing: false };
   const matched = questions.filter((q) => q.skillId === skillId);
-  return matched.length ? { questions: matched, filtered: true, missing: false } : { questions, filtered: false, missing: true };
+  return matched.length ? { questions: matched, filtered: true, missing: false } : { questions: mixedSet(questions), filtered: false, missing: true };
 }
 
 export interface QuestionResult {
