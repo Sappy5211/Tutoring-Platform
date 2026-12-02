@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const B = process.env.B || 'http://127.0.0.1:5173'; const OUT = 'design/polish/qa/pr1/';
-const axeSrc = (() => { try { return fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'); } catch { return null; } })();
+const axeSrc = (() => { try { return fs.readFileSync(require('path').join(fs.realpathSync(require('path').resolve(__dirname,'../../../node_modules/.pnpm/axe-core@4.13.0/node_modules/axe-core')),'axe.min.js'), 'utf8'); } catch { return null; } })();
 (async () => {
   const br = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   for (const theme of ['light', 'dark']) for (const w of [360, 1280]) {
