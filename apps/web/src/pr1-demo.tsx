@@ -30,7 +30,7 @@ const gallery: Visual[] = [
   { kind: "table", headers: ["Number", "Tally", "Count"], rows: [["Red", "||||", "4"], ["Blue", "|||| ||", "7"]] },
 ];
 const Gallery = () => <div style={{ padding: 16, display: "grid", gap: 20, maxWidth: 640, margin: "0 auto" }}>{gallery.map((v, i) => <VisualView key={i} visual={v} showValues />)}</div>;
-const path = location.pathname.includes("gallery") ? "/gallery" : "/practice";
+const path = location.search.includes("gallery") ? "/gallery" : "/practice";
 const router = createMemoryRouter([
   { path: "/practice", element: <PracticePage />, loader: () => questions },
   { path: "/gallery", element: <Gallery /> },
