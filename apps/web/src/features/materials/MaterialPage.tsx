@@ -3,7 +3,9 @@ import { useCallback, useEffect, useRef } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { MakeCardTool } from "../notebook/MakeCardSheet";
 import { recordRecent } from "../../lib/recents";
-import { STITCH_MATERIALS } from "./data";
+import { CLASS5_MATERIALS, CLASS6_MATERIALS, STITCH_MATERIALS } from "./data";
+
+type MaterialEntry = { id: string; docId: string; title: string; source: string };
 
 export function MaterialPage() {
   const { materialId } = useParams();
@@ -18,8 +20,15 @@ export function MaterialPage() {
   if (index < 0) return <Navigate to="/app/notebook" replace />;
 
   const material = STITCH_MATERIALS[index]!;
-  const previous = STITCH_MATERIALS[index - 1];
-  const next = STITCH_MATERIALS[index + 1];
+  // Prev/next and the header label stay within the same grade's list.
+  const isClass6 = material.id.startsWith("class6-");
+  const siblings: readonly MaterialEntry[] = isClass6 ? CLASS6_MATERIALS : CLASS5_MATERIALS;
+  const position = siblings.findIndex((item) => item.id === material.id);
+  const previous = siblings[position - 1];
+  const next = siblings[position + 1];
+  const headerLabel = isClass6
+    ? `Class 6 Mathematics · Chapter ${position + 1} of ${siblings.length}`
+    : `Large Numbers and Place Value · Class 5 Mathematics · ${position + 1} of ${siblings.length}`;
 
   const wireLesson = useCallback((frame: HTMLIFrameElement) => {
     const document = frame.contentDocument;
@@ -136,7 +145,7 @@ export function MaterialPage() {
         </Link>
         <div>
           <strong>{material.title}</strong>
-          <span>Large Numbers and Place Value · Class 5 Mathematics · {index + 1} of {STITCH_MATERIALS.length}</span>
+          <span>{headerLabel}</span>
         </div>
         <nav aria-label="Lesson navigation">
           {previous ? (

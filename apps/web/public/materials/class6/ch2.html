@@ -1,444 +1,84 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chapter 2 - Lines and Angles</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #f9f9fc;
-      --surface: #ffffff;
-      --surface-subtle: #f2f4f6;
-      --ink: #181c20;
-      --ink-muted: #4b5563;
-      --border: #e2e5ea;
-      --accent: #1f6f5c;
-      --accent-soft: #e8f3ef;
-      --accent-ink: #155244;
-      --radius: 16px;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        --bg: #111417;
-        --surface: #181c20;
-        --surface-subtle: #20262c;
-        --ink: #eef1f4;
-        --ink-muted: #a6b0bc;
-        --border: #2c333b;
-        --accent: #4db89c;
-        --accent-soft: #172e28;
-        --accent-ink: #8be0c9;
-      }
-    }
-
-    html[data-theme="dark"] {
-      --bg: #111417;
-      --surface: #181c20;
-      --surface-subtle: #20262c;
-      --ink: #eef1f4;
-      --ink-muted: #a6b0bc;
-      --border: #2c333b;
-      --accent: #4db89c;
-      --accent-soft: #172e28;
-      --accent-ink: #8be0c9;
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      padding: 24px 16px 56px;
-      background-color: var(--bg);
-      color: var(--ink);
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      font-size: 16px;
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .lesson-shell {
-      max-width: 720px;
-      margin: 0 auto;
-    }
-
-    .chapter-label {
-      display: inline-block;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent-ink);
-      background-color: var(--accent-soft);
-      padding: 5px 10px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-    }
-
-    h1 {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: clamp(28px, 5vw, 36px);
-      font-weight: 700;
-      line-height: 1.2;
-      margin: 0 0 10px;
-      letter-spacing: -0.02em;
-    }
-
-    .lead {
-      margin: 0 0 28px;
-      color: var(--ink-muted);
-      font-size: 15px;
-    }
-
-    .lead strong {
-      color: var(--ink);
-      font-weight: 600;
-    }
-
-    section {
-      margin-bottom: 28px;
-    }
-
-    h2 {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 19px;
-      font-weight: 700;
-      line-height: 1.3;
-      margin: 0 0 10px;
-      letter-spacing: -0.01em;
-    }
-
-    p {
-      margin: 0 0 12px;
-      color: var(--ink);
-    }
-
-    p:last-child {
-      margin-bottom: 0;
-    }
-
-    .card {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-top: 14px;
-    }
-
-    .diagram-card {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-top: 14px;
-    }
-
-    .diagram-caption {
-      font-size: 13px;
-      color: var(--ink-muted);
-      margin-bottom: 12px;
-    }
-
-    svg {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-
-    .angles-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    @media (max-width: 560px) {
-      .angles-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    .angle-cell {
-      background-color: var(--surface-subtle);
-      border-radius: 12px;
-      padding: 10px 6px 8px;
-      text-align: center;
-    }
-
-    .angle-label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink);
-      margin-top: 4px;
-    }
-
-    .angle-deg {
-      font-size: 12px;
-      color: var(--accent-ink);
-      font-weight: 600;
-    }
-
-    .worked-card {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 24px;
-    }
-
-    .worked-eyebrow {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent-ink);
-      margin-bottom: 6px;
-    }
-
-    .worked-title {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 17px;
-      font-weight: 700;
-      margin: 0 0 12px;
-    }
-
-    .steps {
-      margin: 0 0 14px;
-      padding-left: 20px;
-    }
-
-    .steps li {
-      margin-bottom: 6px;
-    }
-
-    .answer-box {
-      background-color: var(--accent-soft);
-      color: var(--accent-ink);
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 15px;
-      font-weight: 600;
-      margin-bottom: 10px;
-    }
-
-    .also-note {
-      font-size: 14px;
-      color: var(--ink-muted);
-      margin: 0;
-    }
-
-    .key-points {
-      margin: 8px 0 0;
-      padding-left: 20px;
-    }
-
-    .key-points li {
-      margin-bottom: 6px;
-    }
-
-    details.check-details {
-      margin-top: 12px;
-      background-color: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 14px;
-    }
-
-    details.check-details summary {
-      cursor: pointer;
-      font-weight: 600;
-      color: var(--accent-ink);
-      list-style: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    details.check-details summary::-webkit-details-marker {
-      display: none;
-    }
-
-    details.check-details summary::after {
-      content: "+";
-      font-size: 18px;
-      line-height: 1;
-    }
-
-    details.check-details[open] summary::after {
-      content: "−";
-    }
-
-    .check-answer {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-      font-size: 15px;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lines and Angles | VIDYA Class 6 Maths</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbfbfa;--surface:#fff;--surface-subtle:#f4f4f2;--ink:#191b1a;--ink-muted:#4f5754;--border:#e8e8e5;--border-strong:#cfd2ce;--accent:#1f6f5c;--accent-soft:#e6f2ee;--accent-ink:#185545;--accent-mid:#6fa898;--on-accent:#fff;--careful:#fdf4e3;--careful-ink:#6f4f0c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111413;--surface:#181c1b;--surface-subtle:#202624;--ink:#eef1f0;--ink-muted:#a9b3b0;--border:#2c3331;--border-strong:#47504d;--accent:#3ea88e;--accent-soft:#172e28;--accent-ink:#8cd8c5;--accent-mid:#2b6f5e;--on-accent:#0b1210;--careful:#2b2414;--careful-ink:#e7c987}}
+html[data-theme="dark"]{--bg:#111413;--surface:#181c1b;--surface-subtle:#202624;--ink:#eef1f0;--ink-muted:#a9b3b0;--border:#2c3331;--border-strong:#47504d;--accent:#3ea88e;--accent-soft:#172e28;--accent-ink:#8cd8c5;--accent-mid:#2b6f5e;--on-accent:#0b1210;--careful:#2b2414;--careful-ink:#e7c987}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;padding:24px 16px 56px;background:var(--bg);color:var(--ink);font:16px/1.65 'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:680px;margin:0 auto}
+h1,h2,.label,.ex-label,.ex-title,summary{font-family:'Plus Jakarta Sans','Inter',system-ui,sans-serif}
+.label{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent-soft);padding:4px 10px;border-radius:999px;margin-bottom:12px}
+h1{font-size:clamp(28px,6vw,36px);line-height:1.2;margin:0 0 10px;letter-spacing:-.02em}
+.learn{margin:0 0 28px;color:var(--ink-muted);font-size:16px}
+h2{font-size:21px;line-height:1.3;margin:32px 0 10px;letter-spacing:-.01em}
+p{margin:0 0 14px}
+strong{font-weight:700}
+math{math-style:normal;font-size:1.22em;font-family:'STIX Two Math','Cambria Math','Latin Modern Math',serif;padding:0 .12em}
+mfrac{padding:0 .08em}
+math mfrac>*{font-size:1em}
+.vis{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 12px 10px;margin:6px 0 18px}
+.vis svg{display:block;width:100%;max-width:480px;height:auto;margin:0 auto;overflow:visible}
+.vis figcaption,.cap{font-size:14px;color:var(--ink-muted);margin:10px 4px 0;text-align:center}
+figure{margin:0}
+ol,ul{margin:0 0 14px;padding-left:22px}li{margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:middle}th{font-size:13px;color:var(--ink-muted);font-weight:600}td.num,th.num{text-align:right;white-space:nowrap}td:first-child{width:50%}
+.rawbox{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:10px 14px;margin:6px 0 18px;overflow-x:auto}
+.seq{margin:0 0 14px;display:grid;gap:8px}.seq>div{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px}
+.seq dt{font-weight:600;font-size:15px}.seq dd{margin:2px 0 0;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}.terms{font-size:16px;font-variant-numeric:tabular-nums}.rule{font-size:14px;color:var(--ink-muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:6px 0 18px}.tile{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:8px 6px 12px;text-align:center}.tile svg{width:100%;max-width:130px;height:auto;margin:0 auto;display:block}.tile b{display:block;font-size:15px}.tile span{display:block;font-size:14px;color:var(--ink-muted)}
+.chain{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:4px;padding:6px 0}.chip{font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;background:var(--surface-subtle);border:1px solid var(--border-strong);border-radius:10px;padding:7px 8px}.chip.hit{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}.arr{color:var(--ink-muted);font-size:16px}
+.ngrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:400px;margin:0 auto}.ngrid span{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:10px;background:var(--surface-subtle);border:1px solid var(--border);font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}.ngrid .p{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+.tally{width:100%;max-width:168px;height:auto}
+.tsteps{list-style:none;padding:0;margin:0;display:grid;gap:10px}.tstep{background:var(--surface-subtle);border-radius:12px;padding:12px 14px;margin:0}.tokens{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}.tk{display:inline-flex;width:32px;height:32px;border-radius:50%;align-items:center;justify-content:center;font-weight:700;font-size:18px;border:2px solid var(--accent);color:var(--accent-ink);background:var(--surface)}.tk.neg{border-color:var(--ink-muted);color:var(--ink)}.zp{display:inline-flex;gap:4px;padding:4px;border:2px dashed var(--border-strong);border-radius:24px}.tnote{margin:8px 0 0;font-weight:600;color:var(--accent-ink)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 20px;margin:28px 0 16px}
+.card h2{margin:0 0 10px;font-size:19px}
+.example{border-left:4px solid var(--accent)}
+.ex-label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);margin:0 0 6px}
+.ex-title{font-size:18px;font-weight:700;margin:0 0 12px;line-height:1.35}
+.answer{background:var(--accent-soft);color:var(--accent-ink);border-radius:10px;padding:10px 14px;font-weight:600;margin:14px 0 0}
+.careful{background:var(--careful);color:var(--careful-ink);border-radius:10px;padding:10px 14px;margin:14px 0 0;font-size:15px}
+details{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 20px}
+summary{font-weight:600;font-size:16px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}summary::-webkit-details-marker{display:none}
+.tog{font-size:14px;color:var(--accent);font-weight:600;white-space:nowrap;border:1px solid var(--accent);border-radius:999px;padding:4px 12px}
+details[open] .tog{display:none}.ans{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--border);font-weight:600;color:var(--accent-ink)}
+summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:8px}
+@media (min-width:600px){body{padding:40px 24px 72px}.vis{padding:18px 20px 14px}}
+@media (prefers-reduced-motion:no-preference){details[open] .ans{animation:fade .2s ease-out}@keyframes fade{from{opacity:0}to{opacity:1}}}
+</style>
 </head>
 <body>
-  <main class="lesson-shell">
-    <div class="chapter-label">Chapter 2 · Lines and Angles</div>
-    <h1>Lines and Angles</h1>
-    <p class="lead"><strong>In this lesson:</strong> Points, line segments, lines, rays, special angles, classifying angles, and using a protractor.</p>
-
-    <section aria-labelledby="sec-basics">
-      <h2 id="sec-basics">Points, lines, segments and rays</h2>
-      <p>A point marks a position and is named with a capital letter. A line segment AB joins two endpoints and has a measurable length. A line extends forever both ways. A ray has one endpoint and goes on forever in one direction: in ray AB the endpoint is A.</p>
-      <p>An angle is two rays with a shared endpoint (the vertex); the rays are its arms. In angle PQR the middle letter Q is the vertex.</p>
-
-      <div class="diagram-card">
-        <div class="diagram-caption">Line segment AB, line AB, and ray AB</div>
-        <svg viewBox="0 0 640 165" role="img" aria-label="Diagram comparing line segment AB with two endpoints, line AB extending forever in both directions, and ray AB starting at endpoint A and extending through B">
-          <title>Line segment AB, line AB, and ray AB</title>
-          <!-- Line segment AB -->
-          <text x="12" y="34" font-size="13" font-weight="600" fill="currentColor" font-family="Inter, sans-serif">Line segment AB</text>
-          <line x1="180" y1="30" x2="460" y2="30" stroke="var(--accent)" stroke-width="2.5" />
-          <circle cx="180" cy="30" r="4.5" fill="var(--accent)" />
-          <circle cx="460" cy="30" r="4.5" fill="var(--accent)" />
-          <text x="175" y="52" font-size="13" font-weight="600" fill="currentColor" font-family="Inter, sans-serif">A</text>
-          <text x="455" y="52" font-size="13" font-weight="600" fill="currentColor" font-family="Inter, sans-serif">B</text>
-
-          <!-- Line AB -->
-          <text x="12" y="90" font-size="13" font-weight="600" fill="currentColor" font-family="Inter, sans-serif">Line AB</text>
-          <line x1="150" y1="86" x2="490" y2="86" stroke="var(--accent)" stroke-width="2.5" />
-          <polyline points="160,80 148,86 160,92" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-          <polyline points="480,80 492,86 480,92" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-          <circle cx="230" cy="86" r="4" fill="var(--accent)" />
-          <circle cx="410" cy="86" r="4" fill="var(--accent)" />
-          <text x="225" y="108" font-size="13" font-weight="600" fill="currentColor" font-family="Inter, sans-serif">A</text>
-          <text x="405" y="108" font-size="13" font-weight="600" fill="currentColor" font-family="Inter, sans-serif">B</text>
-
-          <!-- Ray AB -->
-          <text x="12" y="146" font-size="13" font-weight="600" fill="currentColor" font-family="Inter, sans-serif">Ray AB</text>
-          <line x1="180" y1="142" x2="490" y2="142" stroke="var(--accent)" stroke-width="2.5" />
-          <circle cx="180" cy="142" r="4.5" fill="var(--accent)" />
-          <circle cx="380" cy="142" r="4" fill="var(--accent)" />
-          <polyline points="480,136 492,142 480,148" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-          <text x="175" y="162" font-size="13" font-weight="600" fill="currentColor" font-family="Inter, sans-serif">A</text>
-          <text x="375" y="162" font-size="13" font-weight="600" fill="currentColor" font-family="Inter, sans-serif">B</text>
-        </svg>
-      </div>
-    </section>
-
-    <section aria-labelledby="sec-special">
-      <h2 id="sec-special">Special angles</h2>
-      <p>A right angle is one quarter of a full turn = 90°. A straight angle = 180°. A full turn = 360°. Two lines meeting at right angles are perpendicular. One degree is 1/360 of a full turn.</p>
-    </section>
-
-    <section aria-labelledby="sec-classify">
-      <h2 id="sec-classify">Classifying angles</h2>
-      <p>Acute is more than 0° and less than 90°; right is exactly 90°; obtuse is more than 90° and less than 180°; straight is exactly 180°; reflex is more than 180° and less than 360°.</p>
-
-      <div class="diagram-card">
-        <div class="diagram-caption">Five types of angles with their degree measures</div>
-        <div class="angles-grid">
-          <div class="angle-cell">
-            <svg viewBox="0 0 110 90" role="img" aria-label="Acute angle of 40 degrees">
-              <title>Acute angle 40 degrees</title>
-              <line x1="20" y1="70" x2="92" y2="70" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-              <line x1="20" y1="70" x2="75" y2="24" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-              <path d="M 44 70 A 24 24 0 0 0 38.4 54.6" fill="none" stroke="var(--accent)" stroke-width="2.2" />
-              <circle cx="20" cy="70" r="3" fill="currentColor" />
-            </svg>
-            <div class="angle-label">Acute</div>
-            <div class="angle-deg">40°</div>
-          </div>
-
-          <div class="angle-cell">
-            <svg viewBox="0 0 110 90" role="img" aria-label="Right angle of 90 degrees">
-              <title>Right angle 90 degrees</title>
-              <line x1="25" y1="70" x2="90" y2="70" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-              <line x1="25" y1="70" x2="25" y2="16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-              <path d="M 25 56 L 39 56 L 39 70" fill="none" stroke="var(--accent)" stroke-width="2.2" />
-              <circle cx="25" cy="70" r="3" fill="currentColor" />
-            </svg>
-            <div class="angle-label">Right</div>
-            <div class="angle-deg">90°</div>
-          </div>
-
-          <div class="angle-cell">
-            <svg viewBox="0 0 110 90" role="img" aria-label="Obtuse angle of 130 degrees">
-              <title>Obtuse angle 130 degrees</title>
-              <line x1="55" y1="70" x2="98" y2="70" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-              <line x1="55" y1="70" x2="22" y2="30" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-              <path d="M 75 70 A 20 20 0 0 0 42.1 54.7" fill="none" stroke="var(--accent)" stroke-width="2.2" />
-              <circle cx="55" cy="70" r="3" fill="currentColor" />
-            </svg>
-            <div class="angle-label">Obtuse</div>
-            <div class="angle-deg">130°</div>
-          </div>
-
-          <div class="angle-cell">
-            <svg viewBox="0 0 110 90" role="img" aria-label="Straight angle of 180 degrees">
-              <title>Straight angle 180 degrees</title>
-              <line x1="12" y1="62" x2="98" y2="62" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-              <path d="M 77 62 A 22 22 0 0 0 33 62" fill="none" stroke="var(--accent)" stroke-width="2.2" />
-              <circle cx="55" cy="62" r="3" fill="currentColor" />
-            </svg>
-            <div class="angle-label">Straight</div>
-            <div class="angle-deg">180°</div>
-          </div>
-
-          <div class="angle-cell">
-            <svg viewBox="0 0 110 90" role="img" aria-label="Reflex angle of 250 degrees">
-              <title>Reflex angle 250 degrees</title>
-              <line x1="55" y1="45" x2="96" y2="45" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-              <line x1="55" y1="45" x2="41" y2="83" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-              <path d="M 74 45 A 19 19 0 1 0 48.5 62.9" fill="none" stroke="var(--accent)" stroke-width="2.2" />
-              <circle cx="55" cy="45" r="3" fill="currentColor" />
-            </svg>
-            <div class="angle-label">Reflex</div>
-            <div class="angle-deg">250°</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section aria-labelledby="sec-protractor">
-      <h2 id="sec-protractor">Using a protractor</h2>
-      <p>Put the centre on the vertex, line the baseline up with one arm, read from the zero on that arm and follow the other arm to the number on the same scale.</p>
-      <p>If both arms read on the same scale, subtract: readings 26 and 68 give an angle of 42°. A 65° angle read from the wrong scale looks like 115° — always estimate first.</p>
-    </section>
-
-    <div class="worked-card" aria-labelledby="worked-heading">
-      <div class="worked-eyebrow">Worked example</div>
-      <h2 class="worked-title" id="worked-heading">A half-turn of 180° contains a turn of 71°; find the rest.</h2>
-      <ol class="steps">
-        <li>The whole half-turn is 180°.</li>
-        <li>Subtract the known turn: 180 − 71.</li>
-        <li>= 109.</li>
-      </ol>
-      <div class="answer-box">Answer: 109°</div>
-      <p class="also-note">Also: an outside turn of 250° leaves a smaller turn of 360 − 250 = 110°.</p>
-    </div>
-
-    <section class="card" aria-labelledby="sec-keypoints">
-      <h2 id="sec-keypoints">Key points</h2>
-      <ul class="key-points">
-        <li>The size of an angle does not depend on how long its arms are drawn.</li>
-        <li>Classification depends on the angle measure only.</li>
-      </ul>
-    </section>
-
-    <section class="card" aria-labelledby="sec-check">
-      <h2 id="sec-check">Check yourself</h2>
-      <p>Is an angle of 130° acute, obtuse or reflex?</p>
-      <details class="check-details">
-        <summary>Show answer</summary>
-        <div class="check-answer">Obtuse, because it is between 90° and 180°.</div>
-      </details>
-    </section>
-  </main>
+<main>
+<header>
+<span class="label">Class 6 · Chapter 2</span>
+<h1>Lines and Angles</h1>
+<p class="learn"><strong>In this lesson</strong> you will name points, lines and rays, sort angles by size, and measure them with a protractor.</p>
+</header>
+<h2>Points, segments, lines and rays</h2><p>A <strong>point</strong> shows a position. We name it with a capital letter, like A.</p><p>A <strong>line segment</strong> joins two points called endpoints. You can measure its length.</p><p>A <strong>line</strong> goes on forever in both directions. Two points are enough to name it.</p><p>A <strong>ray</strong> starts at one point and goes on forever in one direction. In ray AB, the starting point is A.</p><figure class="vis"><svg viewBox="0 0 340 182" role="img" aria-label="A line segment AB with two endpoints, a line AB with arrows both ways, and a ray AB starting at A"><title>A line segment AB with two endpoints, a line AB with arrows both ways, and a ray AB starting at A</title><text x="8" y="34" text-anchor="start" font-size="13.5" font-weight="600" fill="var(--ink)">Segment</text><line x1="120" y1="30" x2="300" y2="30" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/><circle cx="120" cy="30" r="5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="300" cy="30" r="5" fill="var(--accent)" stroke="none" stroke-width="2"/><text x="120" y="52" text-anchor="middle" font-size="13.5" font-weight="500" fill="var(--ink)">A</text><text x="300" y="52" text-anchor="middle" font-size="13.5" font-weight="500" fill="var(--ink)">B</text><text x="8" y="94" text-anchor="start" font-size="13.5" font-weight="600" fill="var(--ink)">Line</text><line x1="104" y1="90" x2="326" y2="90" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/><polygon points="104,90 113.0,94.3 113.0,85.7" fill="var(--accent)"/><polygon points="326,90 317.0,85.7 317.0,94.3" fill="var(--accent)"/><circle cx="150" cy="90" r="5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="260" cy="90" r="5" fill="var(--accent)" stroke="none" stroke-width="2"/><text x="150" y="112" text-anchor="middle" font-size="13.5" font-weight="500" fill="var(--ink)">A</text><text x="260" y="112" text-anchor="middle" font-size="13.5" font-weight="500" fill="var(--ink)">B</text><text x="8" y="154" text-anchor="start" font-size="13.5" font-weight="600" fill="var(--ink)">Ray</text><line x1="120" y1="150" x2="326" y2="150" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/><polygon points="326,150 317.0,145.7 317.0,154.3" fill="var(--accent)"/><circle cx="120" cy="150" r="5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="230" cy="150" r="5" fill="var(--accent)" stroke="none" stroke-width="2"/><text x="120" y="172" text-anchor="middle" font-size="13.5" font-weight="500" fill="var(--ink)">A</text><text x="230" y="172" text-anchor="middle" font-size="13.5" font-weight="500" fill="var(--ink)">B</text></svg><figcaption>A segment AB, a line AB and a ray AB.</figcaption></figure><h2>Angles</h2><p>An <strong>angle</strong> is made by two rays that start at the same point. That point is the <strong>vertex</strong>. The rays are the <strong>arms</strong>.</p><p>In angle PQR, the middle letter Q is the vertex.</p><p>The size of an angle is how far one arm turns. It does not depend on how long you draw the arms.</p><h2>Special angles</h2><p>A <strong>full turn</strong> is 360°. A <strong>straight angle</strong> is half a turn, 180°. A <strong>right angle</strong> is a quarter turn, 90°.</p><p>One <strong>degree</strong> is <math><mfrac><mn>1</mn><mn>360</mn></mfrac></math> of a full turn.</p><p>Two lines that meet at a right angle are <strong>perpendicular</strong>.</p><h2>Types of angles</h2><p>Compare an angle with 90° and 180° to name it.</p><div class=""><div class="tiles"><div class="tile"><svg viewBox="0 0 110 120" role="img" aria-label="Acute angle of 40 degrees"><title>Acute angle of 40 degrees</title><line x1="50" y1="64" x2="102" y2="64" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><line x1="50" y1="64" x2="89.83431104218685" y2="30.575044296299957" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><path d="M 70 64 A 20 20 0 0 0 65.3 51.1" fill="none" stroke="var(--accent)" stroke-width="2.5"/><circle cx="50" cy="64" r="3.5" fill="var(--ink)" stroke="none" stroke-width="2"/></svg><b>Acute</b><span>between 0° and 90°</span></div><div class="tile"><svg viewBox="0 0 110 120" role="img" aria-label="Right angle of 90 degrees"><title>Right angle of 90 degrees</title><line x1="50" y1="64" x2="102" y2="64" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><line x1="50" y1="64" x2="50" y2="12" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><path d="M 50 50 L 64 50 L 64 64" fill="none" stroke="var(--accent)" stroke-width="2"/><circle cx="50" cy="64" r="3.5" fill="var(--ink)" stroke="none" stroke-width="2"/></svg><b>Right</b><span>exactly 90°</span></div><div class="tile"><svg viewBox="0 0 110 120" role="img" aria-label="Obtuse angle of 130 degrees"><title>Obtuse angle of 130 degrees</title><line x1="50" y1="64" x2="102" y2="64" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><line x1="50" y1="64" x2="16.57504429629995" y2="24.165688957813146" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><path d="M 70 64 A 20 20 0 0 0 37.1 48.7" fill="none" stroke="var(--accent)" stroke-width="2.5"/><circle cx="50" cy="64" r="3.5" fill="var(--ink)" stroke="none" stroke-width="2"/></svg><b>Obtuse</b><span>between 90° and 180°</span></div><div class="tile"><svg viewBox="0 0 110 120" role="img" aria-label="Straight angle of 180 degrees"><title>Straight angle of 180 degrees</title><line x1="50" y1="64" x2="102" y2="64" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><line x1="50" y1="64" x2="-2" y2="63.99999999999999" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><path d="M 70 64 A 20 20 0 0 0 30.0 64.0" fill="none" stroke="var(--accent)" stroke-width="2.5"/><circle cx="50" cy="64" r="3.5" fill="var(--ink)" stroke="none" stroke-width="2"/></svg><b>Straight</b><span>exactly 180°</span></div><div class="tile"><svg viewBox="0 0 110 120" role="img" aria-label="Reflex angle of 250 degrees"><title>Reflex angle of 250 degrees</title><line x1="50" y1="64" x2="102" y2="64" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><line x1="50" y1="64" x2="32.214952547065195" y2="112.86401628086722" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><path d="M 70 64 A 20 20 0 1 0 43.2 82.8" fill="none" stroke="var(--accent)" stroke-width="2.5"/><circle cx="50" cy="64" r="3.5" fill="var(--ink)" stroke="none" stroke-width="2"/></svg><b>Reflex</b><span>between 180° and 360°</span></div></div></div><h2>Measuring with a protractor</h2><ol><li>Put the centre of the protractor on the vertex.</li><li>Line up the baseline with one arm.</li><li>Start at the zero on that arm.</li><li>Follow the other arm to the number on the same scale.</li></ol><p>Sometimes neither arm sits on zero, but both readings are on the same scale. Subtract them. Readings 26° and 68° give 68° − 26° = 42°.</p><p>Estimate first. A 65° angle read from the wrong scale looks like 115°. Your estimate will warn you.</p>
+<section class="card example" aria-labelledby="ex">
+<p class="ex-label" id="ex">Worked example</p>
+<p class="ex-title">A half-turn of 180° contains a turn of 71°. How much is left?</p>
+<ol><li>The whole half-turn is 180°.</li><li>Take away the known turn: 180° − 71°.</li><li>180° − 71° = 109°.</li></ol>
+<p class="answer">109°. Also, an outside turn of 250° leaves a smaller turn of 360° − 250° = 110°.</p>
+</section>
+<section class="card" aria-labelledby="kp">
+<h2 id="kp">Key points</h2>
+<ul><li>The size of an angle is the turn between its arms.</li><li>Acute is under 90°. Obtuse is between 90° and 180°. Reflex is between 180° and 360°.</li><li>Estimate before you read a protractor, then check the scale.</li></ul>
+<p class="careful"><strong>Careful:</strong> A longer arm does not make a bigger angle.</p>
+</section>
+<details>
+<summary><span>Check yourself: Is an angle of 130° acute, obtuse or reflex?</span><span class="tog">Show answer</span></summary>
+<p class="ans">Obtuse, because 130° is between 90° and 180°.</p>
+</details>
+</main>
 <script>
-/* Follow the app theme: same-origin parent sets data-theme on <html>. */
+/* Follow the app theme: the app (same origin) sets data-theme on its <html>. */
 (function(){try{var r=document.documentElement,p=window.parent&&window.parent!==window?window.parent.document.documentElement:null;
 function s(){var t=p&&p.getAttribute("data-theme");if(t==="dark"||t==="light")r.setAttribute("data-theme",t);else r.removeAttribute("data-theme");}
 s();if(p)new MutationObserver(s).observe(p,{attributes:true,attributeFilter:["data-theme"]});}catch(e){}})();

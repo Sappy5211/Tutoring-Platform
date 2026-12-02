@@ -34,7 +34,7 @@ test("practice accepts maths input and opens contextual AI", async ({
 }) => {
   await page.goto("/app/practice");
   await expect(
-    page.getByText("Make x the subject of the formula:"),
+    page.getByText("What is the next term of 5, 9, 13, 17, …?"),
   ).toBeVisible();
   await page.getByRole("button", { name: "Ask VIDYA" }).last().click();
   await expect(

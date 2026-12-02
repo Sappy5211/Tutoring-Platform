@@ -42,8 +42,8 @@ const KIND_STYLE: Record<LearningEventKind, { label: string; Icon: LucideIcon; d
 const STUDENT_KINDS = ["exam", "assignment", "study"] as const satisfies readonly LearningEventKind[];
 
 const seededEvents: LearningCalendarEvent[] = [
-  { id: "event-1", title: "Fractions checkpoint", date: "2026-09-03", time: "09:00", kind: "assignment", detail: "Class 7 · 12 questions" },
-  { id: "event-2", title: "Lines & angles review", date: "2026-09-08", time: "17:30", kind: "study", detail: "20-minute focused plan" },
+  { id: "event-1", title: "Fractions checkpoint", date: "2026-09-03", time: "09:00", kind: "assignment", detail: "Class 6 · 12 questions" },
+  { id: "event-2", title: "Number sequences review", date: "2026-09-08", time: "17:30", kind: "study", detail: "20-minute focused plan" },
   { id: "event-4", title: "School maths exam", date: "2026-09-24", time: "10:00", kind: "exam", detail: "Term assessment · Chapters 1–6" },
   { id: "event-5", title: "Flashcard catch-up", date: "2026-09-17", time: "17:00", kind: "study", detail: "14 cards due" },
 ];

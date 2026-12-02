@@ -18,7 +18,7 @@ function useTopicBlocks(skillId: string) {
     let alive = true;
     setBlocks(undefined);
     services.repository
-      .getNote("note-lines")
+      .getNote(skillId)
       .then((note) => {
         if (!alive) return;
         const own = note.content.filter((b) => b.attrs.skillTags?.includes(skillId));
@@ -71,7 +71,7 @@ export function TopicPage() {
   const [params, setParams] = useSearchParams();
   const tab: Tab = params.get("tab") === "cards" ? "cards" : "notes";
   const band = bandFor(topic.mastery);
-  const grade = topic.skill.id.match(/^g(\d)/)?.[1];
+  const grade = topic.skill.id.match(/^[gc](\d)/)?.[1];
   const blocks = useTopicBlocks(topic.skill.id);
   useEffect(() => {
     recordRecent({ kind: "topic", id: topic.skill.id, title: topic.skill.title, href: `/app/topic/${topic.skill.id}` });

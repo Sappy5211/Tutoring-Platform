@@ -10,8 +10,9 @@
 .vz-bar { fill: var(--primary); }
 .vz-fill-soft { fill: var(--primary-soft); stroke: var(--primary); stroke-width: 1.5; }
 .vz-dot { fill: var(--ink); }
-.vz-cell { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.5; }
-.vz-cell--on { fill: var(--primary-soft); stroke: var(--primary); }
+/* Empty cells stay quiet, shaded cells use the solid primary so the two differ by >= 3:1 in both themes (WCAG 1.4.11). */
+.vz-cell { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; }
+.vz-cell--on { fill: var(--primary); stroke: var(--primary-strong); }
 .vz-outline { fill: none; stroke: var(--ink-soft); stroke-width: 2; }
 .vz-axis-dash { stroke: var(--needswork-ink, var(--ink)); stroke-width: 2.5; stroke-dasharray: 7 5; }
 .vz-ray { stroke: var(--ink); stroke-width: 3; }

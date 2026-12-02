@@ -55,7 +55,7 @@ interface AppState {
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
-  gradeLevel: 7,
+  gradeLevel: 6,
   theme: "light",
   role: "student",
   subject: "maths",

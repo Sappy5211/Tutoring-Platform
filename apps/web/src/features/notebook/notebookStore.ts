@@ -8,7 +8,7 @@ import { SEED_NODES } from "./data";
 const KEY = "vidya:notebook:v1";
 
 export const COURSE_DOC_ID = "d-fractions";
-export const COURSE_DOC_TITLE = "Equivalent fractions";
+export const COURSE_DOC_TITLE = "Fractions";
 
 /** Cards made from selected lesson text live in this one note of the student's own. */
 export const LESSONS_DOC_ID = "own-from-lessons";

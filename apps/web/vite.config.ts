@@ -27,5 +27,10 @@ function tutorApi(mode: string): Plugin {
 
 export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss(), tutorApi(mode)],
-  build: { sourcemap: true, rollupOptions: { output: { manualChunks: { charts: ["recharts"], editor: ["@tiptap/react", "@tiptap/starter-kit"], motion: ["motion/react"] } } } }
+  build: { sourcemap: true, rollupOptions: { output: { manualChunks(id) {
+  if (id.includes("/packages/fixtures/src/class6/ch")) return "class6-content";
+  if (id.includes("recharts")) return "charts";
+  if (id.includes("@tiptap")) return "editor";
+  if (id.includes("motion/react") || id.includes("/node_modules/motion")) return "motion";
+} } } }
 }));

@@ -36,3 +36,9 @@ export function answerText(q: PracticeQuestion): string {
   if (q.type === "mcq") return q.options?.find((o) => o.optionId === q.answerExpression)?.label ?? q.answerExpression;
   return q.answerExpression;
 }
+
+/** Loader for the player: every question that carries its Class 6 source goes through `fromContent`, so the
+ *  visual, multiple-choice options and number-line point reach the card. Others pass through unchanged. */
+export function toPracticeQuestions(questions: Question[]): PracticeQuestion[] {
+  return questions.map((q) => (q.content ? { ...fromContent(q.content, { title: q.skillTitle, code: q.skillCode }), maxAttempts: q.maxAttempts } : q));
+}

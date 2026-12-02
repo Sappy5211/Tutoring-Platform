@@ -1,433 +1,84 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chapter 7 - Fractions | VIDYA</title>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap');
-
-    :root {
-      --bg: #f9f9fc;
-      --surface: #ffffff;
-      --surface-subtle: #f2f4f6;
-      --ink: #14171a;
-      --ink-muted: #4b5563;
-      --border: #e2e5ea;
-      --accent: #1f6f5c;
-      --accent-soft: #e6f2ef;
-      --accent-ink: #155243;
-      --svg-track: #eceef0;
-      --svg-stroke: #14171a;
-      --svg-muted: #6b7280;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        --bg: #111315;
-        --surface: #181b1e;
-        --surface-subtle: #202428;
-        --ink: #f1f3f5;
-        --ink-muted: #a1aab3;
-        --border: #2c3137;
-        --accent: #389e85;
-        --accent-soft: #16302a;
-        --accent-ink: #8cd6c3;
-        --svg-track: #262b30;
-        --svg-stroke: #e5e7eb;
-        --svg-muted: #9ca3af;
-      }
-    }
-
-    html[data-theme="dark"] {
-      --bg: #111315;
-      --surface: #181b1e;
-      --surface-subtle: #202428;
-      --ink: #f1f3f5;
-      --ink-muted: #a1aab3;
-      --border: #2c3137;
-      --accent: #389e85;
-      --accent-soft: #16302a;
-      --accent-ink: #8cd6c3;
-      --svg-track: #262b30;
-      --svg-stroke: #e5e7eb;
-      --svg-muted: #9ca3af;
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      padding: 24px 16px 48px;
-      background-color: var(--bg);
-      color: var(--ink);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      font-size: 16px;
-      line-height: 1.65;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .lesson-container {
-      max-width: 720px;
-      margin: 0 auto;
-    }
-
-    .lesson-header {
-      margin-bottom: 28px;
-    }
-
-    .chapter-label {
-      display: inline-block;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--accent-ink);
-      background-color: var(--accent-soft);
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-    }
-
-    h1 {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: clamp(28px, 5vw, 36px);
-      font-weight: 700;
-      line-height: 1.2;
-      margin: 0 0 10px;
-      letter-spacing: -0.02em;
-    }
-
-    .in-this-lesson {
-      margin: 0;
-      color: var(--ink-muted);
-      font-size: 15px;
-    }
-
-    .section-block {
-      margin-bottom: 28px;
-    }
-
-    h2 {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 20px;
-      font-weight: 700;
-      line-height: 1.3;
-      margin: 0 0 10px;
-      letter-spacing: -0.01em;
-    }
-
-    p {
-      margin: 0 0 12px;
-    }
-
-    p:last-child {
-      margin-bottom: 0;
-    }
-
-    .card {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 20px;
-    }
-
-    .visual-card {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 16px;
-      margin: 16px 0 24px;
-    }
-
-    .visual-caption {
-      font-size: 13px;
-      color: var(--ink-muted);
-      margin: 0 0 12px;
-      font-weight: 500;
-    }
-
-    svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      overflow: visible;
-    }
-
-    .worked-example {
-      border-left: 3px solid var(--accent);
-    }
-
-    .worked-label {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin: 0 0 6px;
-    }
-
-    .worked-title {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 18px;
-      font-weight: 700;
-      margin: 0 0 12px;
-    }
-
-    .steps-list {
-      margin: 0 0 14px;
-      padding-left: 20px;
-    }
-
-    .steps-list li {
-      margin-bottom: 8px;
-    }
-
-    .steps-list li:last-child {
-      margin-bottom: 0;
-    }
-
-    .answer-box {
-      background-color: var(--accent-soft);
-      color: var(--accent-ink);
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-weight: 600;
-      font-size: 15px;
-    }
-
-    .key-points-list {
-      margin: 0;
-      padding-left: 20px;
-    }
-
-    .key-points-list li {
-      margin-bottom: 8px;
-    }
-
-    .key-points-list li:last-child {
-      margin-bottom: 0;
-    }
-
-    details.check-yourself {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 20px;
-    }
-
-    details.check-yourself summary {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-weight: 600;
-      font-size: 16px;
-      cursor: pointer;
-      list-style: none;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    details.check-yourself summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .summary-toggle {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--accent);
-      flex-shrink: 0;
-    }
-
-    details.check-yourself[open] .summary-toggle {
-      display: none;
-    }
-
-    .check-answer {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      font-weight: 600;
-      color: var(--accent-ink);
-    }
-
-    @media (min-width: 600px) {
-      body {
-        padding: 40px 24px 64px;
-      }
-      .card, .visual-card, details.check-yourself {
-        padding: 24px;
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fractions | VIDYA Class 6 Maths</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbfbfa;--surface:#fff;--surface-subtle:#f4f4f2;--ink:#191b1a;--ink-muted:#4f5754;--border:#e8e8e5;--border-strong:#cfd2ce;--accent:#1f6f5c;--accent-soft:#e6f2ee;--accent-ink:#185545;--accent-mid:#6fa898;--on-accent:#fff;--careful:#fdf4e3;--careful-ink:#6f4f0c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111413;--surface:#181c1b;--surface-subtle:#202624;--ink:#eef1f0;--ink-muted:#a9b3b0;--border:#2c3331;--border-strong:#47504d;--accent:#3ea88e;--accent-soft:#172e28;--accent-ink:#8cd8c5;--accent-mid:#2b6f5e;--on-accent:#0b1210;--careful:#2b2414;--careful-ink:#e7c987}}
+html[data-theme="dark"]{--bg:#111413;--surface:#181c1b;--surface-subtle:#202624;--ink:#eef1f0;--ink-muted:#a9b3b0;--border:#2c3331;--border-strong:#47504d;--accent:#3ea88e;--accent-soft:#172e28;--accent-ink:#8cd8c5;--accent-mid:#2b6f5e;--on-accent:#0b1210;--careful:#2b2414;--careful-ink:#e7c987}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;padding:24px 16px 56px;background:var(--bg);color:var(--ink);font:16px/1.65 'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:680px;margin:0 auto}
+h1,h2,.label,.ex-label,.ex-title,summary{font-family:'Plus Jakarta Sans','Inter',system-ui,sans-serif}
+.label{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent-soft);padding:4px 10px;border-radius:999px;margin-bottom:12px}
+h1{font-size:clamp(28px,6vw,36px);line-height:1.2;margin:0 0 10px;letter-spacing:-.02em}
+.learn{margin:0 0 28px;color:var(--ink-muted);font-size:16px}
+h2{font-size:21px;line-height:1.3;margin:32px 0 10px;letter-spacing:-.01em}
+p{margin:0 0 14px}
+strong{font-weight:700}
+math{math-style:normal;font-size:1.22em;font-family:'STIX Two Math','Cambria Math','Latin Modern Math',serif;padding:0 .12em}
+mfrac{padding:0 .08em}
+math mfrac>*{font-size:1em}
+.vis{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 12px 10px;margin:6px 0 18px}
+.vis svg{display:block;width:100%;max-width:480px;height:auto;margin:0 auto;overflow:visible}
+.vis figcaption,.cap{font-size:14px;color:var(--ink-muted);margin:10px 4px 0;text-align:center}
+figure{margin:0}
+ol,ul{margin:0 0 14px;padding-left:22px}li{margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:middle}th{font-size:13px;color:var(--ink-muted);font-weight:600}td.num,th.num{text-align:right;white-space:nowrap}td:first-child{width:50%}
+.rawbox{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:10px 14px;margin:6px 0 18px;overflow-x:auto}
+.seq{margin:0 0 14px;display:grid;gap:8px}.seq>div{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px}
+.seq dt{font-weight:600;font-size:15px}.seq dd{margin:2px 0 0;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}.terms{font-size:16px;font-variant-numeric:tabular-nums}.rule{font-size:14px;color:var(--ink-muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:6px 0 18px}.tile{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:8px 6px 12px;text-align:center}.tile svg{width:100%;max-width:130px;height:auto;margin:0 auto;display:block}.tile b{display:block;font-size:15px}.tile span{display:block;font-size:14px;color:var(--ink-muted)}
+.chain{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:4px;padding:6px 0}.chip{font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;background:var(--surface-subtle);border:1px solid var(--border-strong);border-radius:10px;padding:7px 8px}.chip.hit{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}.arr{color:var(--ink-muted);font-size:16px}
+.ngrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:400px;margin:0 auto}.ngrid span{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:10px;background:var(--surface-subtle);border:1px solid var(--border);font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}.ngrid .p{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+.tally{width:100%;max-width:168px;height:auto}
+.tsteps{list-style:none;padding:0;margin:0;display:grid;gap:10px}.tstep{background:var(--surface-subtle);border-radius:12px;padding:12px 14px;margin:0}.tokens{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}.tk{display:inline-flex;width:32px;height:32px;border-radius:50%;align-items:center;justify-content:center;font-weight:700;font-size:18px;border:2px solid var(--accent);color:var(--accent-ink);background:var(--surface)}.tk.neg{border-color:var(--ink-muted);color:var(--ink)}.zp{display:inline-flex;gap:4px;padding:4px;border:2px dashed var(--border-strong);border-radius:24px}.tnote{margin:8px 0 0;font-weight:600;color:var(--accent-ink)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 20px;margin:28px 0 16px}
+.card h2{margin:0 0 10px;font-size:19px}
+.example{border-left:4px solid var(--accent)}
+.ex-label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);margin:0 0 6px}
+.ex-title{font-size:18px;font-weight:700;margin:0 0 12px;line-height:1.35}
+.answer{background:var(--accent-soft);color:var(--accent-ink);border-radius:10px;padding:10px 14px;font-weight:600;margin:14px 0 0}
+.careful{background:var(--careful);color:var(--careful-ink);border-radius:10px;padding:10px 14px;margin:14px 0 0;font-size:15px}
+details{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 20px}
+summary{font-weight:600;font-size:16px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}summary::-webkit-details-marker{display:none}
+.tog{font-size:14px;color:var(--accent);font-weight:600;white-space:nowrap;border:1px solid var(--accent);border-radius:999px;padding:4px 12px}
+details[open] .tog{display:none}.ans{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--border);font-weight:600;color:var(--accent-ink)}
+summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:8px}
+@media (min-width:600px){body{padding:40px 24px 72px}.vis{padding:18px 20px 14px}}
+@media (prefers-reduced-motion:no-preference){details[open] .ans{animation:fade .2s ease-out}@keyframes fade{from{opacity:0}to{opacity:1}}}
+</style>
 </head>
 <body>
-  <main class="lesson-container">
-    <header class="lesson-header">
-      <span class="chapter-label">Chapter 7 - Fractions</span>
-      <h1>Fractions</h1>
-      <p class="in-this-lesson">In this lesson: parts of a whole, mixed numbers, equivalent fractions, comparing, and adding.</p>
-    </header>
-
-    <section class="section-block">
-      <h2>Parts of a whole</h2>
-      <p>Sharing 5 equal loaves among 4 people gives each 5/4 of a loaf. In a/b the denominator b says how many equal parts make one whole, and the numerator a counts how many of those parts we have: 7/9 is seven copies of 1/9.</p>
-      <p>The bigger the denominator, the smaller each part. A fraction below 1 has a smaller than b; equal to 1 when a = b; above 1 when a is more than b.</p>
-    </section>
-
-    <section class="section-block">
-      <h2>Mixed numbers</h2>
-      <p>23/7 = 3 and 2/7 (23 = 7 x 3 + 2); and 4 and 3/8 = (8 x 4 + 3)/8 = 35/8.</p>
-
-      <div class="visual-card">
-        <p class="visual-caption">Number line from 0 to 2 divided into sixths</p>
-        <svg viewBox="0 0 640 96" role="img" aria-label="Number line from 0 to 2 divided into sixths with 11/6 marked and 6/6 = 1 labelled">
-          <title>Number line from 0 to 2 divided into sixths</title>
-          <line x1="40" y1="48" x2="600" y2="48" stroke="var(--svg-stroke)" stroke-width="2" />
-          <!-- 12 intervals of 46.666px from x=40 to x=600 -->
-          <!-- 0 -->
-          <line x1="40" y1="36" x2="40" y2="60" stroke="var(--svg-stroke)" stroke-width="2" />
-          <text x="40" y="78" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">0</text>
-          <!-- 1/6 to 5/6 -->
-          <line x1="86.7" y1="41" x2="86.7" y2="55" stroke="var(--svg-muted)" stroke-width="1.5" />
-          <line x1="133.3" y1="41" x2="133.3" y2="55" stroke="var(--svg-muted)" stroke-width="1.5" />
-          <line x1="180" y1="41" x2="180" y2="55" stroke="var(--svg-muted)" stroke-width="1.5" />
-          <line x1="226.7" y1="41" x2="226.7" y2="55" stroke="var(--svg-muted)" stroke-width="1.5" />
-          <line x1="273.3" y1="41" x2="273.3" y2="55" stroke="var(--svg-muted)" stroke-width="1.5" />
-          <!-- 6/6 = 1 -->
-          <line x1="320" y1="36" x2="320" y2="60" stroke="var(--svg-stroke)" stroke-width="2" />
-          <text x="320" y="78" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">6/6 = 1</text>
-          <!-- 7/6 to 10/6 -->
-          <line x1="366.7" y1="41" x2="366.7" y2="55" stroke="var(--svg-muted)" stroke-width="1.5" />
-          <line x1="413.3" y1="41" x2="413.3" y2="55" stroke="var(--svg-muted)" stroke-width="1.5" />
-          <line x1="460" y1="41" x2="460" y2="55" stroke="var(--svg-muted)" stroke-width="1.5" />
-          <line x1="506.7" y1="41" x2="506.7" y2="55" stroke="var(--svg-muted)" stroke-width="1.5" />
-          <!-- 11/6 marked -->
-          <line x1="553.3" y1="41" x2="553.3" y2="55" stroke="var(--accent)" stroke-width="2" />
-          <circle cx="553.3" cy="48" r="6" fill="var(--accent)" />
-          <text x="553.3" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="var(--accent)">11/6</text>
-          <!-- 2 -->
-          <line x1="600" y1="36" x2="600" y2="60" stroke="var(--svg-stroke)" stroke-width="2" />
-          <text x="600" y="78" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">2</text>
-        </svg>
-      </div>
-    </section>
-
-    <section class="section-block">
-      <h2>Equivalent fractions</h2>
-      <p>Multiply or divide top and bottom by the same number: 5/7 = 15/21; 3/4 = 6/8. Simplest form divides by the highest common factor: 42/56 divide by 14 gives 3/4. Check equality by cross products: 8/12 = 14/21 because 8 x 21 = 168 = 12 x 14.</p>
-
-      <div class="visual-card">
-        <p class="visual-caption">Fraction wall: 3/4 and 6/8 shaded the same length</p>
-        <svg viewBox="0 0 640 168" role="img" aria-label="Fraction wall of aligned strips showing 1 whole, halves, quarters, and eighths with 3/4 and 6/8 shaded the same length">
-          <title>Fraction wall showing 3/4 equals 6/8</title>
-          <!-- Row 1: 1 whole -->
-          <rect x="64" y="8" width="560" height="30" rx="4" fill="var(--svg-track)" stroke="var(--svg-stroke)" stroke-width="1.2" />
-          <text x="344" y="28" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">1 whole</text>
-          <text x="54" y="28" text-anchor="end" font-size="12" fill="var(--svg-muted)">1</text>
-
-          <!-- Row 2: Halves -->
-          <rect x="64" y="48" width="280" height="30" rx="4" fill="var(--svg-track)" stroke="var(--svg-stroke)" stroke-width="1.2" />
-          <rect x="344" y="48" width="280" height="30" rx="4" fill="var(--svg-track)" stroke="var(--svg-stroke)" stroke-width="1.2" />
-          <text x="204" y="68" text-anchor="middle" font-size="12" fill="var(--ink)">1/2</text>
-          <text x="484" y="68" text-anchor="middle" font-size="12" fill="var(--ink)">1/2</text>
-          <text x="54" y="68" text-anchor="end" font-size="12" fill="var(--svg-muted)">1/2</text>
-
-          <!-- Row 3: Quarters (3/4 shaded) -->
-          <rect x="64" y="88" width="140" height="30" fill="var(--accent)" stroke="var(--svg-stroke)" stroke-width="1.2" />
-          <rect x="204" y="88" width="140" height="30" fill="var(--accent)" stroke="var(--svg-stroke)" stroke-width="1.2" />
-          <rect x="344" y="88" width="140" height="30" fill="var(--accent)" stroke="var(--svg-stroke)" stroke-width="1.2" />
-          <rect x="484" y="88" width="140" height="30" fill="var(--svg-track)" stroke="var(--svg-stroke)" stroke-width="1.2" />
-          <text x="54" y="108" text-anchor="end" font-size="12" font-weight="600" fill="var(--accent)">3/4</text>
-
-          <!-- Row 4: Eighths (6/8 shaded) -->
-          <rect x="64" y="128" width="70" height="30" fill="var(--accent)" stroke="var(--svg-stroke)" stroke-width="1.2" />
-          <rect x="134" y="128" width="70" height="30" fill="var(--accent)" stroke="var(--svg-stroke)" stroke-width="1.2" />
-          <rect x="204" y="128" width="70" height="30" fill="var(--accent)" stroke="var(--svg-stroke)" stroke-width="1.2" />
-          <rect x="274" y="128" width="70" height="30" fill="var(--accent)" stroke="var(--svg-stroke)" stroke-width="1.2" />
-          <rect x="344" y="128" width="70" height="30" fill="var(--accent)" stroke="var(--svg-stroke)" stroke-width="1.2" />
-          <rect x="414" y="128" width="70" height="30" fill="var(--accent)" stroke="var(--svg-stroke)" stroke-width="1.2" />
-          <rect x="484" y="128" width="70" height="30" fill="var(--svg-track)" stroke="var(--svg-stroke)" stroke-width="1.2" />
-          <rect x="554" y="128" width="70" height="30" fill="var(--svg-track)" stroke="var(--svg-stroke)" stroke-width="1.2" />
-          <text x="54" y="148" text-anchor="end" font-size="12" font-weight="600" fill="var(--accent)">6/8</text>
-        </svg>
-      </div>
-    </section>
-
-    <section class="section-block">
-      <h2>Comparing and adding</h2>
-      <p>Comparing: same denominator compare numerators; otherwise use a common denominator: 5/8 and 7/12 become 15/24 and 14/24, so 5/8 is greater.</p>
-      <p>Adding and subtracting: first make the unit the same: 1/3 + 1/4 = 4/12 + 3/12 = 7/12.</p>
-
-      <div class="visual-card">
-        <p class="visual-caption">Two aligned bars comparing 5/8 and 7/12</p>
-        <svg viewBox="0 0 640 96" role="img" aria-label="Two aligned bars comparing 5/8 and 7/12">
-          <title>Aligned bars for 5/8 and 7/12</title>
-          <!-- 5/8 bar: total width 528 (66px per 1/8) -->
-          <text x="56" y="30" text-anchor="end" font-size="13" font-weight="600" fill="var(--accent)">5/8</text>
-          <rect x="68" y="10" width="330" height="28" fill="var(--accent)" stroke="var(--svg-stroke)" stroke-width="1.2" />
-          <rect x="398" y="10" width="198" height="28" fill="var(--svg-track)" stroke="var(--svg-stroke)" stroke-width="1.2" />
-          <!-- 8ths dividers -->
-          <line x1="134" y1="10" x2="134" y2="38" stroke="var(--svg-stroke)" stroke-width="1" />
-          <line x1="200" y1="10" x2="200" y2="38" stroke="var(--svg-stroke)" stroke-width="1" />
-          <line x1="266" y1="10" x2="266" y2="38" stroke="var(--svg-stroke)" stroke-width="1" />
-          <line x1="332" y1="10" x2="332" y2="38" stroke="var(--svg-stroke)" stroke-width="1" />
-          <line x1="464" y1="10" x2="464" y2="38" stroke="var(--svg-stroke)" stroke-width="1" />
-          <line x1="530" y1="10" x2="530" y2="38" stroke="var(--svg-stroke)" stroke-width="1" />
-
-          <!-- 7/12 bar: total width 528 (44px per 1/12) -->
-          <text x="56" y="74" text-anchor="end" font-size="13" font-weight="600" fill="var(--ink)">7/12</text>
-          <rect x="68" y="54" width="308" height="28" fill="var(--accent)" fill-opacity="0.7" stroke="var(--svg-stroke)" stroke-width="1.2" />
-          <rect x="376" y="54" width="220" height="28" fill="var(--svg-track)" stroke="var(--svg-stroke)" stroke-width="1.2" />
-          <!-- 12ths dividers -->
-          <line x1="112" y1="54" x2="112" y2="82" stroke="var(--svg-stroke)" stroke-width="1" />
-          <line x1="156" y1="54" x2="156" y2="82" stroke="var(--svg-stroke)" stroke-width="1" />
-          <line x1="200" y1="54" x2="200" y2="82" stroke="var(--svg-stroke)" stroke-width="1" />
-          <line x1="244" y1="54" x2="244" y2="82" stroke="var(--svg-stroke)" stroke-width="1" />
-          <line x1="288" y1="54" x2="288" y2="82" stroke="var(--svg-stroke)" stroke-width="1" />
-          <line x1="332" y1="54" x2="332" y2="82" stroke="var(--svg-stroke)" stroke-width="1" />
-          <line x1="420" y1="54" x2="420" y2="82" stroke="var(--svg-stroke)" stroke-width="1" />
-          <line x1="464" y1="54" x2="464" y2="82" stroke="var(--svg-stroke)" stroke-width="1" />
-          <line x1="508" y1="54" x2="508" y2="82" stroke="var(--svg-stroke)" stroke-width="1" />
-          <line x1="552" y1="54" x2="552" y2="82" stroke="var(--svg-stroke)" stroke-width="1" />
-        </svg>
-      </div>
-    </section>
-
-    <article class="card worked-example">
-      <p class="worked-label">Worked example</p>
-      <h2 class="worked-title">Add 1/3 + 1/4</h2>
-      <ol class="steps-list">
-        <li>The denominators are 3 and 4, a common denominator is 12.</li>
-        <li>1/3 = 4/12 and 1/4 = 3/12.</li>
-        <li>Add the numerators: 4 + 3 = 7.</li>
-      </ol>
-      <div class="answer-box">Answer: 7/12</div>
-    </article>
-
-    <section class="card">
-      <h2>Key points</h2>
-      <ul class="key-points-list">
-        <li>Compare fractions only of the same whole.</li>
-        <li>Adding the same number to the top and bottom changes the fraction.</li>
-      </ul>
-    </section>
-
-    <details class="check-yourself">
-      <summary>
-        <span>Check yourself: "Write 23/7 as a mixed number."</span>
-        <span class="summary-toggle">Show answer</span>
-      </summary>
-      <div class="check-answer">Answer: 3 and 2/7.</div>
-    </details>
-  </main>
+<main>
+<header>
+<span class="label">Class 6 · Chapter 7</span>
+<h1>Fractions</h1>
+<p class="learn"><strong>In this lesson</strong> you will share things equally, write and compare fractions, and add them.</p>
+</header>
+<h2>Parts of a whole</h2><p>Share 5 equal loaves among 4 people. Each person gets <math><mfrac><mn>5</mn><mn>4</mn></mfrac></math> of a loaf.</p><p>In a fraction, the <strong>denominator</strong> (bottom number) tells how many equal parts make one whole. The <strong>numerator</strong> (top number) counts how many parts you have.</p><p>So <math><mfrac><mn>7</mn><mn>9</mn></mfrac></math> means seven parts, each one <math><mfrac><mn>1</mn><mn>9</mn></mfrac></math>. A <strong>unit fraction</strong> has 1 on top.</p><p>The bigger the denominator, the smaller each part.</p><p>A fraction is less than 1 when the numerator is smaller than the denominator. It equals 1 when they are the same. It is more than 1 when the numerator is bigger.</p><h2>Fractions on a number line</h2><p>To mark <math><mfrac><mn>11</mn><mn>6</mn></mfrac></math>, split each whole into 6 equal steps. Count 11 steps from 0. You pass 1 at <math><mfrac><mn>6</mn><mn>6</mn></mfrac></math> and take 5 more steps.</p><figure class="vis"><svg viewBox="0 0 340 118" role="img" aria-label="Number line from 0 to 2 divided into sixths. The point 11 over 6 is marked just before 2."><title>Number line from 0 to 2 divided into sixths. The point 11 over 6 is marked just before 2.</title><line x1="16" y1="76" x2="322" y2="76" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/><line x1="24" y1="68" x2="24" y2="84" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/><text x="24" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">0</text><line x1="48.166666666666664" y1="72" x2="48.166666666666664" y2="80" stroke="var(--ink-muted)" stroke-width="1.5" stroke-linecap="round"/><line x1="72.33333333333333" y1="72" x2="72.33333333333333" y2="80" stroke="var(--ink-muted)" stroke-width="1.5" stroke-linecap="round"/><line x1="96.5" y1="72" x2="96.5" y2="80" stroke="var(--ink-muted)" stroke-width="1.5" stroke-linecap="round"/><line x1="120.66666666666666" y1="72" x2="120.66666666666666" y2="80" stroke="var(--ink-muted)" stroke-width="1.5" stroke-linecap="round"/><line x1="144.83333333333331" y1="72" x2="144.83333333333331" y2="80" stroke="var(--ink-muted)" stroke-width="1.5" stroke-linecap="round"/><line x1="168.99999999999997" y1="68" x2="168.99999999999997" y2="84" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/><text x="168.99999999999997" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">1</text><line x1="193.16666666666666" y1="72" x2="193.16666666666666" y2="80" stroke="var(--ink-muted)" stroke-width="1.5" stroke-linecap="round"/><line x1="217.33333333333331" y1="72" x2="217.33333333333331" y2="80" stroke="var(--ink-muted)" stroke-width="1.5" stroke-linecap="round"/><line x1="241.5" y1="72" x2="241.5" y2="80" stroke="var(--ink-muted)" stroke-width="1.5" stroke-linecap="round"/><line x1="265.6666666666667" y1="72" x2="265.6666666666667" y2="80" stroke="var(--ink-muted)" stroke-width="1.5" stroke-linecap="round"/><line x1="289.83333333333337" y1="72" x2="289.83333333333337" y2="80" stroke="var(--ink-muted)" stroke-width="1.5" stroke-linecap="round"/><line x1="314" y1="68" x2="314" y2="84" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/><text x="314" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">2</text><circle cx="289.8333333333333" cy="76" r="7" fill="var(--accent)" stroke="none" stroke-width="2"/><text x="289.8333333333333" y="37" text-anchor="middle" font-size="15" font-weight="700" fill="var(--accent)">11</text><line x1="275.6333333333333" y1="40" x2="304.0333333333333" y2="40" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round"/><text x="289.8333333333333" y="54" text-anchor="middle" font-size="15" font-weight="700" fill="var(--accent)">6</text></svg><figcaption>Marked on the line: <math><mfrac><mn>11</mn><mn>6</mn></mfrac></math>, which is the same as <math><mn>1</mn><mfrac><mn>5</mn><mn>6</mn></mfrac></math>.</figcaption></figure><h2>Mixed numbers</h2><p>A <strong>mixed number</strong> has a whole part and a fraction part. <math><mn>3</mn><mfrac><mn>2</mn><mn>7</mn></mfrac></math> means 3 + <math><mfrac><mn>2</mn><mn>7</mn></mfrac></math>.</p><p>To change <math><mfrac><mn>23</mn><mn>7</mn></mfrac></math> to a mixed number, divide 23 by 7. You get 3 with remainder 2. So <math><mfrac><mn>23</mn><mn>7</mn></mfrac></math> = <math><mn>3</mn><mfrac><mn>2</mn><mn>7</mn></mfrac></math>.</p><p>To go back, multiply the whole by the denominator and add the numerator. <math><mn>4</mn><mfrac><mn>3</mn><mn>8</mn></mfrac></math> = (8 × 4 + 3) ÷ 8 = <math><mfrac><mn>35</mn><mn>8</mn></mfrac></math>.</p><h2>Equivalent fractions</h2><p><strong>Equivalent fractions</strong> name the same amount. Multiply the top and bottom by the same number. <math><mfrac><mn>5</mn><mn>7</mn></mfrac></math> = <math><mfrac><mn>15</mn><mn>21</mn></mfrac></math>, and <math><mfrac><mn>3</mn><mn>4</mn></mfrac></math> = <math><mfrac><mn>6</mn><mn>8</mn></mfrac></math>.</p><figure class="vis"><svg viewBox="0 0 340 150" role="img" aria-label="Three bars of the same length. One whole. Three quarters shaded. Six eighths shaded to exactly the same point."><title>Three bars of the same length. One whole. Three quarters shaded. Six eighths shaded to exactly the same point.</title><text x="8" y="24" text-anchor="start" font-size="16" font-weight="700" fill="var(--ink)">1</text><rect x="62" y="8" width="268" height="26" rx="0" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="1.5"/><text x="30" y="75" text-anchor="middle" font-size="15" font-weight="500" fill="var(--ink)">3</text><line x1="20.9" y1="78" x2="39.1" y2="78" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/><text x="30" y="92" text-anchor="middle" font-size="15" font-weight="500" fill="var(--ink)">4</text><rect x="62" y="56" width="67" height="26" rx="0" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.5"/><rect x="129" y="56" width="67" height="26" rx="0" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.5"/><rect x="196" y="56" width="67" height="26" rx="0" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.5"/><rect x="263" y="56" width="67" height="26" rx="0" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/><text x="30" y="125" text-anchor="middle" font-size="15" font-weight="500" fill="var(--ink)">6</text><line x1="20.9" y1="128" x2="39.1" y2="128" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/><text x="30" y="142" text-anchor="middle" font-size="15" font-weight="500" fill="var(--ink)">8</text><rect x="62" y="106" width="33.5" height="26" rx="0" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.5"/><rect x="95.5" y="106" width="33.5" height="26" rx="0" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.5"/><rect x="129" y="106" width="33.5" height="26" rx="0" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.5"/><rect x="162.5" y="106" width="33.5" height="26" rx="0" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.5"/><rect x="196" y="106" width="33.5" height="26" rx="0" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.5"/><rect x="229.5" y="106" width="33.5" height="26" rx="0" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.5"/><rect x="263" y="106" width="33.5" height="26" rx="0" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/><rect x="296.5" y="106" width="33.5" height="26" rx="0" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/><line x1="263" y1="40" x2="263" y2="140" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 4" stroke-linecap="round"/></svg><figcaption><math><mfrac><mn>3</mn><mn>4</mn></mfrac></math> and <math><mfrac><mn>6</mn><mn>8</mn></mfrac></math> shade the same length.</figcaption></figure><p>To write a fraction in <strong>simplest form</strong>, divide the top and bottom by their highest common factor. For <math><mfrac><mn>42</mn><mn>56</mn></mfrac></math>, divide both by 14 to get <math><mfrac><mn>3</mn><mn>4</mn></mfrac></math>.</p><p>You can check equivalence by cross-multiplying. <math><mfrac><mn>8</mn><mn>12</mn></mfrac></math> = <math><mfrac><mn>14</mn><mn>21</mn></mfrac></math> because 8 × 21 = 168 and 12 × 14 = 168.</p><h2>Comparing and adding</h2><p>With the same denominator, compare the numerators.</p><p>With different denominators, first write both with the same denominator. For <math><mfrac><mn>5</mn><mn>8</mn></mfrac></math> and <math><mfrac><mn>7</mn><mn>12</mn></mfrac></math>, use 24. They become <math><mfrac><mn>15</mn><mn>24</mn></mfrac></math> and <math><mfrac><mn>14</mn><mn>24</mn></mfrac></math>. So <math><mfrac><mn>5</mn><mn>8</mn></mfrac></math> is greater.</p><figure class="vis"><svg viewBox="0 0 340 120" role="img" aria-label="Two bars of the same length. Five eighths is shaded slightly further than seven twelfths."><title>Two bars of the same length. Five eighths is shaded slightly further than seven twelfths.</title><text x="30" y="39" text-anchor="middle" font-size="15" font-weight="500" fill="var(--ink)">5</text><line x1="20.9" y1="42" x2="39.1" y2="42" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/><text x="30" y="56" text-anchor="middle" font-size="15" font-weight="500" fill="var(--ink)">8</text><rect x="62" y="20" width="33.5" height="26" rx="0" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.5"/><rect x="95.5" y="20" width="33.5" height="26" rx="0" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.5"/><rect x="129" y="20" width="33.5" height="26" rx="0" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.5"/><rect x="162.5" y="20" width="33.5" height="26" rx="0" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.5"/><rect x="196" y="20" width="33.5" height="26" rx="0" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.5"/><rect x="229.5" y="20" width="33.5" height="26" rx="0" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/><rect x="263" y="20" width="33.5" height="26" rx="0" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/><rect x="296.5" y="20" width="33.5" height="26" rx="0" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/><text x="30" y="97" text-anchor="middle" font-size="15" font-weight="500" fill="var(--ink)">7</text><line x1="15.799999999999999" y1="100" x2="44.2" y2="100" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/><text x="30" y="114" text-anchor="middle" font-size="15" font-weight="500" fill="var(--ink)">12</text><rect x="62" y="78" width="22.333333333333332" height="26" rx="0" fill="var(--accent-mid)" stroke="var(--ink)" stroke-width="1.5"/><rect x="84.33333333333333" y="78" width="22.333333333333332" height="26" rx="0" fill="var(--accent-mid)" stroke="var(--ink)" stroke-width="1.5"/><rect x="106.66666666666666" y="78" width="22.333333333333332" height="26" rx="0" fill="var(--accent-mid)" stroke="var(--ink)" stroke-width="1.5"/><rect x="129" y="78" width="22.333333333333332" height="26" rx="0" fill="var(--accent-mid)" stroke="var(--ink)" stroke-width="1.5"/><rect x="151.33333333333331" y="78" width="22.333333333333332" height="26" rx="0" fill="var(--accent-mid)" stroke="var(--ink)" stroke-width="1.5"/><rect x="173.66666666666669" y="78" width="22.333333333333332" height="26" rx="0" fill="var(--accent-mid)" stroke="var(--ink)" stroke-width="1.5"/><rect x="196" y="78" width="22.333333333333332" height="26" rx="0" fill="var(--accent-mid)" stroke="var(--ink)" stroke-width="1.5"/><rect x="218.33333333333334" y="78" width="22.333333333333332" height="26" rx="0" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/><rect x="240.66666666666666" y="78" width="22.333333333333332" height="26" rx="0" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/><rect x="263" y="78" width="22.333333333333332" height="26" rx="0" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/><rect x="285.33333333333337" y="78" width="22.333333333333332" height="26" rx="0" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/><rect x="307.66666666666663" y="78" width="22.333333333333332" height="26" rx="0" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/></svg><figcaption><math><mfrac><mn>5</mn><mn>8</mn></mfrac></math> and <math><mfrac><mn>7</mn><mn>12</mn></mfrac></math> on bars of equal length.</figcaption></figure><p>To add fractions, make the denominators the same. Then add the numerators. The Indian mathematician Brahmagupta described this common-denominator method.</p>
+<section class="card example" aria-labelledby="ex">
+<p class="ex-label" id="ex">Worked example</p>
+<p class="ex-title">Add <math><mfrac><mn>1</mn><mn>3</mn></mfrac></math> + <math><mfrac><mn>1</mn><mn>4</mn></mfrac></math></p>
+<ol><li>A common denominator for 3 and 4 is 12.</li><li><math><mfrac><mn>1</mn><mn>3</mn></mfrac></math> = <math><mfrac><mn>4</mn><mn>12</mn></mfrac></math> and <math><mfrac><mn>1</mn><mn>4</mn></mfrac></math> = <math><mfrac><mn>3</mn><mn>12</mn></mfrac></math>.</li><li>Add the numerators: 4 + 3 = 7. The denominator stays 12.</li></ol>
+<p class="answer"><math><mfrac><mn>1</mn><mn>3</mn></mfrac></math> + <math><mfrac><mn>1</mn><mn>4</mn></mfrac></math> = <math><mfrac><mn>7</mn><mn>12</mn></mfrac></math>.</p>
+</section>
+<section class="card" aria-labelledby="kp">
+<h2 id="kp">Key points</h2>
+<ul><li>Multiplying the top and bottom by the same number keeps the fraction equal.</li><li>To compare or add fractions, use the same denominator first.</li><li>Only compare fractions of the same whole.</li></ul>
+<p class="careful"><strong>Careful:</strong> Adding the same number to the top and bottom changes the fraction.</p>
+</section>
+<details>
+<summary><span>Check yourself: Write <math><mfrac><mn>23</mn><mn>7</mn></mfrac></math> as a mixed number.</span><span class="tog">Show answer</span></summary>
+<p class="ans"><math><mn>3</mn><mfrac><mn>2</mn><mn>7</mn></mfrac></math>, because 23 = 7 × 3 + 2.</p>
+</details>
+</main>
 <script>
-/* Follow the app theme: same-origin parent sets data-theme on <html>. */
+/* Follow the app theme: the app (same origin) sets data-theme on its <html>. */
 (function(){try{var r=document.documentElement,p=window.parent&&window.parent!==window?window.parent.document.documentElement:null;
 function s(){var t=p&&p.getAttribute("data-theme");if(t==="dark"||t==="light")r.setAttribute("data-theme",t);else r.removeAttribute("data-theme");}
 s();if(p)new MutationObserver(s).observe(p,{attributes:true,attributeFilter:["data-theme"]});}catch(e){}})();

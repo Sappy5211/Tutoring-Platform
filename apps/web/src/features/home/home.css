@@ -128,7 +128,7 @@
 .hd-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ── lists ───────────────────────────────────────────────────────────── */
-.hd-list { margin: 12px 0 0; padding: 0; list-style: none; display: grid; }
+.hd-list { margin: 12px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); }
 .hd-row {
   display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 4px; border-radius: 12px; color: inherit; text-decoration: none;
   animation: hd-slide .55s var(--hd-e-out) both; animation-delay: calc(.55s + var(--i, 0) * 45ms);

@@ -10,6 +10,7 @@ import { LearnHub } from "./features/learn/LearnHub";
 import { NotesPage } from "./features/student/StudentPages";
 import { CardsPage } from "./features/learn/CardsPage";
 import { TopicPage } from "./features/learn/TopicPage";
+import { toPracticeQuestions } from "./features/practice/content";
 import {
   PracticeComplete,
   PracticePage,
@@ -93,7 +94,7 @@ export const router = createBrowserRouter([
       {
         path: "/app/practice",
         element: <PracticePage />,
-        loader: () => services.repository.getPracticeQuestions(),
+        loader: async () => toPracticeQuestions(await services.repository.getPracticeQuestions()),
       },
       { path: "/app/practice/complete", element: <PracticeComplete /> },
       {

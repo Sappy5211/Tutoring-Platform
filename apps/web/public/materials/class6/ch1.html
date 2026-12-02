@@ -1,470 +1,84 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chapter 1 - Patterns in Mathematics | VIDYA</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #f9f9fc;
-      --surface: #ffffff;
-      --surface-subtle: #f2f4f6;
-      --ink: #181c1b;
-      --ink-muted: #525957;
-      --border: #dfe3e1;
-      --accent: #1f6f5c;
-      --accent-soft: #e8f3f0;
-      --accent-ink: #165244;
-      --radius: 16px;
-      --radius-sm: 10px;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        --bg: #111413;
-        --surface: #181c1b;
-        --surface-subtle: #202624;
-        --ink: #eef1f0;
-        --ink-muted: #a6b0ad;
-        --border: #2c3331;
-        --accent: #3ea88e;
-        --accent-soft: #172e28;
-        --accent-ink: #8cd8c5;
-      }
-    }
-
-    html[data-theme="dark"] {
-      --bg: #111413;
-      --surface: #181c1b;
-      --surface-subtle: #202624;
-      --ink: #eef1f0;
-      --ink-muted: #a6b0ad;
-      --border: #2c3331;
-      --accent: #3ea88e;
-      --accent-soft: #172e28;
-      --accent-ink: #8cd8c5;
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      padding: 24px 16px 56px;
-      background-color: var(--bg);
-      color: var(--ink);
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      font-size: 16px;
-      line-height: 1.65;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .lesson-container {
-      max-width: 720px;
-      margin: 0 auto;
-    }
-
-    .lesson-header {
-      margin-bottom: 28px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .chapter-label {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--accent-ink);
-      background-color: var(--accent-soft);
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-    }
-
-    h1, h2, h3 {
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      color: var(--ink);
-      margin-top: 0;
-      line-height: 1.25;
-      letter-spacing: -0.01em;
-    }
-
-    h1 {
-      font-size: clamp(1.625rem, 4vw, 2.125rem);
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-
-    h2 {
-      font-size: 1.2rem;
-      font-weight: 700;
-      margin-bottom: 12px;
-    }
-
-    .in-this-lesson {
-      margin: 0;
-      color: var(--ink-muted);
-      font-size: 0.975rem;
-    }
-
-    section {
-      margin-bottom: 28px;
-    }
-
-    p {
-      margin: 0 0 12px;
-    }
-
-    p:last-child {
-      margin-bottom: 0;
-    }
-
-    .card {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      margin-bottom: 24px;
-    }
-
-    .sequence-list {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      display: grid;
-      gap: 10px;
-    }
-
-    .sequence-item {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .sequence-name {
-      font-weight: 600;
-      color: var(--ink);
-      font-size: 0.95rem;
-    }
-
-    .sequence-values {
-      font-variant-numeric: tabular-nums;
-      color: var(--ink-muted);
-      font-size: 0.925rem;
-    }
-
-    .visual-card {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px 16px;
-      margin: 16px 0;
-    }
-
-    .visual-caption {
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: var(--ink-muted);
-      margin-bottom: 12px;
-    }
-
-    .visual-svg {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    .worked-example {
-      border-left: 4px solid var(--accent);
-    }
-
-    .worked-example .card-eyebrow {
-      font-size: 12px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--accent);
-      margin-bottom: 6px;
-    }
-
-    .worked-example h2 {
-      margin-bottom: 14px;
-    }
-
-    .steps {
-      margin: 0 0 16px;
-      padding-left: 20px;
-    }
-
-    .steps li {
-      margin-bottom: 8px;
-      padding-left: 4px;
-    }
-
-    .steps li:last-child {
-      margin-bottom: 0;
-    }
-
-    .answer-box {
-      background-color: var(--accent-soft);
-      color: var(--accent-ink);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
-      font-size: 0.95rem;
-      font-weight: 500;
-    }
-
-    .key-points-list {
-      margin: 0;
-      padding-left: 20px;
-    }
-
-    .key-points-list li {
-      margin-bottom: 8px;
-    }
-
-    .key-points-list li:last-child {
-      margin-bottom: 0;
-    }
-
-    .check-prompt {
-      font-weight: 500;
-      margin-bottom: 14px;
-    }
-
-    details {
-      background-color: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
-    }
-
-    summary {
-      cursor: pointer;
-      font-weight: 600;
-      color: var(--accent);
-      list-style: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    summary::-webkit-details-marker {
-      display: none;
-    }
-
-    summary::after {
-      content: "+";
-      font-size: 1.1rem;
-      font-weight: 600;
-      line-height: 1;
-    }
-
-    details[open] summary::after {
-      content: "−";
-    }
-
-    .details-answer {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-      color: var(--ink);
-      font-size: 0.95rem;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patterns in Mathematics | VIDYA Class 6 Maths</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbfbfa;--surface:#fff;--surface-subtle:#f4f4f2;--ink:#191b1a;--ink-muted:#4f5754;--border:#e8e8e5;--border-strong:#cfd2ce;--accent:#1f6f5c;--accent-soft:#e6f2ee;--accent-ink:#185545;--accent-mid:#6fa898;--on-accent:#fff;--careful:#fdf4e3;--careful-ink:#6f4f0c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111413;--surface:#181c1b;--surface-subtle:#202624;--ink:#eef1f0;--ink-muted:#a9b3b0;--border:#2c3331;--border-strong:#47504d;--accent:#3ea88e;--accent-soft:#172e28;--accent-ink:#8cd8c5;--accent-mid:#2b6f5e;--on-accent:#0b1210;--careful:#2b2414;--careful-ink:#e7c987}}
+html[data-theme="dark"]{--bg:#111413;--surface:#181c1b;--surface-subtle:#202624;--ink:#eef1f0;--ink-muted:#a9b3b0;--border:#2c3331;--border-strong:#47504d;--accent:#3ea88e;--accent-soft:#172e28;--accent-ink:#8cd8c5;--accent-mid:#2b6f5e;--on-accent:#0b1210;--careful:#2b2414;--careful-ink:#e7c987}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;padding:24px 16px 56px;background:var(--bg);color:var(--ink);font:16px/1.65 'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:680px;margin:0 auto}
+h1,h2,.label,.ex-label,.ex-title,summary{font-family:'Plus Jakarta Sans','Inter',system-ui,sans-serif}
+.label{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent-soft);padding:4px 10px;border-radius:999px;margin-bottom:12px}
+h1{font-size:clamp(28px,6vw,36px);line-height:1.2;margin:0 0 10px;letter-spacing:-.02em}
+.learn{margin:0 0 28px;color:var(--ink-muted);font-size:16px}
+h2{font-size:21px;line-height:1.3;margin:32px 0 10px;letter-spacing:-.01em}
+p{margin:0 0 14px}
+strong{font-weight:700}
+math{math-style:normal;font-size:1.22em;font-family:'STIX Two Math','Cambria Math','Latin Modern Math',serif;padding:0 .12em}
+mfrac{padding:0 .08em}
+math mfrac>*{font-size:1em}
+.vis{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 12px 10px;margin:6px 0 18px}
+.vis svg{display:block;width:100%;max-width:480px;height:auto;margin:0 auto;overflow:visible}
+.vis figcaption,.cap{font-size:14px;color:var(--ink-muted);margin:10px 4px 0;text-align:center}
+figure{margin:0}
+ol,ul{margin:0 0 14px;padding-left:22px}li{margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:middle}th{font-size:13px;color:var(--ink-muted);font-weight:600}td.num,th.num{text-align:right;white-space:nowrap}td:first-child{width:50%}
+.rawbox{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:10px 14px;margin:6px 0 18px;overflow-x:auto}
+.seq{margin:0 0 14px;display:grid;gap:8px}.seq>div{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px}
+.seq dt{font-weight:600;font-size:15px}.seq dd{margin:2px 0 0;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}.terms{font-size:16px;font-variant-numeric:tabular-nums}.rule{font-size:14px;color:var(--ink-muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:6px 0 18px}.tile{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:8px 6px 12px;text-align:center}.tile svg{width:100%;max-width:130px;height:auto;margin:0 auto;display:block}.tile b{display:block;font-size:15px}.tile span{display:block;font-size:14px;color:var(--ink-muted)}
+.chain{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:4px;padding:6px 0}.chip{font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;background:var(--surface-subtle);border:1px solid var(--border-strong);border-radius:10px;padding:7px 8px}.chip.hit{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}.arr{color:var(--ink-muted);font-size:16px}
+.ngrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:400px;margin:0 auto}.ngrid span{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:10px;background:var(--surface-subtle);border:1px solid var(--border);font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}.ngrid .p{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+.tally{width:100%;max-width:168px;height:auto}
+.tsteps{list-style:none;padding:0;margin:0;display:grid;gap:10px}.tstep{background:var(--surface-subtle);border-radius:12px;padding:12px 14px;margin:0}.tokens{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}.tk{display:inline-flex;width:32px;height:32px;border-radius:50%;align-items:center;justify-content:center;font-weight:700;font-size:18px;border:2px solid var(--accent);color:var(--accent-ink);background:var(--surface)}.tk.neg{border-color:var(--ink-muted);color:var(--ink)}.zp{display:inline-flex;gap:4px;padding:4px;border:2px dashed var(--border-strong);border-radius:24px}.tnote{margin:8px 0 0;font-weight:600;color:var(--accent-ink)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 20px;margin:28px 0 16px}
+.card h2{margin:0 0 10px;font-size:19px}
+.example{border-left:4px solid var(--accent)}
+.ex-label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);margin:0 0 6px}
+.ex-title{font-size:18px;font-weight:700;margin:0 0 12px;line-height:1.35}
+.answer{background:var(--accent-soft);color:var(--accent-ink);border-radius:10px;padding:10px 14px;font-weight:600;margin:14px 0 0}
+.careful{background:var(--careful);color:var(--careful-ink);border-radius:10px;padding:10px 14px;margin:14px 0 0;font-size:15px}
+details{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 20px}
+summary{font-weight:600;font-size:16px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}summary::-webkit-details-marker{display:none}
+.tog{font-size:14px;color:var(--accent);font-weight:600;white-space:nowrap;border:1px solid var(--accent);border-radius:999px;padding:4px 12px}
+details[open] .tog{display:none}.ans{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--border);font-weight:600;color:var(--accent-ink)}
+summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:8px}
+@media (min-width:600px){body{padding:40px 24px 72px}.vis{padding:18px 20px 14px}}
+@media (prefers-reduced-motion:no-preference){details[open] .ans{animation:fade .2s ease-out}@keyframes fade{from{opacity:0}to{opacity:1}}}
+</style>
 </head>
 <body>
-  <main class="lesson-container">
-    <header class="lesson-header">
-      <span class="chapter-label">Chapter 1 - Patterns in Mathematics (NCERT Ganita Prakash)</span>
-      <h1>Patterns in Mathematics</h1>
-      <p class="in-this-lesson"><strong>In this lesson:</strong> What mathematical patterns and sequences are, common number sequences, dot shapes, and how odd numbers sum to squares.</p>
-    </header>
-
-    <section aria-labelledby="sec-patterns">
-      <h2 id="sec-patterns">Patterns, sequences and conjectures</h2>
-      <p>A mathematical pattern is a repeatable feature or relationship in numbers, shapes or arrangements. A sequence is an ordered list; its entries are called terms. A rule can use the previous term, or the term's position.</p>
-      <p>A conjecture is a proposed general statement: test it with cases and look for why it holds. One counterexample disproves a claim. 4, 8, 12 could keep adding 4, so a continuation must be justified by a stated rule.</p>
-    </section>
-
-    <section aria-labelledby="sec-sequences">
-      <h2 id="sec-sequences">Number sequences</h2>
-      <ul class="sequence-list">
-        <li class="sequence-item">
-          <span class="sequence-name">Counting numbers</span>
-          <span class="sequence-values">1, 2, 3, 4, 5 (add 1)</span>
-        </li>
-        <li class="sequence-item">
-          <span class="sequence-name">Odd numbers</span>
-          <span class="sequence-values">1, 3, 5, 7, 9 (add 2)</span>
-        </li>
-        <li class="sequence-item">
-          <span class="sequence-name">Even numbers</span>
-          <span class="sequence-values">2, 4, 6, 8, 10 (add 2)</span>
-        </li>
-        <li class="sequence-item">
-          <span class="sequence-name">Triangular numbers</span>
-          <span class="sequence-values">1, 3, 6, 10, 15</span>
-        </li>
-        <li class="sequence-item">
-          <span class="sequence-name">Square numbers</span>
-          <span class="sequence-values">1, 4, 9, 16, 25</span>
-        </li>
-        <li class="sequence-item">
-          <span class="sequence-name">Cube numbers</span>
-          <span class="sequence-values">1, 8, 27, 64, 125</span>
-        </li>
-        <li class="sequence-item">
-          <span class="sequence-name">Virahanka numbers</span>
-          <span class="sequence-values">1, 2, 3, 5, 8, 13, 21 (each term is the sum of the two before)</span>
-        </li>
-        <li class="sequence-item">
-          <span class="sequence-name">Powers of two</span>
-          <span class="sequence-values">1, 2, 4, 8, 16 (double)</span>
-        </li>
-        <li class="sequence-item">
-          <span class="sequence-name">Powers of three</span>
-          <span class="sequence-values">1, 3, 9, 27, 81 (triple)</span>
-        </li>
-      </ul>
-    </section>
-
-    <section aria-labelledby="sec-shapes">
-      <h2 id="sec-shapes">Shapes of numbers</h2>
-      <p><strong>Triangular number:</strong> the sum of the first <em>n</em> counting numbers. <strong>Square number:</strong> an <em>n</em>-by-<em>n</em> array. <strong>Cube:</strong> <em>n</em>-by-<em>n</em>-by-<em>n</em> stack.</p>
-
-      <div class="visual-card">
-        <div class="visual-caption">Triangular dot arrays: 1, 3, 6, 10</div>
-        <svg class="visual-svg" viewBox="0 0 360 115" role="img" aria-label="Dot triangles with rows of 1, 2, 3, and 4 dots giving 1, 3, 6, and 10 dots">
-          <title>Triangular numbers: 1, 3, 6, 10</title>
-          <!-- 1 -->
-          <circle cx="35" cy="70" r="4.5" fill="var(--accent)" />
-          <text x="35" y="102" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="var(--ink)">1</text>
-
-          <!-- 3 -->
-          <circle cx="105" cy="52" r="4.5" fill="var(--accent)" />
-          <circle cx="96" cy="70" r="4.5" fill="var(--accent)" />
-          <circle cx="114" cy="70" r="4.5" fill="var(--accent)" />
-          <text x="105" y="102" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="var(--ink)">3</text>
-
-          <!-- 6 -->
-          <circle cx="195" cy="34" r="4.5" fill="var(--accent)" />
-          <circle cx="186" cy="52" r="4.5" fill="var(--accent)" />
-          <circle cx="204" cy="52" r="4.5" fill="var(--accent)" />
-          <circle cx="177" cy="70" r="4.5" fill="var(--accent)" />
-          <circle cx="195" cy="70" r="4.5" fill="var(--accent)" />
-          <circle cx="213" cy="70" r="4.5" fill="var(--accent)" />
-          <text x="195" y="102" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="var(--ink)">6</text>
-
-          <!-- 10 -->
-          <circle cx="305" cy="16" r="4.5" fill="var(--accent)" />
-          <circle cx="296" cy="34" r="4.5" fill="var(--accent)" />
-          <circle cx="314" cy="34" r="4.5" fill="var(--accent)" />
-          <circle cx="287" cy="52" r="4.5" fill="var(--accent)" />
-          <circle cx="305" cy="52" r="4.5" fill="var(--accent)" />
-          <circle cx="323" cy="52" r="4.5" fill="var(--accent)" />
-          <circle cx="278" cy="70" r="4.5" fill="var(--accent)" />
-          <circle cx="296" cy="70" r="4.5" fill="var(--accent)" />
-          <circle cx="314" cy="70" r="4.5" fill="var(--accent)" />
-          <circle cx="332" cy="70" r="4.5" fill="var(--accent)" />
-          <text x="305" y="102" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="var(--ink)">10</text>
-        </svg>
-      </div>
-
-      <div class="visual-card">
-        <div class="visual-caption">Square dot arrays: 1×1, 2×2, 3×3, 4×4</div>
-        <svg class="visual-svg" viewBox="0 0 360 115" role="img" aria-label="Square dot arrays 1x1, 2x2, 3x3, and 4x4 giving 1, 4, 9, and 16 dots">
-          <title>Square numbers: 1, 4, 9, 16</title>
-          <!-- 1x1 -->
-          <circle cx="35" cy="70" r="4.5" fill="var(--accent)" />
-          <text x="35" y="102" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="var(--ink)">1</text>
-
-          <!-- 2x2 -->
-          <circle cx="96" cy="52" r="4.5" fill="var(--accent)" />
-          <circle cx="114" cy="52" r="4.5" fill="var(--accent)" />
-          <circle cx="96" cy="70" r="4.5" fill="var(--accent)" />
-          <circle cx="114" cy="70" r="4.5" fill="var(--accent)" />
-          <text x="105" y="102" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="var(--ink)">4</text>
-
-          <!-- 3x3 -->
-          <circle cx="177" cy="34" r="4.5" fill="var(--accent)" />
-          <circle cx="195" cy="34" r="4.5" fill="var(--accent)" />
-          <circle cx="213" cy="34" r="4.5" fill="var(--accent)" />
-          <circle cx="177" cy="52" r="4.5" fill="var(--accent)" />
-          <circle cx="195" cy="52" r="4.5" fill="var(--accent)" />
-          <circle cx="213" cy="52" r="4.5" fill="var(--accent)" />
-          <circle cx="177" cy="70" r="4.5" fill="var(--accent)" />
-          <circle cx="195" cy="70" r="4.5" fill="var(--accent)" />
-          <circle cx="213" cy="70" r="4.5" fill="var(--accent)" />
-          <text x="195" y="102" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="var(--ink)">9</text>
-
-          <!-- 4x4 -->
-          <circle cx="278" cy="16" r="4.5" fill="var(--accent)" />
-          <circle cx="296" cy="16" r="4.5" fill="var(--accent)" />
-          <circle cx="314" cy="16" r="4.5" fill="var(--accent)" />
-          <circle cx="332" cy="16" r="4.5" fill="var(--accent)" />
-          <circle cx="278" cy="34" r="4.5" fill="var(--accent)" />
-          <circle cx="296" cy="34" r="4.5" fill="var(--accent)" />
-          <circle cx="314" cy="34" r="4.5" fill="var(--accent)" />
-          <circle cx="332" cy="34" r="4.5" fill="var(--accent)" />
-          <circle cx="278" cy="52" r="4.5" fill="var(--accent)" />
-          <circle cx="296" cy="52" r="4.5" fill="var(--accent)" />
-          <circle cx="314" cy="52" r="4.5" fill="var(--accent)" />
-          <circle cx="332" cy="52" r="4.5" fill="var(--accent)" />
-          <circle cx="278" cy="70" r="4.5" fill="var(--accent)" />
-          <circle cx="296" cy="70" r="4.5" fill="var(--accent)" />
-          <circle cx="314" cy="70" r="4.5" fill="var(--accent)" />
-          <circle cx="332" cy="70" r="4.5" fill="var(--accent)" />
-          <text x="305" y="102" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="var(--ink)">16</text>
-        </svg>
-      </div>
-    </section>
-
-    <section class="card worked-example" aria-labelledby="sec-worked">
-      <div class="card-eyebrow">Worked example</div>
-      <h2 id="sec-worked">Find the sum of the first 5 odd numbers</h2>
-      <ol class="steps">
-        <li>Write them: 1, 3, 5, 7, 9.</li>
-        <li>Add: 1 + 3 = 4, 4 + 5 = 9, 9 + 7 = 16, 16 + 9 = 25.</li>
-        <li>Notice 25 = 5 × 5, a square number.</li>
-      </ol>
-      <div class="answer-box">
-        <strong>Answer:</strong> The sum of the first <em>n</em> odd numbers is <em>n</em> × <em>n</em> (here <em>n</em> = 5, 25).
-      </div>
-    </section>
-
-    <section class="card" aria-labelledby="sec-keypoints">
-      <h2 id="sec-keypoints">Key points</h2>
-      <ul class="key-points-list">
-        <li>A rule must work for every term.</li>
-        <li>Additive growth adds a fixed amount; multiplicative growth multiplies.</li>
-        <li>The same number can belong to two sequences.</li>
-      </ul>
-    </section>
-
-    <section class="card" aria-labelledby="sec-check">
-      <h2 id="sec-check">Check yourself</h2>
-      <p class="check-prompt">What is the next triangular number after 1, 3, 6, 10?</p>
-      <details>
-        <summary>Show answer</summary>
-        <div class="details-answer">
-          <strong>15</strong>, because each step adds one more than before (+2, +3, +4, +5).
-        </div>
-      </details>
-    </section>
-  </main>
+<main>
+<header>
+<span class="label">Class 6 · Chapter 1</span>
+<h1>Patterns in Mathematics</h1>
+<p class="learn"><strong>In this lesson</strong> you will spot the rule in a pattern, meet the number sequences mathematicians love, and see them as dots.</p>
+</header>
+<h2>What is a pattern?</h2><p>A <strong>pattern</strong> is something that repeats in a way you can describe. It can be in numbers, shapes or arrangements.</p><p>A <strong>sequence</strong> is a list of numbers in order. Each number in the list is called a <strong>term</strong>.</p><p>A <strong>rule</strong> tells you how to get the next term. It can use the term before, or the place of the term in the list.</p><p>Look at 4, 8, 12. If the rule is “add 4”, the next term is 16. Another rule could fit these three terms and then change. So always say your rule.</p><p>A <strong>conjecture</strong> is a guess that you think is always true. Test it on many cases. One case where it fails is a <strong>counterexample</strong>, and it shows the guess is wrong.</p><h2>Number sequences to know</h2><div class=""><dl class="seq"><div><dt>Counting numbers</dt><dd><span class="terms">1, 2, 3, 4, 5</span><span class="rule">add 1</span></dd></div><div><dt>Odd numbers</dt><dd><span class="terms">1, 3, 5, 7, 9</span><span class="rule">add 2</span></dd></div><div><dt>Even numbers</dt><dd><span class="terms">2, 4, 6, 8, 10</span><span class="rule">add 2</span></dd></div><div><dt>Triangular numbers</dt><dd><span class="terms">1, 3, 6, 10, 15</span><span class="rule">add 2, then 3, then 4, then 5</span></dd></div><div><dt>Square numbers</dt><dd><span class="terms">1, 4, 9, 16, 25</span><span class="rule">1×1, 2×2, 3×3, …</span></dd></div><div><dt>Cube numbers</dt><dd><span class="terms">1, 8, 27, 64, 125</span><span class="rule">1×1×1, 2×2×2, …</span></dd></div><div><dt>Virahāṅka numbers</dt><dd><span class="terms">1, 2, 3, 5, 8, 13, 21</span><span class="rule">add the two terms before</span></dd></div><div><dt>Powers of two</dt><dd><span class="terms">1, 2, 4, 8, 16</span><span class="rule">double each time</span></dd></div><div><dt>Powers of three</dt><dd><span class="terms">1, 3, 9, 27, 81</span><span class="rule">triple each time</span></dd></div></dl></div><p>Virahāṅka numbers are linked to the way Indian scholars counted rhythms in poetry.</p><h2>See numbers as dots</h2><p>Dots show why these numbers have their names.</p><p>A <strong>triangular number</strong> is the sum of the first <i>n</i> counting numbers. For example, 1 + 2 + 3 + 4 = 10.</p><figure class="vis"><svg viewBox="0 0 340 120" role="img" aria-label="Triangles made of dots with 1, 3, 6 and 10 dots"><title>Triangles made of dots with 1, 3, 6 and 10 dots</title><circle cx="45" cy="78" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><text x="45" y="108" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">1</text><circle cx="128" cy="63" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="119.5" cy="78" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="136.5" cy="78" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><text x="128" y="108" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">3</text><circle cx="211" cy="48" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="202.5" cy="63" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="219.5" cy="63" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="194" cy="78" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="211" cy="78" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="228" cy="78" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><text x="211" y="108" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">6</text><circle cx="294" cy="33" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="285.5" cy="48" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="302.5" cy="48" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="277" cy="63" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="294" cy="63" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="311" cy="63" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="268.5" cy="78" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="285.5" cy="78" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="302.5" cy="78" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="319.5" cy="78" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><text x="294" y="108" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">10</text></svg><figcaption>Triangular numbers: rows of 1, 2, 3 and 4 dots make 1, 3, 6 and 10 dots.</figcaption></figure><p>A <strong>square number</strong> is an <i>n</i> by <i>n</i> array of dots, so it equals <i>n</i> × <i>n</i>.</p><figure class="vis"><svg viewBox="0 0 340 134" role="img" aria-label="Square arrays of dots: 1 by 1, 2 by 2, 3 by 3 and 4 by 4, with 1, 4, 9 and 16 dots"><title>Square arrays of dots: 1 by 1, 2 by 2, 3 by 3 and 4 by 4, with 1, 4, 9 and 16 dots</title><circle cx="45" cy="78" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><text x="45" y="108" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">1</text><text x="45" y="126" text-anchor="middle" font-size="13.5" font-weight="500" fill="var(--ink-muted)">1 × 1</text><circle cx="119.5" cy="63" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="136.5" cy="63" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="119.5" cy="78" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="136.5" cy="78" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><text x="128" y="108" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">4</text><text x="128" y="126" text-anchor="middle" font-size="13.5" font-weight="500" fill="var(--ink-muted)">2 × 2</text><circle cx="194" cy="48" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="211" cy="48" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="228" cy="48" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="194" cy="63" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="211" cy="63" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="228" cy="63" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="194" cy="78" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="211" cy="78" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="228" cy="78" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><text x="211" y="108" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">9</text><text x="211" y="126" text-anchor="middle" font-size="13.5" font-weight="500" fill="var(--ink-muted)">3 × 3</text><circle cx="268.5" cy="33" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="285.5" cy="33" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="302.5" cy="33" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="319.5" cy="33" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="268.5" cy="48" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="285.5" cy="48" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="302.5" cy="48" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="319.5" cy="48" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="268.5" cy="63" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="285.5" cy="63" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="302.5" cy="63" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="319.5" cy="63" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="268.5" cy="78" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="285.5" cy="78" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="302.5" cy="78" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><circle cx="319.5" cy="78" r="5.5" fill="var(--accent)" stroke="none" stroke-width="2"/><text x="294" y="108" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">16</text><text x="294" y="126" text-anchor="middle" font-size="13.5" font-weight="500" fill="var(--ink-muted)">4 × 4</text></svg><figcaption>Square numbers: 1 × 1, 2 × 2, 3 × 3 and 4 × 4 make 1, 4, 9 and 16 dots.</figcaption></figure><p>A <strong>cube number</strong> is an <i>n</i> by <i>n</i> by <i>n</i> stack of dots. For example, 3 × 3 × 3 = 27.</p>
+<section class="card example" aria-labelledby="ex">
+<p class="ex-label" id="ex">Worked example</p>
+<p class="ex-title">Add the first 5 odd numbers</p>
+<ol><li>Write them: 1, 3, 5, 7, 9.</li><li>Add them one at a time: 1 + 3 = 4, then 4 + 5 = 9, then 9 + 7 = 16, then 16 + 9 = 25.</li><li>Notice that 25 = 5 × 5. It is a square number.</li></ol>
+<p class="answer">The sum of the first <i>n</i> odd numbers is <i>n</i> × <i>n</i>. Here <i>n</i> = 5, so the sum is 25.</p>
+</section>
+<section class="card" aria-labelledby="kp">
+<h2 id="kp">Key points</h2>
+<ul><li>A rule must work for every term, not just the first few.</li><li>Adding the same amount each time is one kind of growth. Doubling or tripling is another.</li><li>A number can belong to more than one sequence. The number 1 is triangular, square and a cube.</li></ul>
+<p class="careful"><strong>Careful:</strong> Three terms that fit a rule do not prove the rule. Check more terms before you trust it.</p>
+</section>
+<details>
+<summary><span>Check yourself: What is the next triangular number after 1, 3, 6, 10?</span><span class="tog">Show answer</span></summary>
+<p class="ans">15. Each step adds one more than the step before: +2, +3, +4, then +5.</p>
+</details>
+</main>
 <script>
-/* Follow the app theme: same-origin parent sets data-theme on <html>. */
+/* Follow the app theme: the app (same origin) sets data-theme on its <html>. */
 (function(){try{var r=document.documentElement,p=window.parent&&window.parent!==window?window.parent.document.documentElement:null;
 function s(){var t=p&&p.getAttribute("data-theme");if(t==="dark"||t==="light")r.setAttribute("data-theme",t);else r.removeAttribute("data-theme");}
 s();if(p)new MutationObserver(s).observe(p,{attributes:true,attributeFilter:["data-theme"]});}catch(e){}})();

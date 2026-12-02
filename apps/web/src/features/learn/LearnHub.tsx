@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ChevronDown, ChevronRight } from "lucide-react";
-import type { DashboardData, NoteDocument, Question, TopicSummary } from "@vidya/contracts";
+import type { DashboardData, Question, TopicSummary } from "@vidya/contracts";
 import { BAND_LABEL, Button, EmptyState, Skeleton, bandFor } from "@vidya/ui";
 import GlassFolder from "../../components/GlassFolder";
 import type { FolderFile } from "../../components/GlassFolder";
@@ -25,7 +25,6 @@ type Curriculum = Array<{
 type HubData = {
   curriculum: Curriculum;
   dashboard: DashboardData;
-  note: NoteDocument;
   questions: Question[];
 };
 
@@ -65,12 +64,11 @@ export function LearnHub() {
     Promise.all([
       services.repository.getCurriculum(),
       services.repository.getDashboard(),
-      services.repository.getNote("note-lines"),
       services.repository.getPracticeQuestions(),
     ])
-      .then(([curriculum, dashboard, note, questions]) => {
+      .then(([curriculum, dashboard, questions]) => {
         if (!alive) return;
-        setData({ curriculum, dashboard, note, questions });
+        setData({ curriculum, dashboard, questions });
       })
       .catch(() => {
         if (alive) setFailed(true);
@@ -101,12 +99,11 @@ export function LearnHub() {
     );
   }
 
-  const { curriculum, dashboard, note } = data;
+  const { curriculum, dashboard } = data;
   const chapters = curriculum.find((g) => g.grade === dashboard.gradeLevel)?.chapters ?? [];
   const current = dashboard.continueTopic;
-  const noteSkillIds = new Set(note.content.flatMap((block) => block.attrs.skillTags ?? []));
   const band = bandFor(current.mastery);
-  const readHref = noteSkillIds.has(current.skill.id) ? "/app/notes" : `/app/topic/${current.skill.id}`;
+  const readHref = `/app/topic/${current.skill.id}`;
   const currentChapterId = chapters.find((c) => c.topics.some((t) => t.skill.id === current.skill.id))?.id;
   const open = openChapters ?? new Set(currentChapterId ? [currentChapterId] : chapters[0] ? [chapters[0].id] : []);
   const toggle = (id: string) => {

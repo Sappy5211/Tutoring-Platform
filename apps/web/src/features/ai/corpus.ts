@@ -42,7 +42,7 @@ export function passagesFromNote(note: { noteId: string; title: string; content:
   for (const b of note.content) {
     if (b.type === "heading" || !cur) {
       flush();
-      cur = { id: `${note.noteId}:${b.attrs.blockId}`, kind: "lesson", title: b.type === "heading" ? b.text ?? note.title : note.title, text: "", href: `/app/notes#${b.attrs.blockId}`, skillId: b.attrs.skillTags?.[0], docId: note.noteId };
+      cur = { id: `${note.noteId}:${b.attrs.blockId}`, kind: "lesson", title: b.type === "heading" ? b.text ?? note.title : note.title, text: "", href: note.noteId === "note-lines" ? `/app/notes#${b.attrs.blockId}` : `/app/topic/${note.noteId}`, skillId: b.attrs.skillTags?.[0], docId: note.noteId };
       if (b.type === "heading") continue;
     }
     if (b.type === "math") cur.latex = cur.latex ?? b.latex;
@@ -112,6 +112,8 @@ export function createCorpus({ repository, fetchText = defaultFetch }: CorpusDep
   const loadStatic = async (): Promise<Passage[]> => {
     const parts = await Promise.all([
       repository.getNote("note-lines").then(passagesFromNote).catch(() => []),
+      // Each topic's own lesson note (Class 6 content), so the tutor can ground answers in it.
+      repository.getCurriculum().then((c) => Promise.all(c.flatMap((g) => g.chapters.flatMap((ch) => ch.topics.map((t) => repository.getNote(t.skill.id).then(passagesFromNote).catch(() => [])))))).then((x) => x.flat()).catch(() => []),
       repository.getPracticeQuestions().then(passagesFromQuestions).catch(() => []),
       repository.getCurriculum().then((c) => c.flatMap((g) => g.chapters.flatMap((ch) => ch.topics.map((t): Passage => ({
         id: `topic:${t.skill.id}`, kind: "topic", title: t.skill.title, text: t.skill.description, href: `/app/topic/${t.skill.id}`, skillId: t.skill.id,

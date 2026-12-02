@@ -223,7 +223,7 @@ export function HomeDashboard() {
     return () => { alive = false; };
   }, []);
 
-  const topics: TopicSummary[] = supp ? supp.curriculum.flatMap((g) => g.chapters).flatMap((c) => c.topics) : [];
+  const topics: TopicSummary[] = supp ? supp.curriculum.filter((g) => g.grade === data.gradeLevel).flatMap((g) => g.chapters).flatMap((c) => c.topics) : [];
   const counts: Record<Band, number> = { secure: 0, developing: 0, needswork: 0, locked: 0 };
   for (const t of topics) counts[bandFor(t.mastery)] += 1;
   const started = topics.filter((t) => t.mastery > 0);

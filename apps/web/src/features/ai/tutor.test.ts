@@ -5,7 +5,7 @@ import { rankPassages, stem, tokenize } from "./retrieve";
 import type { Passage, TutorEvent } from "./types";
 import { SEED_NODES } from "../notebook/data";
 
-const course = passagesFromOutline("d-fractions", "Equivalent fractions", SEED_NODES, "course-note", "/app/notebook/d-fractions");
+const course = passagesFromOutline("d-fractions", "Fractions", SEED_NODES, "course-note", "/app/notebook/d-fractions");
 const questions = passagesFromQuestions([
   { questionId: "q1", type: "numeric_entry", skillId: "s-frac", skillCode: "x", skillTitle: "Add fractions", prompt: "Add the fractions.", promptLatex: "\\frac14+\\frac24", answerExpression: "3/4", acceptanceRule: { method: "numeric_tolerance" }, hints: ["Denominators are the same.", "Add the numerators."], maxAttempts: 3, workedSolution: [{ stepId: "a", reason: "Add the numerators.", afterLatex: "\\frac34" }] },
   { questionId: "q2", type: "numeric_entry", skillId: "s-frac", skillCode: "x", skillTitle: "Add fractions", prompt: "Add one half and one third.", answerExpression: "5/6", acceptanceRule: { method: "numeric_tolerance" }, hints: ["Common denominator.", "Use six."], maxAttempts: 3, workedSolution: [{ stepId: "a", reason: "Use six.", afterLatex: "\\frac56" }] },
@@ -19,8 +19,8 @@ describe("retrieval", () => {
     expect(tokenize("What is the denominators?")).toEqual(["denominator"]);
   });
   it("ranks the matching note first", () => {
-    const hits = rankPassages("how do I simplify a fraction", all);
-    expect(hits[0]?.passage.title).toBe("Simplifying fractions");
+    const hits = rankPassages("how do I make an equivalent fraction", all);
+    expect(hits[0]?.passage.title).toBe("Mixed forms and equivalent fractions");
   });
   it("returns nothing for words absent from the app", () => {
     expect(rankPassages("explain photosynthesis in plants", all)).toEqual([]);
@@ -94,7 +94,7 @@ describe("answers", () => {
     return (async () => {
       const events: TutorEvent[] = [];
       for await (const e of tutor.answer({ message: "equivalent fractions" })) events.push(e);
-      expect(text(events)).toContain("Equivalent fractions");
+      expect(text(events)).toContain("equivalent fractions");
       expect(events.at(-1)).toEqual({ type: "done", grounded: true });
     })();
   });

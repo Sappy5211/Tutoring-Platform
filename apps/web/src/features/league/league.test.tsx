@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { MemoryRouter } from "react-router-dom";
-import { _reloadPoints } from "../../lib/points";
+import { _reloadPoints, recordCheckIn } from "../../lib/points";
 import { STUDY_LOG_KEY, isoDay, logStudy } from "../../lib/studyLog";
 import LeaguePage from "./LeaguePage";
 import { QuestsCard } from "./QuestsCard";
@@ -33,10 +33,11 @@ describe("league UI", () => {
 });
 
 describe("quests + rewards", () => {
-  it("check-in awards once and ticks quests from the real log", () => {
+  it("has no manual check-in button (the shell checks in once a day) and ticks quests from the real log", () => {
     render(<QuestsCard />);
-    fireEvent.click(screen.getByRole("button", { name: /Check in/ }));
     expect(screen.queryByRole("button", { name: /Check in/ })).toBeNull();
+    act(() => { recordCheckIn(); recordCheckIn(); });
+    expect(screen.getByText(/Checked in today/)).toBeInTheDocument();
     act(() => { logStudy(16, "focus"); });
     expect(screen.getByText(/1 of 3 done/)).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem("vidya:points:v1")!).awards[`${isoDay()}:checkin`]).toBe(5);

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { recordCheckIn, useDailyQuests, usePoints, type QuestContext } from "../../lib/points";
+import { useDailyQuests, usePoints, type QuestContext } from "../../lib/points";
 import { useCountUp } from "./useCountUp";
 import "./league.css";
 
@@ -59,11 +59,7 @@ export function QuestsCard({ dueCards, weakestTopic, className = "" }: QuestCont
       </ul>
 
       <div className="lg-foot">
-        {pts.checkedIn ? (
-          <p className="lg-note lg-foot-note">Checked in today. Thanks for showing up.</p>
-        ) : (
-          <button type="button" className="lg-btn lg-btn--primary" onClick={() => recordCheckIn()}>Check in · +5 points</button>
-        )}
+        {pts.checkedIn && <p className="lg-note lg-foot-note">Checked in today. Thanks for showing up.</p>}
         {pts.cap.reached && <p className="lg-note lg-foot-note">That's the daily points limit. More tomorrow.</p>}
       </div>
       <p className="lg-sr" role="status" aria-live="polite">{announce}</p>
