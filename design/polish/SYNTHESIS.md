@@ -121,5 +121,29 @@ and trustworthy for parents. These rules bind it:
   stream in, and cite the note/lesson they used. With no backend, a local grounded engine answers from the app's
   own notes/lessons/worked solutions and says so; the service sits behind one provider-agnostic interface.
 
+## Pass 4 — real content, real tutor, practice like Dr Frost (operator, 2 Dec 2026)
+- **D29 Secrets.** Keys live only in `apps/web/.env.local` (git-ignored) and in Vercel's env settings. Never in
+  client code, the bundle, logs, commits or screenshots. The browser calls `/api/tutor` (a Vercel function);
+  only the function reads `COHERE_API_KEY` / `OPENROUTER_API_KEY`. Stitch is a design-time tool only
+  (`design/polish/tools/stitch.mjs`).
+- **D30 Tutor = model + grounding.** The function receives the student's question plus the passages the local
+  retriever found (notes/lessons/worked steps) and answers ONLY from them for a Class 6–8 student, citing them;
+  no grounding → says so. Cohere primary, OpenRouter fallback (its key is currently expired), local engine if
+  both fail. No personal data in the request (no names). Assessment mode still refuses.
+- **D31 Content = the Class 6 knowledge base** (`content/class6/KNOWLEDGE_BASE.md`, NCERT Ganita Prakash 2024,
+  10 chapters). It is the only source: no invented facts. Each chapter: concise lesson notes, worked examples,
+  practice questions with hints + worked solutions, flashcards. Remove placeholder/fixture content it replaces.
+- **D32 Visuals teach, never decorate.** Number lines, bar graphs, pictographs as charts, fraction bars, area
+  grids, angle diagrams, tables, symmetry grids. No illustrations, mascots, animals, vehicles, scenery.
+- **D33 Practice = Dr Frost** (`planning/corpus/drfrost-practice-ui-screenshots.md`): question navigator, one
+  question at a time, structured answer input, visual in the question, hint → worked solution, clear
+  correct/incorrect state, interactive graph answers (place a point on a number line, read a bar chart).
+- **D34 Focus timer leaves Home** → a top-bar button; when running, a clearly visible ticking timer (ring/pill)
+  in the header, pause/stop, presets; minutes still logged. Home keeps only cards that lead somewhere useful.
+- **D35 Folders:** hover/approach shows the most RECENTLY opened files first (quick access); clicking the folder
+  opens a conventional tree (chapter → topics → lessons/notes) instead of only fanning.
+- **D36 Flashcards:** a true card flip — question face, tap "Show answer"/the card, it rotates to the answer face.
+  Clean, premium, glass-consistent; reduced-motion fallback.
+
 ## Out of scope this pass
 Content quality (next pass), new dependencies (MathLive etc.), offline packs, backend, monetisation changes.

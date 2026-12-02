@@ -279,3 +279,83 @@ Prove each in Playwright (design/polish/qa/i1/), reload persistence included; `c
 (typecheck, tests, build + budget — report initial JS); run the e2e suite with a scratch config whose
 `launchOptions.executablePath` is `/opt/pw-browsers/chromium` (see PROGRESS.md) and keep 24/24 (+ add one e2e for
 `/app/league` rendering and one for a flashcard flip+rate). Don't commit.
+
+---
+# Wave 7 — content, tutor, Dr Frost practice, focus timer, folders, flashcards (D29–D36)
+Read `PROGRESS.md` first (gates, e2e scratch config, dev server). Keys: NEVER print/commit/log them (D29).
+Shared content contract (CT1 creates `packages/contracts/src/content.ts` FIRST and exports it from the package
+index; everyone else codes against exactly this):
+```ts
+export type Visual =
+  | { kind: "number_line"; min: number; max: number; step: number; marks?: { at: number; label?: string }[]; highlight?: [number, number] }
+  | { kind: "bar_chart"; title: string; categories: string[]; values: number[]; yLabel?: string; scaleNote?: string }
+  | { kind: "fraction_bar"; parts: number; shaded: number; label?: string }
+  | { kind: "area_grid"; cols: number; rows: number; cells: [number, number][]; unit?: string }
+  | { kind: "angle"; degrees: number; label?: string }
+  | { kind: "symmetry_grid"; cols: number; rows: number; cells: [number, number][]; axis: "vertical" | "horizontal" | "diagonal" }
+  | { kind: "table"; headers: string[]; rows: string[][] };
+export interface LessonSection { heading: string; body: string /* markdown, $inline latex$ */; visual?: Visual;
+  example?: { problem: string; steps: string[]; answer: string }; keyPoints?: string[] }
+export interface ContentTopic { id: string /* "c6-ch3-t1" */; title: string; sections: LessonSection[];
+  questions: ContentQuestion[]; cards: { front: string; back: string }[] }
+export interface ContentChapter { id: string /* "c6-ch3" */; number: number; title: string; topics: ContentTopic[] }
+export type ContentQuestion = { id: string; topicId: string; prompt: string; promptLatex?: string; visual?: Visual;
+  hints: [string, string]; workedSolution: { reason: string; latex?: string }[]; difficulty: 1 | 2 | 3 } & (
+  | { type: "numeric"; answer: string /* exact value or simplest fraction "3/4" */ }
+  | { type: "expression"; answer: string }
+  | { type: "multiple_choice"; options: string[]; correctIndex: number }
+  | { type: "number_line_point"; line: Extract<Visual, { kind: "number_line" }>; answer: number; tolerance: number });
+```
+
+## CT1 — Content: types + chapters 1–5 + wiring · Sonnet
+Owns `packages/contracts/src/content.ts` (+ index export), `packages/content-class6/` (new workspace package or
+`packages/fixtures/src/class6/` — pick the simpler; data files ch1–ch5 + `index.ts` exporting `CLASS6`), and the
+wiring of `CLASS6` into fixtures so Class 6 curriculum, topic pages, notes, practice and flashcards use it
+(replace the generic grade-6 fixture topics; keep other grades working). Per chapter: 2–4 topics; per topic
+3–6 concise lesson sections with a teaching visual where it helps, 6–10 questions (mix of types, difficulty
+1–3), 4–8 cards. Source = `content/class6/KNOWLEDGE_BASE.md` only (its "guidance for note production" section
+binds). Unit test: every question's answer is consistent with its worked solution's last step; ids unique.
+## CT2 — Content: chapters 6–10 · Sonnet
+Same rules as CT1 for ch6–ch10 in the same folder (`ch6.ts`…`ch10.ts`), codes against the contract; CT1 does the
+wiring and imports them. Don't edit CT1's files.
+## ST1 — Stitch lesson + question designs · Sonnet
+Owns `design/polish/stitch/` and `apps/web/public/materials/class6/`, `features/materials/data.ts` (register
+lessons). Using `node design/polish/tools/stitch.mjs`: create project "VIDYA Class 6", a design system from
+VIDYA's tokens (styles.css; calm, near-monochrome, one teal accent, Inter / Plus Jakarta Sans), audience brief
+(CBSE Class 6, age 11–12, Indian context, phones at night, focus on learning — D32: charts/diagrams only, no
+illustrations). Generate (1) a practice-question screen set in the Dr Frost style (number line, bar chart,
+fraction bar, multiple choice, worked solution) → save HTML + screenshot to `design/polish/stitch/` as the visual
+reference for PR1; (2) one lesson page per chapter (10) from the knowledge base → `public/materials/class6/chN.html`,
+self-contained, light/dark aware, registered as materials for Class 6. Read existing `public/materials/` Class 5
+pages to match how they are embedded. Check every page: no decorative imagery, maths correct vs the knowledge base.
+## AI1 — Live tutor · Sonnet
+Owns `apps/web/api/` (Vercel function `tutor.ts`), a Vite dev middleware that serves the same handler locally
+(`vite.config.ts`), `features/ai/*` (remote `TutorProvider` used by default, local engine as fallback),
+`lib/services.ts`, root `README.md` "Environment variables" section. D30 exactly. Cohere v2 chat (`command-r-plus`
+class model, configurable `COHERE_MODEL`), OpenRouter fallback (`OPENROUTER_MODEL`), timeouts, 8KB input cap,
+simple per-IP rate limit, child-safe system prompt, citations returned as passage ids. Prove a real grounded answer
+locally (keys in `apps/web/.env.local`; hosts are allowed) and the fallback path; never log keys.
+## PR1 — Dr Frost practice + visuals · Sonnet
+Owns `features/practice/*`, new `features/visuals/*` (SVG renderers for every `Visual` kind — reused by lessons,
+questions, cards), `packages/math-input/*`. D33. Render all `ContentQuestion` types incl. draggable/keyboard
+`number_line_point` and multiple choice; visuals accessible (role="img" + text alternative, keyboard). Keep focus
+mode, feedback sheet, resume, ?skill filter, assessment/diagnostic. Use ST1's `design/polish/stitch/` question
+designs as visual reference when they appear (re-check before finishing). Update e2e only for real UI changes.
+## FC1 — Flashcards flip · Sonnet
+Owns `features/flashcards/FlashcardReview.tsx`, `.flip*`/`.rate-*` CSS. D36: rebuild the card as two real faces
+(front question / back answer) rotating 180° in 3D on "Show answer" or tap; clean typography, KaTeX, glass-consistent
+surface, subtle depth; ratings appear after flip. Keep deck/undo/swipe/scope logic. Render `Visual` via PR1's
+`features/visuals` if present (re-check). Mid-flip + both faces screenshots at 360/1280 light/dark.
+## UX1 — Focus timer in the top bar + Home trim · Sonnet
+Owns `app/Shell.tsx` (header only), new `features/focus/*` (move logic from `features/home/focusTimer.ts`),
+`features/home/*`. D34: research popular focus-timer UIs (Forest, Flow, Session, Apple Focus, Pomodoro apps) —
+then a header button that opens a small popover (presets 15/25/45, start); when running, a visible ticking ring +
+mm:ss pill in the header on every page, pause/stop/extend, gentle end state, logs minutes, survives reload.
+Remove the timer card from Home; audit every Home control (D0): each must lead somewhere useful or go.
+## UX2 — Folders: recents on hover, tree on click · Sonnet
+Owns `features/learn/*`, `components/GlassFolder.tsx`, new `lib/recents.ts` (record opened topic/lesson/note/deck;
+add one `recordRecent` call in `features/notebook/NotebookPage.tsx` and `features/materials/MaterialPage.tsx`).
+D35: hover/focus fans the 4 most recent files of that folder (fallback: first items); click opens a tree view
+(side sheet on desktop, full sheet on phone) chapter → topics → lessons/notes/decks, keyboard navigable (ARIA
+tree), search filter. Research file-tree UIs (Notion, VS Code, Linear) first.
+All: no new deps, no motion/react; `corepack pnpm check` green; don't commit; report ≤250 words.
