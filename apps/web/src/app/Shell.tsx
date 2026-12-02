@@ -22,6 +22,12 @@ const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boo
 // Read the saved theme (incl. "System") before the first render so there is no light flash.
 applyInitialTheme();
 
+// Low-end devices (<= 4 cores) and Save-Data get solid surfaces instead of blurred glass (G4).
+if (typeof document !== "undefined") {
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if ((navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || conn?.saveData) document.documentElement.dataset.lite = "";
+}
+
 const PREVIEW_ROLES: UserRole[] = ["student", "parent", "teacher", "author"];
 
 const nav: Record<UserRole, Array<{ to: string; label: string; icon: typeof Home }>> = {
@@ -61,6 +67,15 @@ const STUDENT_QUICK_PAGES: Array<{ to: string; label: string; icon: typeof Home 
 // Routes that hide header, sidebar, bottom nav and the Ask FAB (focus-mode contract with the practice page).
 const FOCUS_PREFIXES = ["/app/practice", "/app/flashcards", "/app/assessment", "/app/diagnostic"];
 
+// Reading routes start with the sidebar as a 64px icon rail so the note gets the room (G1).
+// An explicit toggle is remembered and always wins over this default.
+const READING_PREFIXES = ["/app/notebook", "/app/materials/", "/app/topic/"];
+const SIDEBAR_KEY = "vidya:sidebar";
+const isReadingRoute = (path: string) => READING_PREFIXES.some((p) => path.startsWith(p));
+function readSidebarPref(): boolean | null {
+  try { const v = localStorage.getItem(SIDEBAR_KEY); return v === "collapsed" ? true : v === "expanded" ? false : null; } catch { return null; }
+}
+
 type TopicEntry = { skill: TopicSummary["skill"]; grade: number; chapter: string };
 
 /** Every word in the query must start a word in (or sit inside) the text. "fract" finds "Fractions". */
@@ -81,12 +96,16 @@ export function Shell() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [aiOpen, setAiOpen] = useState(false);
   const [aiPrefill, setAiPrefill] = useState("");
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  // When collapsed the sidebar is not gone, it is peekable: hovering the toggle
-  // (or the left edge) slides it out as an overlay, leaving is enough to hide it
-  // again, and clicking the toggle locks it back open.
-  const [peek, setPeek] = useState(false);
   const location = useLocation(); const navigate = useNavigate();
+  // Read before first paint (lazy initialiser) so nothing jumps on load. null = no explicit choice yet.
+  const [sidebarPref, setSidebarPref] = useState<boolean | null>(readSidebarPref);
+  const sidebarCollapsed = sidebarPref ?? isReadingRoute(location.pathname);
+  const toggleSidebar = () => {
+    const next = !sidebarCollapsed;
+    setSidebarPref(next);
+    try { localStorage.setItem(SIDEBAR_KEY, next ? "collapsed" : "expanded"); } catch { /* per-viewer convenience only */ }
+  };
+  const toggleSidebarRef = useRef(toggleSidebar); toggleSidebarRef.current = toggleSidebar;
   const lastFocusedRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
@@ -128,8 +147,7 @@ export function Shell() {
     window.addEventListener("vidya:open-search", openSearch);
     return () => { window.removeEventListener("vidya:open-ai", openCoach); window.removeEventListener("vidya:open-search", openSearch); };
   }, []);
-  useEffect(() => { const alt = (event: KeyboardEvent) => { if (event.altKey && event.key.toLowerCase() === "s") { event.preventDefault(); setSidebarCollapsed((v) => !v); setPeek(false); } }; window.addEventListener("keydown", alt); return () => window.removeEventListener("keydown", alt); }, []);
-  useEffect(() => { if (!sidebarCollapsed) setPeek(false); }, [sidebarCollapsed]);
+  useEffect(() => { const alt = (event: KeyboardEvent) => { if (event.altKey && event.key.toLowerCase() === "s") { event.preventDefault(); toggleSidebarRef.current(); } }; window.addEventListener("keydown", alt); return () => window.removeEventListener("keydown", alt); }, []);
   useEffect(() => { if (palette) { setQuery(""); setActiveIndex(0); } }, [palette]);
 
   const chooseRole = (next: UserRole) => { setRole(next); navigate(startFor[next]); };
@@ -218,7 +236,7 @@ export function Shell() {
   // Study-session routes get a chrome-free shell (SYNTHESIS D6): the page draws its own session bar.
   const isFocus = FOCUS_PREFIXES.some((prefix) => location.pathname.startsWith(prefix));
 
-  return <div className={cx("app-shell", sidebarCollapsed && "is-sidebar-collapsed", peek && "is-peeking", isFocus && "is-focus")}>
+  return <div className={cx("app-shell", sidebarCollapsed && "is-sidebar-collapsed", isFocus && "is-focus")}>
     <a
       className="fixed z-[1000] -translate-y-24 rounded-[10px] bg-[var(--ink)] px-4 py-2.5 text-[13px] font-semibold text-[var(--bg)] transition-transform focus:left-4 focus:top-4 focus:translate-y-0 motion-reduce:transition-none"
       href="#main-content"
@@ -236,16 +254,16 @@ export function Shell() {
         {open ? <X size={20} /> : <MenuIcon size={20} />}
       </IconButton>
 
-      <span className="sidebar-toggle-wrap hidden md:inline-flex" onPointerEnter={() => sidebarCollapsed && setPeek(true)}>
+      <span className="sidebar-toggle-wrap hidden md:inline-flex">
         <IconButton
           className="sidebar-toggle"
-          onClick={() => { setSidebarCollapsed((v) => !v); setPeek(false); }}
+          onClick={toggleSidebar}
           aria-expanded={!sidebarCollapsed}
-          label={sidebarCollapsed ? "Lock sidebar open" : "Collapse sidebar"}
+          label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           {sidebarCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
         </IconButton>
-        <span className="sidebar-tip" role="tooltip">{sidebarCollapsed ? "Lock sidebar open" : "Collapse sidebar"} · <kbd>⌥</kbd><kbd>S</kbd></span>
+        <span className="sidebar-tip" role="tooltip">{sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} · <kbd>⌥</kbd><kbd>S</kbd></span>
       </span>
 
       <NavLink to={startFor[role]} className="topbar__brand flex shrink-0 items-center gap-2" aria-label="VIDYA home">
@@ -315,8 +333,6 @@ export function Shell() {
     <aside
       className={cx("sidebar", open && "is-open")}
       aria-label="Primary navigation"
-      onPointerEnter={() => sidebarCollapsed && setPeek(true)}
-      onPointerLeave={() => setPeek(false)}
     >
       <div className="mb-3 flex items-center gap-2.5 border-b border-[var(--line)] px-2 pb-4 pt-1">
         <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-[var(--surface-soft)] text-[13px] font-bold text-[var(--ink)]">
@@ -396,7 +412,7 @@ export function Shell() {
           aria-modal="true"
           aria-label="Command palette"
           onMouseDown={(event) => event.stopPropagation()}
-          className="h-fit w-full max-w-[600px] overflow-hidden rounded-[16px] border border-[var(--line)] bg-[var(--surface)] shadow-[var(--shadow)]"
+          className="glass h-fit w-full max-w-[600px] overflow-hidden rounded-[16px] border border-[var(--line)] shadow-[var(--shadow)]"
         >
           <div className="flex items-center gap-2.5 border-b border-[var(--line)] px-4 py-3">
             <Search size={18} aria-hidden className="text-[var(--muted)]" />

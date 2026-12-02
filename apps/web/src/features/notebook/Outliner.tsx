@@ -30,7 +30,7 @@ const LAYOUT_LABEL: Record<AnswerLayout, string> = {
 };
 
 function InlineMath({ value }: { value: string }) {
-  return <span className="block overflow-x-auto" dangerouslySetInnerHTML={{
+  return <span className="block overflow-x-auto" tabIndex={0} role="group" aria-label="Maths" dangerouslySetInnerHTML={{
     __html: katex.renderToString(value, { throwOnError: false, displayMode: false }),
   }} />;
 }
@@ -297,7 +297,7 @@ export function Outliner({ nodes, onChange, docId, focus, onFocus, onActiveRow, 
             </button>
             <span className="mt-[18px] size-[5px] shrink-0 rounded-full bg-[var(--faint)] sm:mt-[13px]" aria-hidden />
 
-            <div className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-start sm:gap-2">
+            <div className="flex min-w-0 flex-1 flex-col @min-[520px]:flex-row @min-[520px]:items-start @min-[520px]:gap-2">
               <AutoText
                 ref={(el) => { qRefs.current[node.nodeId] = el; }}
                 value={node.text}
@@ -313,14 +313,14 @@ export function Outliner({ nodes, onChange, docId, focus, onFocus, onActiveRow, 
                 } : {})}
                 className={cx(
                   "min-h-11 w-full min-w-0 resize-none overflow-hidden bg-transparent px-1.5 py-2.5 text-[15px] leading-5 text-[var(--ink)] placeholder:text-[var(--faint)] sm:min-h-0 sm:py-[7px] sm:text-[14px]",
-                  isCard && node.answerLayout === "inline" && "sm:flex-1",
+                  isCard && node.answerLayout === "inline" && "@min-[520px]:flex-1",
                   depth === 0 && "font-display font-bold",
                 )}
               />
 
               {isCard && node.answerLayout === "inline" && (
-                <div className="flex min-w-0 items-start gap-1 sm:flex-[1.2]">
-                  <span className="mt-[9px] grid size-6 shrink-0 place-items-center text-[var(--primary)] sm:mt-[4px]" aria-label={`Card, ${node.cardTrigger}`}>
+                <div className="flex min-w-0 items-start gap-1 @min-[520px]:flex-[1.2]">
+                  <span className="mt-[9px] grid size-6 shrink-0 place-items-center text-[var(--primary)] sm:mt-[4px]" role="img" aria-label={`Card, ${node.cardTrigger}`}>
                     {Arrow && <Arrow size={14} aria-hidden />}
                   </span>
                   <span className="relative flex min-w-0 flex-1 items-start">
@@ -423,7 +423,7 @@ export function Outliner({ nodes, onChange, docId, focus, onFocus, onActiveRow, 
 
   return (
     <>
-      <ul className="grid gap-px">{render(null, 0)}</ul>
+      <ul className="@container grid gap-px">{render(null, 0)}</ul>
       {slashOpen && slashNode && qRefs.current[slashNode.nodeId] && (
         <SlashMenu
           anchor={qRefs.current[slashNode.nodeId]!} items={slashItems} active={slashActive} listId={slashListId}

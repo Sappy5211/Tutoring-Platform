@@ -38,14 +38,17 @@ Gates: `corepack pnpm check` (typecheck, unit tests, build, initial-JS budget �
 - Proof in `qa/i1/`. Gates: `pnpm check` green, initial JS 178.4KB/200KB, e2e 30/30 (24 + league + flashcard flip/rate).
 
 ## Change log (newest first)
+- 2026-12-02 — LG1 built `PLAN_LAYOUT_GLASS.md` (G1-G4): 64px icon rail (default on reading routes, remembered `vidya:sidebar`), notebook tree closed by default + remembered + auto-closes while Ask overlays, breadcrumb, note column 880px (was 686 at 1280); outline rows stack by container query (<520px); smaller 3-group tree with hover row actions; `.glass` tokens + static wash with solid fallbacks (`html[data-lite]`). Gates green, initial JS 178.7KB, e2e 30/30, proof in `qa/lg1/`.
 - 2026-12-01 — Planned (not built): collapsible-by-default sidebar rail + notebook tree, neater file tree,
   stacking outline cards in narrow columns, and a glass layer for chrome. See `PLAN_LAYOUT_GLASS.md`.
 - 2026-12-01 — Waves 4–6 shipped: Home dashboard, saved deck + 3D flip, glass folders in Learn/Cards, notes
   slash menu and `>>` cards, league/quests/rewards, tutor beside notes; final sweep clean (commit b328354).
 - 2026-12-01 — Pass 1 polish shipped (tokens, focus-mode practice, Teachers cut, Learn hub, working settings).
 
+## Done (continued) - layout + glass (2 Dec 2026, LG1)
+- `PLAN_LAYOUT_GLASS.md` G1-G4 built; see the change log line and `qa/lg1/` (before/after at 360/1150/1280/1440, `tools/lg1-shots.cjs`, `tools/lg1-tree.cjs`).
+
 ## Next (not started)
-- **First:** build `PLAN_LAYOUT_GLASS.md` (one Sonnet agent, order G1 → G3 → G2 → G4).
 - Content pass: topic notes are stubs, only 3 practice questions, Class 5 lesson shown to Class 7.
 - Cloze cards (needs a contracts change). Real billing and a real tutor model need a backend.
 - Initial JS headroom is tight — watch it every wave.

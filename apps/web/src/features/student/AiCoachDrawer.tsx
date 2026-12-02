@@ -157,6 +157,14 @@ export function AiCoachDrawer({ open, onClose, prefill = "" }: { open: boolean; 
     return () => document.documentElement.removeAttribute("data-tutor-docked");
   }, [docked]);
 
+  // Overlay (below 1440px): tell the notebook so it can fold its file list away and restore it on close.
+  useEffect(() => {
+    if (docked) return;
+    const root = document.documentElement;
+    root.dataset.askOverlay = "1"; window.dispatchEvent(new Event("vidya:ask-overlay"));
+    return () => { delete root.dataset.askOverlay; window.dispatchEvent(new Event("vidya:ask-overlay")); };
+  }, [docked]);
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const inside = panelRef.current?.contains(document.activeElement);
