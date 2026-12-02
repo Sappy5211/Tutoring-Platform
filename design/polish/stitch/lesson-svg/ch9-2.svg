@@ -1,0 +1,27 @@
+<svg viewBox="0 0 400 110" role="img" aria-label="A square shown in four turns of 90 degrees: 0 degrees, 90 degrees, 180 degrees, and 270 degrees, with a corner dot tracking each turn.">
+          <title>A square shown in four turns of 90 degrees</title>
+          <!-- Turn 1: 0 deg -->
+          <g transform="translate(20, 12)">
+            <rect x="0" y="0" width="60" height="60" fill="none" stroke="var(--ink)" stroke-width="2" />
+            <circle cx="12" cy="12" r="5" fill="var(--accent)" />
+            <text x="30" y="82" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="var(--ink-muted)">0°</text>
+          </g>
+          <!-- Turn 2: 90 deg -->
+          <g transform="translate(120, 12)">
+            <rect x="0" y="0" width="60" height="60" fill="none" stroke="var(--ink)" stroke-width="2" />
+            <circle cx="48" cy="12" r="5" fill="var(--accent)" />
+            <text x="30" y="82" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="var(--ink-muted)">90°</text>
+          </g>
+          <!-- Turn 3: 180 deg -->
+          <g transform="translate(220, 12)">
+            <rect x="0" y="0" width="60" height="60" fill="none" stroke="var(--ink)" stroke-width="2" />
+            <circle cx="48" cy="48" r="5" fill="var(--accent)" />
+            <text x="30" y="82" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="var(--ink-muted)">180°</text>
+          </g>
+          <!-- Turn 4: 270 deg -->
+          <g transform="translate(320, 12)">
+            <rect x="0" y="0" width="60" height="60" fill="none" stroke="var(--ink)" stroke-width="2" />
+            <circle cx="12" cy="48" r="5" fill="var(--accent)" />
+            <text x="30" y="82" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="var(--ink-muted)">270°</text>
+          </g>
+        </svg>

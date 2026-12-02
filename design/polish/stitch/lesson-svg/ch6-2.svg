@@ -1,0 +1,14 @@
+<svg viewBox="0 0 360 215" width="360" height="215" role="img" aria-label="An L-shape formed by a 9 m by 6 m rectangle with a 2 m by 4 m corner removed and shown dashed, with dimensions labelled">
+          <title>L-shape: 9 m by 6 m rectangle with a 2 m by 4 m corner removed</title>
+          <!-- Scale: 1 m = 26 px. Origin at (63, 30). 9m = 234px, 6m = 156px. Removed corner: 2m = 52px, 4m = 104px -->
+          <!-- L-shape polygon -->
+          <polygon points="63,30 245,30 245,134 297,134 297,186 63,186" fill="var(--grid-fill)" stroke="var(--grid-stroke)" stroke-width="2.5" stroke-linejoin="round" />
+          <!-- Removed corner dashed -->
+          <polyline points="245,30 297,30 297,134" fill="none" stroke="var(--dashed-stroke)" stroke-width="2" stroke-dasharray="5,4" />
+          <!-- Dimension labels -->
+          <text x="180" y="20" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="var(--text-muted)">9 m (full width)</text>
+          <text x="42" y="112" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="var(--text-muted)">6 m</text>
+          <text x="271" y="47" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="var(--text-muted)">2 m</text>
+          <text x="315" y="86" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="var(--text-muted)">4 m</text>
+          <text x="180" y="206" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="var(--text-muted)">Area: 54 - 8 = 46 m²</text>
+        </svg>

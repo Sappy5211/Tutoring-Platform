@@ -1,0 +1,112 @@
+<svg viewBox="0 0 350 220" role="img" aria-label="Number grid from 1 to 35 with prime numbers 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31 highlighted in teal">
+          <title>Number grid 1 to 35 with primes highlighted</title>
+          <!-- Row 1: 1-7 -->
+          <rect x="6" y="6" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="27" y="29" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">1</text>
+
+          <rect x="54" y="6" width="42" height="36" rx="8" fill="var(--accent)" />
+          <text x="75" y="29" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent-ink)">2</text>
+
+          <rect x="102" y="6" width="42" height="36" rx="8" fill="var(--accent)" />
+          <text x="123" y="29" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent-ink)">3</text>
+
+          <rect x="150" y="6" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="171" y="29" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">4</text>
+
+          <rect x="198" y="6" width="42" height="36" rx="8" fill="var(--accent)" />
+          <text x="219" y="29" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent-ink)">5</text>
+
+          <rect x="246" y="6" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="267" y="29" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">6</text>
+
+          <rect x="294" y="6" width="42" height="36" rx="8" fill="var(--accent)" />
+          <text x="315" y="29" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent-ink)">7</text>
+
+          <!-- Row 2: 8-14 -->
+          <rect x="6" y="48" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="27" y="71" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">8</text>
+
+          <rect x="54" y="48" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="75" y="71" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">9</text>
+
+          <rect x="102" y="48" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="123" y="71" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">10</text>
+
+          <rect x="150" y="48" width="42" height="36" rx="8" fill="var(--accent)" />
+          <text x="171" y="71" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent-ink)">11</text>
+
+          <rect x="198" y="48" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="219" y="71" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">12</text>
+
+          <rect x="246" y="48" width="42" height="36" rx="8" fill="var(--accent)" />
+          <text x="267" y="71" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent-ink)">13</text>
+
+          <rect x="294" y="48" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="315" y="71" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">14</text>
+
+          <!-- Row 3: 15-21 -->
+          <rect x="6" y="90" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="27" y="113" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">15</text>
+
+          <rect x="54" y="90" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="75" y="113" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">16</text>
+
+          <rect x="102" y="90" width="42" height="36" rx="8" fill="var(--accent)" />
+          <text x="123" y="113" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent-ink)">17</text>
+
+          <rect x="150" y="90" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="171" y="113" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">18</text>
+
+          <rect x="198" y="90" width="42" height="36" rx="8" fill="var(--accent)" />
+          <text x="219" y="113" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent-ink)">19</text>
+
+          <rect x="246" y="90" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="267" y="113" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">20</text>
+
+          <rect x="294" y="90" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="315" y="113" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">21</text>
+
+          <!-- Row 4: 22-28 -->
+          <rect x="6" y="132" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="27" y="155" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">22</text>
+
+          <rect x="54" y="132" width="42" height="36" rx="8" fill="var(--accent)" />
+          <text x="75" y="155" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent-ink)">23</text>
+
+          <rect x="102" y="132" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="123" y="155" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">24</text>
+
+          <rect x="150" y="132" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="171" y="155" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">25</text>
+
+          <rect x="198" y="132" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="219" y="155" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">26</text>
+
+          <rect x="246" y="132" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="267" y="155" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">27</text>
+
+          <rect x="294" y="132" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="315" y="155" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">28</text>
+
+          <!-- Row 5: 29-35 -->
+          <rect x="6" y="174" width="42" height="36" rx="8" fill="var(--accent)" />
+          <text x="27" y="197" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent-ink)">29</text>
+
+          <rect x="54" y="174" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="75" y="197" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">30</text>
+
+          <rect x="102" y="174" width="42" height="36" rx="8" fill="var(--accent)" />
+          <text x="123" y="197" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent-ink)">31</text>
+
+          <rect x="150" y="174" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="171" y="197" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">32</text>
+
+          <rect x="198" y="174" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="219" y="197" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">33</text>
+
+          <rect x="246" y="174" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="267" y="197" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">34</text>
+
+          <rect x="294" y="174" width="42" height="36" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="315" y="197" text-anchor="middle" font-size="14" font-weight="500" fill="var(--ink-muted)">35</text>
+        </svg>

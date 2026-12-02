@@ -1,0 +1,51 @@
+<svg viewBox="0 0 640 160" role="img" aria-label="Horizontal number line from -7 to 7 showing a curved arrow hop of 9 from -5 to 4 labelled -5 + 9 = 4">
+          <title>Number line showing -5 + 9 = 4</title>
+          <defs>
+            <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+            </marker>
+          </defs>
+          <!-- Main axis -->
+          <line x1="28" y1="108" x2="612" y2="108" stroke="var(--ink)" stroke-width="2" />
+          <!-- Ticks and labels from -7 to 7 (step = 40px, -7 at 40, 0 at 320, 7 at 600) -->
+          <g stroke="var(--ink)" stroke-width="1.5">
+            <line x1="40" y1="100" x2="40" y2="116" />
+            <line x1="80" y1="100" x2="80" y2="116" />
+            <line x1="120" y1="100" x2="120" y2="116" />
+            <line x1="160" y1="100" x2="160" y2="116" />
+            <line x1="200" y1="100" x2="200" y2="116" />
+            <line x1="240" y1="100" x2="240" y2="116" />
+            <line x1="280" y1="100" x2="280" y2="116" />
+            <line x1="320" y1="96" x2="320" y2="120" stroke-width="2.5" />
+            <line x1="360" y1="100" x2="360" y2="116" />
+            <line x1="400" y1="100" x2="400" y2="116" />
+            <line x1="440" y1="100" x2="440" y2="116" />
+            <line x1="480" y1="100" x2="480" y2="116" />
+            <line x1="520" y1="100" x2="520" y2="116" />
+            <line x1="560" y1="100" x2="560" y2="116" />
+            <line x1="600" y1="100" x2="600" y2="116" />
+          </g>
+          <g fill="var(--ink-muted)" font-family="Inter, sans-serif" font-size="13" text-anchor="middle">
+            <text x="40" y="138">-7</text>
+            <text x="80" y="138">-6</text>
+            <text x="120" y="138" fill="var(--ink)" font-weight="600">-5</text>
+            <text x="160" y="138">-4</text>
+            <text x="200" y="138">-3</text>
+            <text x="240" y="138">-2</text>
+            <text x="280" y="138">-1</text>
+            <text x="320" y="138" fill="var(--ink)" font-weight="700">0</text>
+            <text x="360" y="138">1</text>
+            <text x="400" y="138">2</text>
+            <text x="440" y="138">3</text>
+            <text x="480" y="138" fill="var(--accent)" font-weight="700">4</text>
+            <text x="520" y="138">5</text>
+            <text x="560" y="138">6</text>
+            <text x="600" y="138">7</text>
+          </g>
+          <!-- Start and end points -->
+          <circle cx="120" cy="108" r="5" fill="var(--ink)" />
+          <circle cx="480" cy="108" r="5" fill="var(--accent)" />
+          <!-- Curved hop of 9 from -5 (x=120) to 4 (x=480) -->
+          <path d="M 120 98 Q 300 18 476 95" fill="none" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#arrow-teal)" />
+          <text x="300" y="34" fill="var(--accent)" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle">-5 + 9 = 4</text>
+        </svg>

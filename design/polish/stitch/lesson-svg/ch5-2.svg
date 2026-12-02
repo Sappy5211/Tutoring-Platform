@@ -1,0 +1,35 @@
+<svg viewBox="0 0 320 220" role="img" aria-label="Factor tree for 84: 84 splits into 7 and 12, 12 splits into 3 and 4, 4 splits into 2 and 2, with prime leaves 7, 3, 2, 2 highlighted">
+          <title>Factor tree for 84</title>
+          <!-- Branches -->
+          <line x1="140" y1="42" x2="80" y2="76" stroke="var(--border)" stroke-width="2" />
+          <line x1="140" y1="42" x2="200" y2="76" stroke="var(--border)" stroke-width="2" />
+          <line x1="200" y1="108" x2="150" y2="142" stroke="var(--border)" stroke-width="2" />
+          <line x1="200" y1="108" x2="250" y2="142" stroke="var(--border)" stroke-width="2" />
+          <line x1="250" y1="174" x2="220" y2="196" stroke="var(--border)" stroke-width="2" />
+          <line x1="250" y1="174" x2="280" y2="196" stroke="var(--border)" stroke-width="2" />
+
+          <!-- 84 -->
+          <circle cx="140" cy="28" r="20" fill="var(--surface-subtle)" stroke="var(--border)" stroke-width="1.5" />
+          <text x="140" y="33" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">84</text>
+
+          <!-- 7 (leaf) & 12 -->
+          <circle cx="80" cy="92" r="18" fill="var(--accent)" />
+          <text x="80" y="97" text-anchor="middle" font-size="15" font-weight="700" fill="var(--accent-ink)">7</text>
+
+          <circle cx="200" cy="92" r="18" fill="var(--surface-subtle)" stroke="var(--border)" stroke-width="1.5" />
+          <text x="200" y="97" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">12</text>
+
+          <!-- 3 (leaf) & 4 -->
+          <circle cx="150" cy="158" r="18" fill="var(--accent)" />
+          <text x="150" y="163" text-anchor="middle" font-size="15" font-weight="700" fill="var(--accent-ink)">3</text>
+
+          <circle cx="250" cy="158" r="18" fill="var(--surface-subtle)" stroke="var(--border)" stroke-width="1.5" />
+          <text x="250" y="163" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">4</text>
+
+          <!-- 2 (leaf) & 2 (leaf) -->
+          <circle cx="220" cy="202" r="16" fill="var(--accent)" />
+          <text x="220" y="207" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent-ink)">2</text>
+
+          <circle cx="280" cy="202" r="16" fill="var(--accent)" />
+          <text x="280" y="207" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent-ink)">2</text>
+        </svg>

@@ -1,0 +1,52 @@
+<svg viewBox="0 0 640 190" role="img" aria-label="Token diagram for 2 minus -3 in three steps showing positive tokens, three zero pairs circled, and 5 positive tokens remaining">
+          <title>Token diagram for 2 - (-3) = 5</title>
+          <!-- Step 1 -->
+          <rect x="8" y="10" width="196" height="170" rx="12" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="22" y="34" fill="var(--ink)" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700">1. Start with 2</text>
+          <circle cx="48" cy="86" r="16" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+          <text x="48" y="92" fill="var(--accent)" font-family="Plus Jakarta Sans, sans-serif" font-size="18" font-weight="700" text-anchor="middle">+</text>
+          <circle cx="92" cy="86" r="16" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+          <text x="92" y="92" fill="var(--accent)" font-family="Plus Jakarta Sans, sans-serif" font-size="18" font-weight="700" text-anchor="middle">+</text>
+
+          <!-- Step 2 -->
+          <rect x="222" y="10" width="196" height="170" rx="12" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="236" y="34" fill="var(--ink)" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700">2. Add 3 zero pairs</text>
+          <!-- Original 2 + -->
+          <circle cx="246" cy="70" r="13" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8" />
+          <text x="246" y="75" fill="var(--accent)" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle">+</text>
+          <circle cx="246" cy="108" r="13" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8" />
+          <text x="246" y="113" fill="var(--accent)" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle">+</text>
+          <!-- 3 circled zero pairs -->
+          <rect x="274" y="50" width="38" height="82" rx="19" fill="none" stroke="var(--ink-muted)" stroke-width="1.5" stroke-dasharray="4 3" />
+          <circle cx="293" cy="70" r="13" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8" />
+          <text x="293" y="75" fill="var(--accent)" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle">+</text>
+          <circle cx="293" cy="108" r="13" fill="var(--surface)" stroke="var(--ink-muted)" stroke-width="1.8" />
+          <text x="293" y="113" fill="var(--ink)" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle">−</text>
+
+          <rect x="320" y="50" width="38" height="82" rx="19" fill="none" stroke="var(--ink-muted)" stroke-width="1.5" stroke-dasharray="4 3" />
+          <circle cx="339" cy="70" r="13" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8" />
+          <text x="339" y="75" fill="var(--accent)" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle">+</text>
+          <circle cx="339" cy="108" r="13" fill="var(--surface)" stroke="var(--ink-muted)" stroke-width="1.8" />
+          <text x="339" y="113" fill="var(--ink)" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle">−</text>
+
+          <rect x="366" y="50" width="38" height="82" rx="19" fill="none" stroke="var(--ink-muted)" stroke-width="1.5" stroke-dasharray="4 3" />
+          <circle cx="385" cy="70" r="13" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8" />
+          <text x="385" y="75" fill="var(--accent)" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle">+</text>
+          <circle cx="385" cy="108" r="13" fill="var(--surface)" stroke="var(--ink-muted)" stroke-width="1.8" />
+          <text x="385" y="113" fill="var(--ink)" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle">−</text>
+
+          <!-- Step 3 -->
+          <rect x="436" y="10" width="196" height="170" rx="12" fill="var(--surface-subtle)" stroke="var(--border)" />
+          <text x="450" y="34" fill="var(--ink)" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700">3. Take away three −</text>
+          <circle cx="464" cy="74" r="13" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8" />
+          <text x="464" y="79" fill="var(--accent)" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle">+</text>
+          <circle cx="498" cy="74" r="13" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8" />
+          <text x="498" y="79" fill="var(--accent)" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle">+</text>
+          <circle cx="532" cy="74" r="13" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8" />
+          <text x="532" y="79" fill="var(--accent)" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle">+</text>
+          <circle cx="566" cy="74" r="13" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8" />
+          <text x="566" y="79" fill="var(--accent)" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle">+</text>
+          <circle cx="600" cy="74" r="13" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8" />
+          <text x="600" y="79" fill="var(--accent)" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle">+</text>
+          <text x="450" y="132" fill="var(--accent)" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700">5 remain → 2 - (-3) = 5</text>
+        </svg>

@@ -1,0 +1,20 @@
+<svg viewBox="0 0 360 190" width="360" height="190" role="img" aria-label="A 7 by 3 grid of unit squares with the boundary outlined, labelled Perimeter 20 cm (length around) and Area 21 cm² (squares inside)">
+          <title>7 by 3 grid of unit squares showing Perimeter 20 cm and Area 21 cm²</title>
+          <rect x="61" y="34" width="238" height="102" fill="var(--grid-fill)" stroke="var(--grid-stroke)" stroke-width="2.5" />
+          <!-- Vertical grid lines (6 inner lines) -->
+          <line x1="95" y1="34" x2="95" y2="136" stroke="var(--grid-inner)" stroke-width="1" />
+          <line x1="129" y1="34" x2="129" y2="136" stroke="var(--grid-inner)" stroke-width="1" />
+          <line x1="163" y1="34" x2="163" y2="136" stroke="var(--grid-inner)" stroke-width="1" />
+          <line x1="197" y1="34" x2="197" y2="136" stroke="var(--grid-inner)" stroke-width="1" />
+          <line x1="231" y1="34" x2="231" y2="136" stroke="var(--grid-inner)" stroke-width="1" />
+          <line x1="265" y1="34" x2="265" y2="136" stroke="var(--grid-inner)" stroke-width="1" />
+          <!-- Horizontal grid lines (2 inner lines) -->
+          <line x1="61" y1="68" x2="299" y2="68" stroke="var(--grid-inner)" stroke-width="1" />
+          <line x1="61" y1="102" x2="299" y2="102" stroke="var(--grid-inner)" stroke-width="1" />
+          <!-- Dimension labels -->
+          <text x="180" y="22" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="var(--text-muted)">7 cm</text>
+          <text x="44" y="89" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="var(--text-muted)">3 cm</text>
+          <!-- Caption labels -->
+          <text x="180" y="158" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="600" fill="var(--accent-ink)">Perimeter 20 cm (length around)</text>
+          <text x="180" y="178" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="500" fill="var(--text-ink)">Area 21 cm² (squares inside)</text>
+        </svg>

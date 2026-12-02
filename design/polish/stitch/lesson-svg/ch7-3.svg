@@ -1,0 +1,30 @@
+<svg viewBox="0 0 640 96" role="img" aria-label="Two aligned bars comparing 5/8 and 7/12">
+          <title>Aligned bars for 5/8 and 7/12</title>
+          <!-- 5/8 bar: total width 528 (66px per 1/8) -->
+          <text x="56" y="30" text-anchor="end" font-size="13" font-weight="600" fill="var(--accent)">5/8</text>
+          <rect x="68" y="10" width="330" height="28" fill="var(--accent)" stroke="var(--svg-stroke)" stroke-width="1.2" />
+          <rect x="398" y="10" width="198" height="28" fill="var(--svg-track)" stroke="var(--svg-stroke)" stroke-width="1.2" />
+          <!-- 8ths dividers -->
+          <line x1="134" y1="10" x2="134" y2="38" stroke="var(--svg-stroke)" stroke-width="1" />
+          <line x1="200" y1="10" x2="200" y2="38" stroke="var(--svg-stroke)" stroke-width="1" />
+          <line x1="266" y1="10" x2="266" y2="38" stroke="var(--svg-stroke)" stroke-width="1" />
+          <line x1="332" y1="10" x2="332" y2="38" stroke="var(--svg-stroke)" stroke-width="1" />
+          <line x1="464" y1="10" x2="464" y2="38" stroke="var(--svg-stroke)" stroke-width="1" />
+          <line x1="530" y1="10" x2="530" y2="38" stroke="var(--svg-stroke)" stroke-width="1" />
+
+          <!-- 7/12 bar: total width 528 (44px per 1/12) -->
+          <text x="56" y="74" text-anchor="end" font-size="13" font-weight="600" fill="var(--ink)">7/12</text>
+          <rect x="68" y="54" width="308" height="28" fill="var(--accent)" fill-opacity="0.7" stroke="var(--svg-stroke)" stroke-width="1.2" />
+          <rect x="376" y="54" width="220" height="28" fill="var(--svg-track)" stroke="var(--svg-stroke)" stroke-width="1.2" />
+          <!-- 12ths dividers -->
+          <line x1="112" y1="54" x2="112" y2="82" stroke="var(--svg-stroke)" stroke-width="1" />
+          <line x1="156" y1="54" x2="156" y2="82" stroke="var(--svg-stroke)" stroke-width="1" />
+          <line x1="200" y1="54" x2="200" y2="82" stroke="var(--svg-stroke)" stroke-width="1" />
+          <line x1="244" y1="54" x2="244" y2="82" stroke="var(--svg-stroke)" stroke-width="1" />
+          <line x1="288" y1="54" x2="288" y2="82" stroke="var(--svg-stroke)" stroke-width="1" />
+          <line x1="332" y1="54" x2="332" y2="82" stroke="var(--svg-stroke)" stroke-width="1" />
+          <line x1="420" y1="54" x2="420" y2="82" stroke="var(--svg-stroke)" stroke-width="1" />
+          <line x1="464" y1="54" x2="464" y2="82" stroke="var(--svg-stroke)" stroke-width="1" />
+          <line x1="508" y1="54" x2="508" y2="82" stroke="var(--svg-stroke)" stroke-width="1" />
+          <line x1="552" y1="54" x2="552" y2="82" stroke="var(--svg-stroke)" stroke-width="1" />
+        </svg>

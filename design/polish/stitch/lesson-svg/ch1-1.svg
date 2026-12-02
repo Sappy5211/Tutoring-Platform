@@ -1,0 +1,34 @@
+<svg class="visual-svg" viewBox="0 0 360 115" role="img" aria-label="Dot triangles with rows of 1, 2, 3, and 4 dots giving 1, 3, 6, and 10 dots">
+          <title>Triangular numbers: 1, 3, 6, 10</title>
+          <!-- 1 -->
+          <circle cx="35" cy="70" r="4.5" fill="var(--accent)" />
+          <text x="35" y="102" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="var(--ink)">1</text>
+
+          <!-- 3 -->
+          <circle cx="105" cy="52" r="4.5" fill="var(--accent)" />
+          <circle cx="96" cy="70" r="4.5" fill="var(--accent)" />
+          <circle cx="114" cy="70" r="4.5" fill="var(--accent)" />
+          <text x="105" y="102" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="var(--ink)">3</text>
+
+          <!-- 6 -->
+          <circle cx="195" cy="34" r="4.5" fill="var(--accent)" />
+          <circle cx="186" cy="52" r="4.5" fill="var(--accent)" />
+          <circle cx="204" cy="52" r="4.5" fill="var(--accent)" />
+          <circle cx="177" cy="70" r="4.5" fill="var(--accent)" />
+          <circle cx="195" cy="70" r="4.5" fill="var(--accent)" />
+          <circle cx="213" cy="70" r="4.5" fill="var(--accent)" />
+          <text x="195" y="102" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="var(--ink)">6</text>
+
+          <!-- 10 -->
+          <circle cx="305" cy="16" r="4.5" fill="var(--accent)" />
+          <circle cx="296" cy="34" r="4.5" fill="var(--accent)" />
+          <circle cx="314" cy="34" r="4.5" fill="var(--accent)" />
+          <circle cx="287" cy="52" r="4.5" fill="var(--accent)" />
+          <circle cx="305" cy="52" r="4.5" fill="var(--accent)" />
+          <circle cx="323" cy="52" r="4.5" fill="var(--accent)" />
+          <circle cx="278" cy="70" r="4.5" fill="var(--accent)" />
+          <circle cx="296" cy="70" r="4.5" fill="var(--accent)" />
+          <circle cx="314" cy="70" r="4.5" fill="var(--accent)" />
+          <circle cx="332" cy="70" r="4.5" fill="var(--accent)" />
+          <text x="305" y="102" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="var(--ink)">10</text>
+        </svg>

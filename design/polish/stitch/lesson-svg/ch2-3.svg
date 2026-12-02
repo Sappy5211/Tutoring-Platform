@@ -1,0 +1,7 @@
+<svg viewBox="0 0 110 90" role="img" aria-label="Right angle of 90 degrees">
+              <title>Right angle 90 degrees</title>
+              <line x1="25" y1="70" x2="90" y2="70" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <line x1="25" y1="70" x2="25" y2="16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <path d="M 25 56 L 39 56 L 39 70" fill="none" stroke="var(--accent)" stroke-width="2.2" />
+              <circle cx="25" cy="70" r="3" fill="currentColor" />
+            </svg>

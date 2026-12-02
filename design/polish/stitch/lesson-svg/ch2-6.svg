@@ -1,0 +1,7 @@
+<svg viewBox="0 0 110 90" role="img" aria-label="Reflex angle of 250 degrees">
+              <title>Reflex angle 250 degrees</title>
+              <line x1="55" y1="45" x2="96" y2="45" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <line x1="55" y1="45" x2="41" y2="83" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <path d="M 74 45 A 19 19 0 1 0 48.5 62.9" fill="none" stroke="var(--accent)" stroke-width="2.2" />
+              <circle cx="55" cy="45" r="3" fill="currentColor" />
+            </svg>

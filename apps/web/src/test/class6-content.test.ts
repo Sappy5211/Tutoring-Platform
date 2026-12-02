@@ -37,7 +37,7 @@ describe("Class 6 content", () => {
       expect(q.workedSolution.length, q.id).toBeGreaterThan(0);
       const text = lastStep(q), want = expected(q);
       // A non-terminating decimal answer may be shown rounded in the solution.
-      const close = q.type === "numeric" && /^-?\d+\.\d{4,}$/.test(want) && (text.match(/-?\d+(\.\d+)?/g) ?? []).some((n) => Math.abs(Number(n) - Number(want)) < 0.01);
+      const close = (q.type === "numeric" || q.type === "number_line_point") && /^-?\d+\.\d{4,}$/.test(want) && (text.match(/-?\d+(\.\d+)?/g) ?? []).some((n) => Math.abs(Number(n) - Number(want)) < 0.01);
       if (!close) expect(text, `${q.id} last step should contain the answer`).toContain(want);
     }
   });

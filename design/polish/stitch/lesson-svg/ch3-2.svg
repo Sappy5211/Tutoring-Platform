@@ -1,0 +1,30 @@
+<svg viewBox="0 0 640 84" role="img" aria-label="Kaprekar chain flow: 2100 to 2088 to 8532 to 6174">
+        <title>Kaprekar chain 2100 to 6174</title>
+        <!-- Box 1: 2100 -->
+        <rect x="16" y="18" width="110" height="44" rx="10" fill="var(--surface-subtle)" stroke="var(--border)" stroke-width="1.5" />
+        <text x="71" y="45" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="700" fill="var(--ink)">2100</text>
+
+        <!-- Arrow 1 -->
+        <line x1="132" y1="40" x2="168" y2="40" stroke="var(--ink-muted)" stroke-width="2" />
+        <polygon points="168,35 178,40 168,45" fill="var(--ink-muted)" />
+
+        <!-- Box 2: 2088 -->
+        <rect x="184" y="18" width="110" height="44" rx="10" fill="var(--surface-subtle)" stroke="var(--border)" stroke-width="1.5" />
+        <text x="239" y="45" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="700" fill="var(--ink)">2088</text>
+
+        <!-- Arrow 2 -->
+        <line x1="300" y1="40" x2="336" y2="40" stroke="var(--ink-muted)" stroke-width="2" />
+        <polygon points="336,35 346,40 336,45" fill="var(--ink-muted)" />
+
+        <!-- Box 3: 8532 -->
+        <rect x="352" y="18" width="110" height="44" rx="10" fill="var(--surface-subtle)" stroke="var(--border)" stroke-width="1.5" />
+        <text x="407" y="45" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="700" fill="var(--ink)">8532</text>
+
+        <!-- Arrow 3 -->
+        <line x1="468" y1="40" x2="504" y2="40" stroke="var(--accent)" stroke-width="2" />
+        <polygon points="504,35 514,40 504,45" fill="var(--accent)" />
+
+        <!-- Box 4: 6174 -->
+        <rect x="520" y="18" width="104" height="44" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
+        <text x="572" y="45" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="700" fill="var(--accent-ink)">6174</text>
+      </svg>

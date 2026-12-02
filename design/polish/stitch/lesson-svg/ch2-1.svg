@@ -1,0 +1,29 @@
+<svg viewBox="0 0 640 165" role="img" aria-label="Diagram comparing line segment AB with two endpoints, line AB extending forever in both directions, and ray AB starting at endpoint A and extending through B">
+          <title>Line segment AB, line AB, and ray AB</title>
+          <!-- Line segment AB -->
+          <text x="12" y="34" font-size="13" font-weight="600" fill="currentColor" font-family="Inter, sans-serif">Line segment AB</text>
+          <line x1="180" y1="30" x2="460" y2="30" stroke="var(--accent)" stroke-width="2.5" />
+          <circle cx="180" cy="30" r="4.5" fill="var(--accent)" />
+          <circle cx="460" cy="30" r="4.5" fill="var(--accent)" />
+          <text x="175" y="52" font-size="13" font-weight="600" fill="currentColor" font-family="Inter, sans-serif">A</text>
+          <text x="455" y="52" font-size="13" font-weight="600" fill="currentColor" font-family="Inter, sans-serif">B</text>
+
+          <!-- Line AB -->
+          <text x="12" y="90" font-size="13" font-weight="600" fill="currentColor" font-family="Inter, sans-serif">Line AB</text>
+          <line x1="150" y1="86" x2="490" y2="86" stroke="var(--accent)" stroke-width="2.5" />
+          <polyline points="160,80 148,86 160,92" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <polyline points="480,80 492,86 480,92" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="230" cy="86" r="4" fill="var(--accent)" />
+          <circle cx="410" cy="86" r="4" fill="var(--accent)" />
+          <text x="225" y="108" font-size="13" font-weight="600" fill="currentColor" font-family="Inter, sans-serif">A</text>
+          <text x="405" y="108" font-size="13" font-weight="600" fill="currentColor" font-family="Inter, sans-serif">B</text>
+
+          <!-- Ray AB -->
+          <text x="12" y="146" font-size="13" font-weight="600" fill="currentColor" font-family="Inter, sans-serif">Ray AB</text>
+          <line x1="180" y1="142" x2="490" y2="142" stroke="var(--accent)" stroke-width="2.5" />
+          <circle cx="180" cy="142" r="4.5" fill="var(--accent)" />
+          <circle cx="380" cy="142" r="4" fill="var(--accent)" />
+          <polyline points="480,136 492,142 480,148" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <text x="175" y="162" font-size="13" font-weight="600" fill="currentColor" font-family="Inter, sans-serif">A</text>
+          <text x="375" y="162" font-size="13" font-weight="600" fill="currentColor" font-family="Inter, sans-serif">B</text>
+        </svg>

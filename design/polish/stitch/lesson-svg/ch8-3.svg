@@ -1,0 +1,17 @@
+<svg viewBox="0 0 320 220" role="img" aria-label="Two circles of equal radius about points A and B intersecting at two points above and below the line AB">
+          <title>Two equal-radius circles about A and B intersecting at two points</title>
+          <!-- Circle A -->
+          <circle cx="122" cy="110" r="68" fill="none" stroke="var(--svg-stroke)" stroke-width="1.75" />
+          <!-- Circle B -->
+          <circle cx="198" cy="110" r="68" fill="none" stroke="var(--svg-stroke)" stroke-width="1.75" />
+          <!-- Line AB -->
+          <line x1="122" y1="110" x2="198" y2="110" stroke="var(--svg-muted)" stroke-width="1.75" />
+          <!-- Points A and B -->
+          <circle cx="122" cy="110" r="3.5" fill="var(--svg-stroke)" />
+          <circle cx="198" cy="110" r="3.5" fill="var(--svg-stroke)" />
+          <text x="108" y="114" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="var(--svg-stroke)">A</text>
+          <text x="205" y="114" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="var(--svg-stroke)">B</text>
+          <!-- Intersection points -->
+          <circle cx="160" cy="53.6" r="4.5" fill="var(--accent)" />
+          <circle cx="160" cy="166.4" r="4.5" fill="var(--accent)" />
+        </svg>

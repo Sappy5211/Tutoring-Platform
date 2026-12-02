@@ -1,0 +1,6 @@
+<svg viewBox="0 0 110 90" role="img" aria-label="Straight angle of 180 degrees">
+              <title>Straight angle 180 degrees</title>
+              <line x1="12" y1="62" x2="98" y2="62" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <path d="M 77 62 A 22 22 0 0 0 33 62" fill="none" stroke="var(--accent)" stroke-width="2.2" />
+              <circle cx="55" cy="62" r="3" fill="currentColor" />
+            </svg>
